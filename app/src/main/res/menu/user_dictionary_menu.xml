@@ -21,6 +21,11 @@
         app:showAsAction="ifRoom" />
 
     <item
+        android:id="@+id/action_auto_sync"
+        android:title="クラウド自動同期設定"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_delete_all"
         android:icon="@android:drawable/ic_menu_delete"
         android:title="@string/delete_all"
