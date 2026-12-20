@@ -23,11 +23,23 @@ class UserDictionaryRepository @Inject constructor(
     suspend fun editEntry(entry: UserWord) {
         check(userWordDao.editEntry(entry) == 1)
         invalidateConversionSnapshot()
+        notifyDictionaryChanged()
     }
 
     suspend fun insertStrict(entry: UserWord) {
         userWordDao.insertStrict(entry)
         invalidateConversionSnapshot()
+        notifyDictionaryChanged()
+    }
+    @Volatile
+    private var onDictionaryChangedListener: (() -> Unit)? = null
+
+    fun setOnDictionaryChangedListener(listener: (() -> Unit)?) {
+        onDictionaryChangedListener = listener
+    }
+
+    private fun notifyDictionaryChanged() {
+        onDictionaryChangedListener?.invoke()
     }
     @Volatile
     private var conversionSnapshot: Map<Char, List<UserWord>>? = null
@@ -151,26 +163,33 @@ class UserDictionaryRepository @Inject constructor(
     suspend fun insert(userWord: UserWord) {
         userWordDao.insert(userWord)
         invalidateConversionSnapshot()
+        notifyDictionaryChanged()
     }
 
-    suspend fun insertAll(words: List<UserWord>) {
+    suspend fun insertAll(words: List<UserWord>, notifyChange: Boolean = true) {
         userWordDao.insertAll(words)
         invalidateConversionSnapshot()
+        if (notifyChange) {
+            notifyDictionaryChanged()
+        }
     }
 
     suspend fun update(userWord: UserWord) {
         userWordDao.update(userWord)
         invalidateConversionSnapshot()
+        notifyDictionaryChanged()
     }
 
     suspend fun delete(id: Int) {
         userWordDao.delete(id)
         invalidateConversionSnapshot()
+        notifyDictionaryChanged()
     }
 
     suspend fun deleteAll() {
         userWordDao.deleteAll()
         invalidateConversionSnapshot()
+        notifyDictionaryChanged()
     }
 
     private suspend fun getConversionSnapshot(): Map<Char, List<UserWord>> {
