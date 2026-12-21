@@ -13,7 +13,7 @@
     <string name="keyboard_preview_idle">Appearance before typing</string>
     <string name="keyboard_preview_tenkey">Flick a key up, down, left or right to enter kana.</string>
     <string name="keyboard_preview_gojuon">Tap the kana you want in the 50-sound table.</string>
-    <string name="keyboard_preview_sumire">Enter kana with the gestures set for Sumire Input β.</string>
+    <string name="keyboard_preview_sumire">Enter kana with the gestures set for TANUKI Input β.</string>
     <string name="keyboard_preview_qwerty">Type English with a familiar QWERTY layout.</string>
     <string name="keyboard_preview_romaji">Type Japanese using Latin letters.</string>
     <string name="keyboard_preview_custom">Type with the keys and gestures you configured.</string>
