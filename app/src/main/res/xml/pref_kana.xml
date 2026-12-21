@@ -86,7 +86,7 @@
         <SwitchPreferenceCompat
             android:key="tenkey_keymap_guide"
             android:title="@string/keymap_guide_japanese_title"
-            app:defaultValue="false"
+            app:defaultValue="true"
             app:summary="@string/tenkey_keymap_guide_summary" />
         <SwitchPreferenceCompat
             android:key="tenkey_keymap_guide_english"

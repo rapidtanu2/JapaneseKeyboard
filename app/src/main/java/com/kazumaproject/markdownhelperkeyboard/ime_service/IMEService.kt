@@ -5217,7 +5217,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         keySoundVolumePercent =
             (appPreference.key_sound_volume_percent_preference ?: 0).coerceIn(0, 100)
         tenkeyKeymapGuideSettings = ModeKeymapGuideSettings(
-            japanese = appPreference.tenkey_keymap_guide_layout ?: false,
+            japanese = appPreference.tenkey_keymap_guide_layout ?: true,
             english = appPreference.tenkey_keymap_guide_english,
             number = appPreference.tenkey_keymap_guide_number
         )

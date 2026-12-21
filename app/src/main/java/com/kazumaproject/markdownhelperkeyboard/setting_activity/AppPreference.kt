@@ -366,7 +366,7 @@ object AppPreference {
         Pair("tablet_tenkey_kana_english_qwerty_preference", false)
 
     private val TENKEY_KEYMAP_GUIDE_PREFERENCE =
-        Pair(TENKEY_KEYMAP_GUIDE_JAPANESE_KEY, false)
+        Pair(TENKEY_KEYMAP_GUIDE_JAPANESE_KEY, true)
     private val TENKEY_KEYMAP_GUIDE_ENGLISH_PREFERENCE =
         Pair(TENKEY_KEYMAP_GUIDE_ENGLISH_KEY, true)
     private val TENKEY_KEYMAP_GUIDE_NUMBER_PREFERENCE =
@@ -1553,7 +1553,7 @@ object AppPreference {
             TENKEY_KEYMAP_GUIDE_PREFERENCE.first, TENKEY_KEYMAP_GUIDE_PREFERENCE.second
         )
         set(value) = preferences.edit {
-            it.putBoolean(TENKEY_KEYMAP_GUIDE_PREFERENCE.first, value ?: false)
+            it.putBoolean(TENKEY_KEYMAP_GUIDE_PREFERENCE.first, value ?: true)
         }
 
     var tenkey_keymap_guide_english: Boolean
