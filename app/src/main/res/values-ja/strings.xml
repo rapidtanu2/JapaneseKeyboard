@@ -2152,4 +2152,12 @@ ABC abc 0123456789　ＡＢＣ　１２３４５
     <string name="free_flick_choose_key">キーボードのキーをタップして、ポップアップを編集します。</string>
     <string name="custom_free_flick">フリーフリック</string>
     <string name="custom_free_flick_edit">マップを編集・入力を試す</string>
+    <string name="theme_presets_label">カラープリセット</string>
+    <string name="theme_preset_light">ライト</string>
+    <string name="theme_preset_dark">ダーク</string>
+    <string name="theme_preset_tanuki_blue">たぬきブルー</string>
+    <string name="theme_preset_mint">ミント</string>
+    <string name="theme_preset_sakura">さくら</string>
+    <string name="theme_preset_high_contrast">ハイコントラスト</string>
+    <string name="theme_preset_applied">プリセット「%1$s」を適用しました</string>
 </resources>
