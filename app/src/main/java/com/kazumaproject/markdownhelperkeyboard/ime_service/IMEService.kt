@@ -2633,6 +2633,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var keyboardThemeMode: String? = "default"
     private var customThemeBgColor: Int? = Color.WHITE
     private var customThemeKeyColor: Int? = Color.LTGRAY
+    private var lastAppliedThemeSignature: com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.ThemeSignature? = null
     private var customThemeSpecialKeyColor: Int? = Color.GRAY
     private var customThemeKeyTextColor: Int? = Color.BLACK
     private var customThemeSpecialKeyTextColor: Int? = Color.BLACK
@@ -7380,6 +7381,17 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         beginKeyboardTrial(editorInfo)
         stopSplitKeyboard()
         super.onStartInputView(editorInfo, restarting)
+        val currentThemeSignature =
+            com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.ThemeSignature.capture(appPreference)
+        if (com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.ThemeSignature.needsRebuild(
+                lastAppliedThemeSignature,
+                currentThemeSignature,
+            )
+        ) {
+            applyThemeFieldsFromAppPreference()
+            keyboardContainer = null
+            setInputView(onCreateInputView())
+        }
         flickInputPreviewCoordinator.cancel(restore = true)
         clearZeroQueryAllState(refresh = false)
         // The input view can restart without onStartInput() after returning from settings.
@@ -9580,7 +9592,31 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         floatingKeyboardPanel = null
     }
 
+    private fun applyThemeFieldsFromAppPreference() {
+        keyboardSkinId = appPreference.keyboardSkin
+        keyboardThemeMode = appPreference.theme_mode
+        customThemeBgColor = appPreference.custom_theme_bg_color
+        customThemeKeyColor = appPreference.custom_theme_key_color
+        customThemeSpecialKeyColor = appPreference.custom_theme_special_key_color
+        customThemeKeyTextColor = appPreference.custom_theme_key_text_color
+        customThemeSpecialKeyTextColor = appPreference.custom_theme_special_key_text_color
+        customThemeCandidateTextColor = appPreference.custom_theme_candidate_text_color
+        customThemeCandidateItemBgColor = appPreference.custom_theme_candidate_item_bg_color
+        customThemeCandidateItemPressedBgColor = appPreference.custom_theme_candidate_item_pressed_bg_color
+        customThemeShortcutIconColor = appPreference.custom_theme_shortcut_icon_color
+        customKeyBorderEnablePreference = appPreference.custom_theme_border_enable
+        customKeyBorderEnableColor = appPreference.custom_theme_border_color
+        customKeyBorderWidth = appPreference.custom_theme_border_width
+        customComposingTextPreference = appPreference.custom_theme_input_color_enable
+        inputCompositionBackgroundColor = appPreference.custom_theme_pre_edit_bg_color
+        inputCompositionTextColor = appPreference.custom_theme_pre_edit_text_color
+        inputConversionBackgroundColor = appPreference.custom_theme_post_edit_bg_color
+        inputConversionTextColor = appPreference.custom_theme_post_edit_text_color
+    }
+
     private fun setupKeyboardView() {
+        lastAppliedThemeSignature =
+            com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.ThemeSignature.capture(appPreference)
         lastBoundMainListenersKey = null
         lastAppliedInputViewSetupKey = null
         lastAppliedStartInputPrefsKey = null
