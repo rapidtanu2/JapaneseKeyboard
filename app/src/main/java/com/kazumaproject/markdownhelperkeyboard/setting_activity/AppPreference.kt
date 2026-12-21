@@ -516,7 +516,7 @@ object AppPreference {
     private val FLICK_INPUT_ONLY = Pair("flick_input_only_preference", true)
     private val FLICK_EDITOR_PREVIEW = Pair(FLICK_EDITOR_PREVIEW_KEY, false)
     private val OMISSION_SEARCH = Pair("omission_search_preference", true)
-    private val UNDO_ENABLE = Pair("undo_enable_preference", true)
+    private val UNDO_ENABLE = Pair("undo_enable_preference", false)
     private val SPACE_HANKAKU_ENABLE = Pair("space_key_preference", false)
     private val CUSTOM_DIRECT_MODE_SPACE_HANKAKU_ENABLE =
         Pair("custom_direct_mode_space_hankaku_preference", true)
@@ -2926,9 +2926,9 @@ object AppPreference {
         }
 
     var undo_enable_preference: Boolean?
-        get() = preferences.getBoolean(UNDO_ENABLE.first, UNDO_ENABLE.second)
-        set(value) = preferences.edit {
-            it.putBoolean(UNDO_ENABLE.first, value ?: false)
+        get() = false
+        set(_) = preferences.edit {
+            it.putBoolean(UNDO_ENABLE.first, false)
         }
 
     var omission_search_preference: Boolean?

@@ -206,10 +206,11 @@
             android:title="@string/cursor_move_target_pairs_title" />
 
         <SwitchPreferenceCompat
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:key="undo_enable_preference"
             android:summary="@string/undo_enable_summary"
-            android:title="@string/undo_enable_title" />
+            android:title="@string/undo_enable_title"
+            app:isPreferenceVisible="false" />
 
         <SwitchPreferenceCompat
             android:defaultValue="false"

@@ -22,7 +22,6 @@ class ShortcutRepository @Inject constructor(
         ShortcutType.TEMPLATE,
         ShortcutType.COPY,
         ShortcutType.PASTE,
-        ShortcutType.KEYBOARD_PICKER,
         ShortcutType.KEYBOARD_LAYOUT_EDIT,
         ShortcutType.GEMMA_HANDWRITING,
         ShortcutType.CLIP_BOARD
