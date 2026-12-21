@@ -243,7 +243,7 @@
     <fragment
         android:id="@+id/settingCategoryHubFragment"
         android:name="com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.setting.SettingCategoryHubFragment"
-        android:label="@string/title_setting" />
+        android:label="@string/setting_fragment_title" />
 
     <fragment
         android:id="@+id/frequentSettingsEditFragment"
