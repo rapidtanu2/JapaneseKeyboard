@@ -61,6 +61,7 @@ import android.os.Looper
 import android.os.Process
 import android.os.ResultReceiver
 import android.os.SystemClock
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -39619,7 +39620,14 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             postKeyFeedback {
                 val vibrationEffect = VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
                 val combinedVibration = CombinedVibration.createParallel(vibrationEffect)
-                vm.vibrate(combinedVibration)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val attrs = VibrationAttributes.Builder()
+                        .setUsage(VibrationAttributes.USAGE_TOUCH)
+                        .build()
+                    vm.vibrate(combinedVibration, attrs)
+                } else {
+                    vm.vibrate(combinedVibration)
+                }
             }
         } else {
             val v = vibrator ?: return
