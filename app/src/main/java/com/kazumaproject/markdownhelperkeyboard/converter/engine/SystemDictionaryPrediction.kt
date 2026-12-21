@@ -21,18 +21,34 @@ internal fun predictSystemDictionaryCandidates(
     val maxReadingLength = config.maxJapanesePredictionReadingLength(input.length)
         ?: return emptyList()
     val limit = config.normalizedSystemCandidateLimit
-    val selected = ArrayList<PredictionToken>(limit)
+    val systemSelected = ArrayList<PredictionToken>(limit)
+    val userSelected = ArrayList<PredictionToken>(limit)
 
-    fun collect(dictionary: TripleDictionaryData, filterTruncatedSystemFragments: Boolean) {
+    fun collect(
+        dictionary: TripleDictionaryData,
+        target: ArrayList<PredictionToken>,
+        effectiveMaxReadingLength: Int,
+        filterTruncatedSystemFragments: Boolean,
+        isExternalUserDictionary: Boolean,
+    ) {
         dictionary.yomiTrie.forEachPredictiveMatch(
             prefix = input,
-            maxReadingLength = maxReadingLength,
+            maxReadingLength = effectiveMaxReadingLength,
             lbsIndex = dictionary.succinctBitVectorLBSYomi,
             leafIndex = dictionary.succinctBitVectorIsLeafYomi,
         ) { reading, termId ->
             if (reading.length == input.length) return@forEachPredictiveMatch
             val readingEndsWithNo = filterTruncatedSystemFragments && reading.endsWith('の')
-            val penalty = config.completionPenalty(input.length, reading.length)
+            val penalty = if (isExternalUserDictionary) {
+                config.completionPenalty(
+                    input.length,
+                    reading.length,
+                    penaltyPerCharacter = 500,
+                    longInputFlatPenalty = 1_500,
+                )
+            } else {
+                config.completionPenalty(input.length, reading.length)
+            }
             dictionary.tokenArray.forEachDictionaryByYomiTermId(
                 termId,
                 dictionary.succinctBitVectorTokenArray,
@@ -49,22 +65,38 @@ internal fun predictSystemDictionaryCandidates(
                     }
                 }
                 val score = cost.toInt() + penalty
-                if (selected.size == limit && score >= selected.last().score) {
+                if (target.size == limit && score >= target.last().score) {
                     return@forEachDictionaryByYomiTermId
                 }
                 // Insert after earlier ties to preserve trie order and the system/user dictionary order.
-                var insertion = selected.size
-                while (insertion > 0 && score < selected[insertion - 1].score) insertion--
-                if (selected.size == limit) selected.removeAt(limit - 1)
-                selected.add(insertion, PredictionToken(dictionary, reading, pos, nodeId, score))
+                var insertion = target.size
+                while (insertion > 0 && score < target[insertion - 1].score) insertion--
+                if (target.size == limit) target.removeAt(limit - 1)
+                target.add(insertion, PredictionToken(dictionary, reading, pos, nodeId, score))
             }
         }
     }
 
-    if (config.systemDictionaryEnabled) collect(systemDictionary, filterTruncatedSystemFragments = true)
-    if (config.systemUserDictionaryEnabled && systemUserDictionary != null) {
-        collect(systemUserDictionary, filterTruncatedSystemFragments = false)
+    if (config.systemDictionaryEnabled) {
+        collect(
+            dictionary = systemDictionary,
+            target = systemSelected,
+            effectiveMaxReadingLength = maxReadingLength,
+            filterTruncatedSystemFragments = true,
+            isExternalUserDictionary = false,
+        )
     }
+    if (config.systemUserDictionaryEnabled && systemUserDictionary != null) {
+        collect(
+            dictionary = systemUserDictionary,
+            target = userSelected,
+            effectiveMaxReadingLength = maxOf(maxReadingLength, input.length + 12),
+            filterTruncatedSystemFragments = false,
+            isExternalUserDictionary = true,
+        )
+    }
+
+    val selected = (userSelected + systemSelected).sortedBy { it.score }
 
     // Only the winners need a surface lookup or a Candidate.
     return selected.map { token ->
