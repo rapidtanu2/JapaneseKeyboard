@@ -2437,6 +2437,17 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
     private fun applyModeLetterSize(button: AppCompatButton, mode: InputMode) {
         val legacyCenterPx = button.textSize
         modeLetterSizes[mode]?.let { button.textSize = it }
+        if (button is com.kazumaproject.tenkey.view.TenKeyFlickGuideButton && button.hasFlickGuide()) {
+            val explicitGuidePx = modeGuideSizes[mode]?.let {
+                android.util.TypedValue.applyDimension(
+                    android.util.TypedValue.COMPLEX_UNIT_SP,
+                    it,
+                    resources.displayMetrics
+                )
+            }
+            button.setFlickGuideTextSizePx(explicitGuidePx)
+            return
+        }
         val guideEnabled = when (mode) {
             InputMode.ModeJapanese -> isJapaneseFlickGuideEnabled
             InputMode.ModeEnglish -> isEnglishFlickGuideEnabled
