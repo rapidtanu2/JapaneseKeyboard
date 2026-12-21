@@ -84,6 +84,11 @@ object BuiltInSymbolCandidateProvider {
         val len = reading.length.coerceAtMost(UByte.MAX_VALUE.toInt()).toUByte()
         val merged = LinkedHashSet<String>()
         builtInMap[reading]?.let { merged.addAll(it) }
+        for ((key, symbols) in builtInMap) {
+            if (key != reading && key.startsWith(reading)) {
+                merged.addAll(symbols)
+            }
+        }
         merged.addAll(decodeAlphabetAbbreviations(reading))
         if (merged.isEmpty()) return emptyList()
 
