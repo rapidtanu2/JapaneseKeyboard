@@ -241,6 +241,11 @@
         tools:layout="@layout/fragment_setting_search" />
 
     <fragment
+        android:id="@+id/settingCategoryHubFragment"
+        android:name="com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.setting.SettingCategoryHubFragment"
+        android:label="@string/title_setting" />
+
+    <fragment
         android:id="@+id/frequentSettingsEditFragment"
         android:name="com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.setting.FrequentSettingsEditFragment"
         android:label="@string/setting_frequent_edit_title"
