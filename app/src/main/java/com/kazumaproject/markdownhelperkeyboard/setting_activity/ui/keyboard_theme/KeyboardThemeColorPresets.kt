@@ -20,6 +20,10 @@ internal data class KeyboardThemeColorPreset(
     @ColorInt val shortcutIconColor: Int,
     val borderEnable: Boolean,
     @ColorInt val borderColor: Int,
+    val borderWidth: Int = 1,
+    val liquidGlass: Boolean = false,
+    val liquidGlassBlur: Int = 220,
+    val liquidGlassKeyAlpha: Int = 255,
 )
 
 internal object KeyboardThemeColorPresets {
@@ -90,6 +94,40 @@ internal object KeyboardThemeColorPresets {
             borderColor = "#F48FB1".toColorInt(),
         ),
         KeyboardThemeColorPreset(
+            id = "glass_sakura",
+            titleRes = R.string.theme_preset_glass_sakura,
+            swatchColor = "#F8BBD0".toColorInt(),
+            bgColor = "#F9DCE6".toColorInt(),
+            keyColor = "#B8FFFFFF".toColorInt(),
+            specialKeyColor = "#99F4C6D7".toColorInt(),
+            keyTextColor = "#A84463".toColorInt(),
+            specialKeyTextColor = "#8E2D4C".toColorInt(),
+            shortcutIconColor = "#B5486A".toColorInt(),
+            borderEnable = true,
+            borderColor = "#DDFFFFFF".toColorInt(),
+            borderWidth = 1,
+            liquidGlass = true,
+            liquidGlassBlur = 180,
+            liquidGlassKeyAlpha = 185,
+        ),
+        KeyboardThemeColorPreset(
+            id = "glass_ice",
+            titleRes = R.string.theme_preset_glass_ice,
+            swatchColor = "#B3E5FC".toColorInt(),
+            bgColor = "#DCEEFB".toColorInt(),
+            keyColor = "#B8FFFFFF".toColorInt(),
+            specialKeyColor = "#99BFE0F7".toColorInt(),
+            keyTextColor = "#2B5B84".toColorInt(),
+            specialKeyTextColor = "#1D466A".toColorInt(),
+            shortcutIconColor = "#2B5B84".toColorInt(),
+            borderEnable = true,
+            borderColor = "#DDFFFFFF".toColorInt(),
+            borderWidth = 1,
+            liquidGlass = true,
+            liquidGlassBlur = 180,
+            liquidGlassKeyAlpha = 185,
+        ),
+        KeyboardThemeColorPreset(
             id = "high_contrast",
             titleRes = R.string.theme_preset_high_contrast,
             swatchColor = "#FFD600".toColorInt(),
@@ -114,6 +152,10 @@ internal object KeyboardThemeColorPresets {
         appPreference.custom_theme_shortcut_icon_color = preset.shortcutIconColor
         appPreference.custom_theme_border_enable = preset.borderEnable
         appPreference.custom_theme_border_color = preset.borderColor
+        appPreference.custom_theme_border_width = preset.borderWidth
+        appPreference.liquid_glass_preference = preset.liquidGlass
+        appPreference.liquid_glass_blur_radius = preset.liquidGlassBlur
+        appPreference.liquid_glass_key_alpha = preset.liquidGlassKeyAlpha
         appPreference.custom_theme_candidate_text_color = preset.keyTextColor
         appPreference.custom_theme_candidate_item_bg_color = Color.TRANSPARENT
         appPreference.custom_theme_candidate_item_pressed_bg_color = preset.specialKeyColor
@@ -127,6 +169,7 @@ internal object KeyboardThemeColorPresets {
             appPreference.custom_theme_special_key_color == preset.specialKeyColor &&
             appPreference.custom_theme_key_text_color == preset.keyTextColor &&
             appPreference.custom_theme_special_key_text_color == preset.specialKeyTextColor &&
-            appPreference.custom_theme_border_enable == preset.borderEnable
+            appPreference.custom_theme_border_enable == preset.borderEnable &&
+            appPreference.liquid_glass_preference == preset.liquidGlass
     }
 }
