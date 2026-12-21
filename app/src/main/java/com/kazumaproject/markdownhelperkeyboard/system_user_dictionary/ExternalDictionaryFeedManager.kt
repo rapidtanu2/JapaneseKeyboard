@@ -176,10 +176,12 @@ class ExternalDictionaryFeedManager @Inject constructor(
     }
 
     suspend fun syncIfIntervalElapsed(intervalMs: Long = DEFAULT_SYNC_INTERVAL_MS): FeedSyncSummary? {
-        val enabledAny = getFeeds().any { it.enabled }
-        if (!enabledAny) return null
+        val feeds = getFeeds()
+        val enabledFeeds = feeds.filter { it.enabled }
+        if (enabledFeeds.isEmpty()) return null
+        val hasNeverSynced = enabledFeeds.any { it.lastUpdatedAt == 0L }
         val lastCheck = prefs.getLong(KEY_LAST_CHECK_AT, 0L)
-        if (System.currentTimeMillis() - lastCheck < intervalMs) return null
+        if (!hasNeverSynced && System.currentTimeMillis() - lastCheck < intervalMs) return null
         return syncEnabledFeeds(force = false)
     }
 

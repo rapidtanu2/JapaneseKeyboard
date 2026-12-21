@@ -661,6 +661,12 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     @Inject
     lateinit var kanaKanjiEngineProvider: Lazy<KanaKanjiEngine>
 
+    @Inject
+    lateinit var externalDictionaryFeedManagerProvider: Lazy<com.kazumaproject.markdownhelperkeyboard.system_user_dictionary.ExternalDictionaryFeedManager>
+
+    @Volatile
+    private var externalDictionaryAutoSyncStarted = false
+
     private lateinit var kanaKanjiEngine: KanaKanjiEngine
     private val kanaKanjiEngineReady = CompletableDeferred<KanaKanjiEngine>()
 
@@ -5850,6 +5856,21 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                         requestCandidateRefresh(CandidateShowFlag.Updating)
                     }
                 }
+                scheduleExternalDictionaryAutoSync()
+            }
+        } else {
+            scheduleExternalDictionaryAutoSync()
+        }
+    }
+
+    private fun scheduleExternalDictionaryAutoSync() {
+        if (externalDictionaryAutoSyncStarted) return
+        externalDictionaryAutoSyncStarted = true
+        ioScope.launch {
+            runCatching {
+                externalDictionaryFeedManagerProvider.get().syncIfIntervalElapsed()
+            }.onFailure {
+                Timber.w(it, "Failed to auto-sync external dictionary feeds")
             }
         }
     }
