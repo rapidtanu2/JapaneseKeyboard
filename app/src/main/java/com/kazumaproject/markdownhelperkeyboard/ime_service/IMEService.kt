@@ -7749,6 +7749,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
 
     override fun onWindowShown() {
         super.onWindowShown()
+        applyNavigationBarAppearance()
         cancelIdleMemoryReleaseAndPrewarm()
         window.window?.decorView?.post {
             refreshPhysicalToolbar()
@@ -9592,6 +9593,26 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         floatingKeyboardPanel = null
     }
 
+    private fun applyNavigationBarAppearance() {
+        val imeWindow = window?.window ?: return
+        val isNightMode =
+            (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val effectiveBg =
+            com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.NavigationBarAppearancePolicy
+                .resolveEffectiveBackgroundColor(
+                    themeMode = keyboardThemeMode,
+                    customBgColor = customThemeBgColor,
+                    isNightMode = isNightMode,
+                )
+        val isLight =
+            com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.NavigationBarAppearancePolicy
+                .isLightBackground(effectiveBg)
+        androidx.core.view.WindowInsetsControllerCompat(imeWindow, imeWindow.decorView)
+            .isAppearanceLightNavigationBars = isLight
+        @Suppress("DEPRECATION")
+        imeWindow.navigationBarColor = effectiveBg
+    }
+
     private fun applyThemeFieldsFromAppPreference() {
         keyboardSkinId = appPreference.keyboardSkin
         keyboardThemeMode = appPreference.theme_mode
@@ -9809,6 +9830,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     // Keep its formula renderer in sync with the active keyboard theme.
                     applyCandidateAppearance()
                     applySymbolKeyboardAppearance()
+                    applyNavigationBarAppearance()
                     mainView.root.outlineProvider = ViewOutlineProvider.BACKGROUND
                     mainView.root.clipToOutline = keyboardSkinId != KeyboardSkinId.DEFAULT || isKeyboardRounded == true
                     applyKeyboardBackgroundIfNeeded(mainView)
