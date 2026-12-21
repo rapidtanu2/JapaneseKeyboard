@@ -2723,7 +2723,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var userDictionaryPrefixMatchNumber: Int? = 1
     private var isTablet: Boolean? = false
     private var isNgWordEnable: Boolean? = false
-    private var deleteKeyHighLight: Boolean? = true
+    private var deleteKeyHighLight: Boolean? = false
     private var customKeyboardSuggestionPreference: Boolean? = true
     private var customDirectInputReplaceComposingPreference = false
     private var zenzDebounceTimePreference: Int? = 300
@@ -33567,7 +33567,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                         restoreRawInputFromBunsetsuSession()
                         hasConvertedKatakana = isLiveConversionEnable == true
                         resetFlagsDeleteKey()
-                    } else if (deleteKeyHighLight == true) {
+                    } else if (deleteKeyHighLight == true && suggestionClickNum > 1) {
                         handleDeleteKeyInHenkan(suggestions, insertString)
                     } else {
                         cancelHenkanByLongPressDeleteKey()
