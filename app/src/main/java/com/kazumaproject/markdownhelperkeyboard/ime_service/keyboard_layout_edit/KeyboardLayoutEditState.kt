@@ -86,7 +86,7 @@ object KeyboardLayoutEditConstraints {
     const val MaxWidthPercent = 100
     const val FullWidthThresholdPercent = 98
     const val MinMarginDp = 0
-    const val DefaultHeightDp = 220
+    const val DefaultHeightDp = 265
     const val DefaultWidthPercent = 100
     const val DefaultMarginDp = 0
 

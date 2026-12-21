@@ -156,14 +156,14 @@ class KeyboardSettingFragment : Fragment() {
         val marginEndDpPref: Int
 
         if (position == KeyboardViewPagerAdapter.TEN_KEY_PAGE_POSITION) {
-            heightPref = appPreference.keyboard_height ?: 220
+            heightPref = appPreference.keyboard_height ?: 265
             widthPref = appPreference.keyboard_width ?: 100
             marginBottomPref = appPreference.keyboard_vertical_margin_bottom ?: 0
             positionPref = appPreference.keyboard_position ?: true
             marginStartDpPref = appPreference.keyboard_margin_start_dp ?: 0
             marginEndDpPref = appPreference.keyboard_margin_end_dp ?: 0
         } else {
-            heightPref = appPreference.qwerty_keyboard_height ?: 220
+            heightPref = appPreference.qwerty_keyboard_height ?: 265
             widthPref = appPreference.qwerty_keyboard_width ?: 100
             marginBottomPref = appPreference.qwerty_keyboard_vertical_margin_bottom ?: 0
             positionPref = appPreference.qwerty_keyboard_position ?: true
@@ -540,7 +540,7 @@ class KeyboardSettingFragment : Fragment() {
             previewGeneration++
 
             if (currentPage == KeyboardViewPagerAdapter.TEN_KEY_PAGE_POSITION) {
-                appPreference.keyboard_height = 220
+                appPreference.keyboard_height = 265
                 appPreference.keyboard_width = 100
                 appPreference.keyboard_vertical_margin_bottom = 0
                 appPreference.keyboard_position = true
@@ -549,7 +549,7 @@ class KeyboardSettingFragment : Fragment() {
                 appPreference.keyboard_margin_start_dp = 0
                 appPreference.keyboard_margin_end_dp = 0
             } else {
-                appPreference.qwerty_keyboard_height = 220
+                appPreference.qwerty_keyboard_height = 265
                 appPreference.qwerty_keyboard_width = 100
                 appPreference.qwerty_keyboard_vertical_margin_bottom = 0
                 appPreference.qwerty_keyboard_position = true
