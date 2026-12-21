@@ -37,11 +37,12 @@ android {
 
     signingConfigs {
         release {
-            if (localProperties['KEYSTORE_FILE']) {
-                storeFile file(localProperties['KEYSTORE_FILE'])
-                storePassword localProperties['KEYSTORE_PASSWORD']
-                keyAlias localProperties['KEY_ALIAS']
-                keyPassword localProperties['KEY_PASSWORD']
+            def keystorePath = localProperties['KEYSTORE_FILE'] ?: System.getenv('KEYSTORE_FILE')
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword localProperties['KEYSTORE_PASSWORD'] ?: System.getenv('KEYSTORE_PASSWORD')
+                keyAlias localProperties['KEY_ALIAS'] ?: System.getenv('KEY_ALIAS')
+                keyPassword localProperties['KEY_PASSWORD'] ?: System.getenv('KEY_PASSWORD')
             }
         }
     }

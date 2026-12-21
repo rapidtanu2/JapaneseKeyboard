@@ -7,6 +7,20 @@
 * 🔄 **外部辞書フィードの定期自動更新**: [ime-dict-builder](https://github.com/rapidtanu2/ime-dict-builder) 等の公開辞書（TSV / `.tsv.gz`）を `ETag` 差分で取得し、端末内のシステムユーザー辞書へ自動ビルド・反映。
 * 📅 **動的変換候補**: 「きょう」「あした」「きのう」「いま」「ことし」等の読みから現在日時・和暦・曜日候補を即時生成。
 
+### 📦 ダウンロード・導入方法（GitHub Releases / Obtainium）
+
+TANUKI IME のリリース版 APK は [GitHub Releases](https://github.com/rapidtanu2/tanuki-ime/releases) で配布しています。
+
+1. **直接ダウンロードしてインストール（手動）**
+   * [Releases ページ](https://github.com/rapidtanu2/tanuki-ime/releases) から最新の `app-lite-standard-arm64-v8a-release.apk`（または端末の ABI に合う APK）をダウンロードし、インストールしてください。
+2. **Obtainium で自動アップデート（推奨）**
+   * オープンソースアプリ向けのアップデータ **[Obtainium](https://github.com/ImranR98/Obtainium)** を利用すると、GitHub Releases の更新を自動検知してストアのようにワンタップでアップデートできます。
+   * Obtainium の「アプリを追加」から以下のリポジトリ URL を登録してください：
+     ```text
+     https://github.com/rapidtanu2/tanuki-ime
+     ```
+   * 導入後、Android の「設定 → システム → キーボード → 画面キーボード」から **TANUKI IME** を有効化して切り替えてください。
+
 ---
 
 ## ベースプロジェクト（Sumire / スミレ）の概要
