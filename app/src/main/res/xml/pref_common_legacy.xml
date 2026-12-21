@@ -406,6 +406,16 @@
             android:summaryOn="@string/vibration_summary_on"
             android:title="@string/vibration_title" />
 
+        <SeekBarPreference
+            android:defaultValue="2"
+            android:dependency="vibration_preference"
+            android:key="vibration_duration_ms_preference"
+            android:max="50"
+            android:summary="@string/vibration_duration_ms_summary"
+            android:title="@string/vibration_duration_ms_title"
+            app:min="1"
+            app:showSeekBarValue="true" />
+
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="key_sound_preference"

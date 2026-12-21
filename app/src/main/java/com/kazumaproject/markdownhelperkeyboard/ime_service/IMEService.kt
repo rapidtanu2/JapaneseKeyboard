@@ -2540,6 +2540,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var qwertyRomajiShiftConversionPreference: Boolean? = false
     private var showCandidateInPasswordPreference: Boolean? = true
     private var isVibration: Boolean? = false
+    private var vibrationDurationMs: Int = 2
     private var vibrationTimingStr: String? = "both"
     private var isKeySoundEnabled: Boolean? = false
     private var keySoundVolumePercent: Int? = 0
@@ -5210,6 +5211,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 appPreference.delete_long_press_conversion_behavior
             )
         isVibration = appPreference.vibration_preference ?: false
+        vibrationDurationMs = appPreference.vibration_duration_ms_preference
         vibrationTimingStr = appPreference.vibration_timing_preference ?: "both"
         isKeySoundEnabled = appPreference.key_sound_preference ?: false
         keySoundVolumePercent =
@@ -5561,6 +5563,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             preferences.customDirectInputReplaceComposingPreference
         userDictionaryPrefixMatchNumber = preferences.userDictionaryPrefixMatchNumber
         isVibration = preferences.isVibration
+        vibrationDurationMs = preferences.vibrationDurationMs
         vibrationTimingStr = preferences.vibrationTimingStr
         isKeySoundEnabled = preferences.isKeySoundEnabled
         keySoundVolumePercent = preferences.keySoundVolumePercent
@@ -35737,11 +35740,12 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private fun vibrate() {
         if (isKeyboardLayoutEditModeActive()) return
         if (isVibration == false) return
+        val durationMs = vibrationDurationMs.coerceIn(1, 50).toLong()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val vm = vibratorManager ?: return
             postKeyFeedback {
                 val vibrationEffect = VibrationEffect.createOneShot(
-                    15L,
+                    durationMs,
                     VibrationEffect.DEFAULT_AMPLITUDE,
                 )
                 val combinedVibration = CombinedVibration.createParallel(vibrationEffect)
@@ -35757,7 +35761,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         } else {
             val v = vibrator ?: return
             postKeyFeedback {
-                @Suppress("DEPRECATION") v.vibrate(15L)
+                @Suppress("DEPRECATION") v.vibrate(durationMs)
             }
         }
     }
