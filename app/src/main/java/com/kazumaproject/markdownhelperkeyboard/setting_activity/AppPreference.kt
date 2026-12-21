@@ -750,7 +750,7 @@ object AppPreference {
         Pair("candidate_height_per_column_migrated_preference", false)
 
     private val CLIP_BOARD_PREVIEW_PREFERENCE =
-        Pair("clipboard_preview_enable_preference", true)
+        Pair("clipboard_preview_enable_preference", false)
 
     private val CLIP_BOARD_PREVIEW_TAP_DELETE_PREFERENCE =
         Pair("clipboard_preview_tap_delete_preference", false)
@@ -4211,12 +4211,9 @@ object AppPreference {
         }
 
     var clipboard_preview_preference: Boolean
-        get() = preferences.getBoolean(
-            CLIP_BOARD_PREVIEW_PREFERENCE.first,
-            CLIP_BOARD_PREVIEW_PREFERENCE.second
-        )
+        get() = false
         set(value) = preferences.edit {
-            it.putBoolean(CLIP_BOARD_PREVIEW_PREFERENCE.first, value)
+            it.putBoolean(CLIP_BOARD_PREVIEW_PREFERENCE.first, false)
         }
 
     var clipboard_preview_tap_delete_preference: Boolean

@@ -104,7 +104,6 @@
     <PreferenceCategory android:title="@string/setting_category_input_method_title">
 
         <SwitchPreferenceCompat
-            android:defaultValue="false"
             android:defaultValue="true"
             android:key="flick_input_only_preference"
             android:summaryOff="@string/flick_input_only_summary_off"
