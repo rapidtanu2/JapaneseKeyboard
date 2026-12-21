@@ -110,7 +110,7 @@ internal class FreeFlickKeyboardPreview(context: Context) : FrameLayout(context)
         keyboard.setKeyboard(layout, origin = KeyboardLayoutOrigin.BUILT_IN)
         previewLayout = layout
         val heightDp = if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
-            p.keyboard_height_landscape ?: 220 else p.keyboard_height ?: 265
+            p.keyboard_height_landscape ?: 220 else p.keyboard_height ?: 245
         layoutParams?.let { if (it.height != (heightDp * resources.displayMetrics.density).toInt()) {
             it.height = (heightDp * resources.displayMetrics.density).toInt(); layoutParams = it
         } }
