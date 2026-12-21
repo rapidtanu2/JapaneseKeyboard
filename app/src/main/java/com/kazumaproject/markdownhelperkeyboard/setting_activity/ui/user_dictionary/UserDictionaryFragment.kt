@@ -159,7 +159,7 @@ class UserDictionaryFragment : Fragment() {
     private fun showExportFormatDialog() {
         val items = arrayOf(
             "Markdown形式 (user_dictionary.md)",
-            "JSON形式 (Sumireバックアップ)",
+            "JSON形式 (TANUKIバックアップ)",
         )
         AlertDialog.Builder(requireContext())
             .setTitle("エクスポート形式を選択")
