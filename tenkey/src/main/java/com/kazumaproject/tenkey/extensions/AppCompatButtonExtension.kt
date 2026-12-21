@@ -51,6 +51,7 @@ private fun createFlickSpannable(
     var rightStart = -1
     var bottomStart = -1
 
+    val line1Start = 0
     // 1行目: 上
     if (!top.isNullOrEmpty()) {
         sb.append("  ")              // 少し中央寄せ
@@ -61,8 +62,10 @@ private fun createFlickSpannable(
         sb.append("     ")           // "  " + 中央 + "  " と同じ幅をスペースで
     }
     sb.append("\n")
+    val line1End = sb.length
 
     // 2行目: 左 真ん中 右
+    val leftPartStart = sb.length
     if (!left.isNullOrEmpty()) {
         leftStart = sb.length
         sb.append(left)
@@ -70,20 +73,25 @@ private fun createFlickSpannable(
         sb.append(" ")
     }
     sb.append(" ")
+    val leftPartEnd = sb.length
 
     centerStart = sb.length
     sb.append(center)
-    sb.append(" ")
+    val centerEnd = sb.length
 
+    val rightPartStart = sb.length
+    sb.append(" ")
     if (!right.isNullOrEmpty()) {
         rightStart = sb.length
         sb.append(right)
     } else {
         sb.append(" ")
     }
+    val rightPartEnd = sb.length
     sb.append("\n")
 
     // 3行目: 下
+    val line3Start = sb.length
     if (!bottom.isNullOrEmpty()) {
         sb.append("  ")
         bottomStart = sb.length
@@ -92,19 +100,20 @@ private fun createFlickSpannable(
     } else {
         sb.append("     ")
     }
+    val line3End = sb.length
 
     val spannable = SpannableString(sb.toString())
     // Non-visual metadata lets independent sizing preserve the center and guide layout.
     spannable.setSpan(android.text.Annotation("tenkey", "center"), centerStart,
-        centerStart + center.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        centerEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 
-    // 周囲は小さめ
-    fun applySideSpan(start: Int, len: Int) {
-        if (start >= 0 && len > 0) {
+    // 行全体の高さを抑えるため、周囲のスペースや改行にも sideScale を適用する
+    fun applySideSpan(start: Int, end: Int) {
+        if (start >= 0 && end > start) {
             spannable.setSpan(
                 RelativeSizeSpan(sideScale),
                 start,
-                start + len,
+                end,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
         }
@@ -112,10 +121,10 @@ private fun createFlickSpannable(
 
     // 中央は基準サイズ（button.textSize）をそのまま使うので span は不要でも OK
 
-    if (!left.isNullOrEmpty()) applySideSpan(leftStart, left!!.length)
-    if (!top.isNullOrEmpty()) applySideSpan(topStart, top!!.length)
-    if (!right.isNullOrEmpty()) applySideSpan(rightStart, right!!.length)
-    if (!bottom.isNullOrEmpty()) applySideSpan(bottomStart, bottom!!.length)
+    applySideSpan(line1Start, line1End)
+    applySideSpan(leftPartStart, leftPartEnd)
+    applySideSpan(rightPartStart, rightPartEnd)
+    applySideSpan(line3Start, line3End)
 
     return spannable
 }
@@ -131,6 +140,10 @@ private fun AppCompatButton.prepareLabelLayout(maxLabelLines: Int) {
     isSingleLine = maxLabelLines == 1
     maxLines = maxLabelLines
     gravity = Gravity.CENTER
+    includeFontPadding = false
+    if (maxLabelLines > 1) {
+        setPadding(paddingLeft, 0, paddingRight, 0)
+    }
     setLineSpacing(0f, 1f)
 }
 
