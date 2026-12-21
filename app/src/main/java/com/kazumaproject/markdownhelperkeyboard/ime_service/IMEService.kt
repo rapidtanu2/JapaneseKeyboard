@@ -2539,7 +2539,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var qwertyShowKeymapSymbolsPreference: Boolean? = false
     private var qwertyRomajiShiftConversionPreference: Boolean? = false
     private var showCandidateInPasswordPreference: Boolean? = true
-    private var isVibration: Boolean? = true
+    private var isVibration: Boolean? = false
     private var vibrationTimingStr: String? = "both"
     private var isKeySoundEnabled: Boolean? = false
     private var keySoundVolumePercent: Int? = 0
@@ -5209,7 +5209,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             DeleteLongPressConversionBehavior.fromPreferenceValue(
                 appPreference.delete_long_press_conversion_behavior
             )
-        isVibration = appPreference.vibration_preference ?: true
+        isVibration = appPreference.vibration_preference ?: false
         vibrationTimingStr = appPreference.vibration_timing_preference ?: "both"
         isKeySoundEnabled = appPreference.key_sound_preference ?: false
         keySoundVolumePercent =

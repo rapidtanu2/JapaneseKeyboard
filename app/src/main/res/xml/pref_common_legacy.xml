@@ -400,7 +400,7 @@
         android:summary="@string/settings_common_feedback_summary">
 
         <SwitchPreferenceCompat
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:key="vibration_preference"
             android:summaryOff="@string/vibration_summary_off"
             android:summaryOn="@string/vibration_summary_on"
