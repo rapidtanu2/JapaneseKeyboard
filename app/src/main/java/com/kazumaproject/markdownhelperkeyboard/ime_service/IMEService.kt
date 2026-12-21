@@ -35747,7 +35747,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 val combinedVibration = CombinedVibration.createParallel(vibrationEffect)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     val attrs = VibrationAttributes.Builder()
-                        .setUsage(VibrationAttributes.USAGE_IME_FEEDBACK)
+                        .setUsage(VibrationAttributes.USAGE_TOUCH)
                         .build()
                     vm.vibrate(combinedVibration, attrs)
                 } else {
