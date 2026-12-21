@@ -2810,12 +2810,12 @@ object KeyboardDefaultLayouts {
                     "PasteActionKey" to listOf(pasteActionMap),
                     "CursorMoveLeft" to listOf(cursorMoveActionMap),
 
-                    "1\n☆♪→" to listOf(
+                    "1\n☆♪♡" to listOf(
                         mapOf(
                             FlickDirection.TAP to FlickAction.Input("1"),
                             FlickDirection.UP_LEFT_FAR to FlickAction.Input("☆"),
                             FlickDirection.UP to FlickAction.Input("♪"),
-                            FlickDirection.UP_RIGHT_FAR to FlickAction.Input("→"),
+                            FlickDirection.UP_RIGHT_FAR to FlickAction.Input("♡"),
                         )
                     ),
                     "2\n￥$€" to listOf(
@@ -2916,12 +2916,12 @@ object KeyboardDefaultLayouts {
                     "PasteActionKey" to listOf(pasteActionMap),
                     "CursorMoveLeft" to listOf(cursorMoveActionMap),
 
-                    "1\n☆♪→" to listOf(
+                    "1\n☆♪♡" to listOf(
                         mapOf(
                             FlickDirection.TAP to FlickAction.Input("1"),
                             FlickDirection.UP_LEFT_FAR to FlickAction.Input("☆"),
                             FlickDirection.UP to FlickAction.Input("♪"),
-                            FlickDirection.UP_RIGHT_FAR to FlickAction.Input("→"),
+                            FlickDirection.UP_RIGHT_FAR to FlickAction.Input("♡"),
                         )
                     ),
                     "2\n￥$€" to listOf(
@@ -3067,12 +3067,12 @@ object KeyboardDefaultLayouts {
                     "Del" to listOf(deleteActionMap),
                     "CursorMoveLeft" to listOf(cursorMoveActionMap),
 
-                    "1\n☆♪→" to listOf(
+                    "1\n☆♪♡" to listOf(
                         mapOf(
                             FlickDirection.TAP to FlickAction.Input("1"),
                             FlickDirection.UP_LEFT_FAR to FlickAction.Input("☆"),
                             FlickDirection.UP to FlickAction.Input("♪"),
-                            FlickDirection.UP_RIGHT_FAR to FlickAction.Input("→"),
+                            FlickDirection.UP_RIGHT_FAR to FlickAction.Input("♡"),
                         )
                     ),
                     "2\n￥$€" to listOf(
@@ -3171,12 +3171,12 @@ object KeyboardDefaultLayouts {
                 mutableMapOf(
                     "CursorMoveLeft" to listOf(cursorMoveActionMap),
 
-                    "1\n☆♪→" to listOf(
+                    "1\n☆♪♡" to listOf(
                         mapOf(
                             FlickDirection.TAP to FlickAction.Input("1"),
                             FlickDirection.UP_LEFT_FAR to FlickAction.Input("☆"),
                             FlickDirection.UP to FlickAction.Input("♪"),
-                            FlickDirection.UP_RIGHT_FAR to FlickAction.Input("→"),
+                            FlickDirection.UP_RIGHT_FAR to FlickAction.Input("♡"),
                         )
                     ), "2\n￥$€" to listOf(
                         mapOf(
@@ -3314,12 +3314,12 @@ object KeyboardDefaultLayouts {
             if (deleteKeyFlickSettings.hasFlickActions) {
                 val deleteActionMap = createDeleteActionMap(deleteKeyFlickSettings)
                 mutableMapOf(
-                    "1\n☆♪→" to listOf(
+                    "1\n☆♪♡" to listOf(
                         mapOf(
                             FlickDirection.TAP to FlickAction.Input("1"),
                             FlickDirection.UP_LEFT_FAR to FlickAction.Input("☆"),
                             FlickDirection.UP to FlickAction.Input("♪"),
-                            FlickDirection.UP_RIGHT_FAR to FlickAction.Input("→"),
+                            FlickDirection.UP_RIGHT_FAR to FlickAction.Input("♡"),
                         )
                     ),
                     "2\n￥$€" to listOf(
@@ -3425,12 +3425,12 @@ object KeyboardDefaultLayouts {
                 )
             } else {
                 mutableMapOf(
-                    "1\n☆♪→" to listOf(
+                    "1\n☆♪♡" to listOf(
                         mapOf(
                             FlickDirection.TAP to FlickAction.Input("1"),
                             FlickDirection.UP_LEFT_FAR to FlickAction.Input("☆"),
                             FlickDirection.UP to FlickAction.Input("♪"),
-                            FlickDirection.UP_RIGHT_FAR to FlickAction.Input("→"),
+                            FlickDirection.UP_RIGHT_FAR to FlickAction.Input("♡"),
                         )
                     ),
                     "2\n￥$€" to listOf(
@@ -6168,7 +6168,7 @@ object KeyboardDefaultLayouts {
                 drawableResId = com.kazumaproject.core.R.drawable.language_24dp,
                 keyId = "switch_next_ime"
             ), KeyData(
-                "1\n☆♪→", 0, 1, true, keyType = when (inputStyle) {
+                "1\n☆♪♡", 0, 1, true, keyType = when (inputStyle) {
                     "default" -> KeyType.PETAL_FLICK
                     "circle" -> KeyType.STANDARD_FLICK
                     "center-guide-flick" -> KeyType.CENTER_GUIDE_FLICK
@@ -6375,12 +6375,12 @@ object KeyboardDefaultLayouts {
                         "Del" to listOf(deleteActionMap),
                         "PasteActionKey" to listOf(pasteActionMap),
                         "CursorMoveLeft" to listOf(cursorMoveActionMap),
-                        "1\n☆♪→" to listOf(
+                        "1\n☆♪♡" to listOf(
                             mapOf(
                                 FlickDirection.TAP to FlickAction.Input("1"),
                                 FlickDirection.UP_LEFT_FAR to FlickAction.Input("☆"),
                                 FlickDirection.UP to FlickAction.Input("♪"),
-                                FlickDirection.UP_RIGHT_FAR to FlickAction.Input("→"),
+                                FlickDirection.UP_RIGHT_FAR to FlickAction.Input("♡"),
                             )
                         ),
                         "2\n￥$€" to listOf(
@@ -6470,12 +6470,12 @@ object KeyboardDefaultLayouts {
                     mutableMapOf(
                         "PasteActionKey" to listOf(pasteActionMap),
                         "CursorMoveLeft" to listOf(cursorMoveActionMap),
-                        "1\n☆♪→" to listOf(
+                        "1\n☆♪♡" to listOf(
                             mapOf(
                                 FlickDirection.TAP to FlickAction.Input("1"),
                                 FlickDirection.UP_LEFT_FAR to FlickAction.Input("☆"),
                                 FlickDirection.UP to FlickAction.Input("♪"),
-                                FlickDirection.UP_RIGHT_FAR to FlickAction.Input("→"),
+                                FlickDirection.UP_RIGHT_FAR to FlickAction.Input("♡"),
                             )
                         ),
                         "2\n￥$€" to listOf(
@@ -8061,7 +8061,7 @@ object KeyboardDefaultLayouts {
                 drawableResId = com.kazumaproject.core.R.drawable.language_24dp,
                 keyId = "switch_next_ime"
             ), KeyData(
-                "1\n☆♪→", 0, 1, true, keyType = when (inputStyle) {
+                "1\n☆♪♡", 0, 1, true, keyType = when (inputStyle) {
                     "default" -> KeyType.PETAL_FLICK
                     "circle" -> KeyType.STANDARD_FLICK
                     "center-guide-flick" -> KeyType.CENTER_GUIDE_FLICK
@@ -8268,12 +8268,12 @@ object KeyboardDefaultLayouts {
                         mutableMapOf(
                             "Del" to listOf(deleteActionMap),
                             "CursorMoveLeft" to listOf(cursorMoveActionMap),
-                            "1\n☆♪→" to listOf(
+                            "1\n☆♪♡" to listOf(
                                 mapOf(
                                     FlickDirection.TAP to FlickAction.Input("1"),
                                     FlickDirection.UP_LEFT_FAR to FlickAction.Input("☆"),
                                     FlickDirection.UP to FlickAction.Input("♪"),
-                                    FlickDirection.UP_RIGHT_FAR to FlickAction.Input("→"),
+                                    FlickDirection.UP_RIGHT_FAR to FlickAction.Input("♡"),
                                 )
                             ),
                             "2\n￥$€" to listOf(
@@ -8362,12 +8362,12 @@ object KeyboardDefaultLayouts {
                     } else {
                         mutableMapOf(
                             "CursorMoveLeft" to listOf(cursorMoveActionMap),
-                            "1\n☆♪→" to listOf(
+                            "1\n☆♪♡" to listOf(
                                 mapOf(
                                     FlickDirection.TAP to FlickAction.Input("1"),
                                     FlickDirection.UP_LEFT_FAR to FlickAction.Input("☆"),
                                     FlickDirection.UP to FlickAction.Input("♪"),
-                                    FlickDirection.UP_RIGHT_FAR to FlickAction.Input("→"),
+                                    FlickDirection.UP_RIGHT_FAR to FlickAction.Input("♡"),
                                 )
                             ),
                             "2\n￥$€" to listOf(
@@ -9302,7 +9302,7 @@ object KeyboardDefaultLayouts {
                 isSpecialKey = true,
                 drawableResId = com.kazumaproject.core.R.drawable.input_mode_english_custom
             ), KeyData(
-                label = "1\n☆♪→",
+                label = "1\n☆♪♡",
                 row = 0,
                 column = 1,
                 isFlickable = false,
@@ -9510,12 +9510,12 @@ object KeyboardDefaultLayouts {
                 if (deleteKeyFlickSettings.hasFlickActions) {
                     val deleteActionMap = createDeleteActionMap(deleteKeyFlickSettings)
                     mutableMapOf(
-                        "1\n☆♪→" to listOf(
+                        "1\n☆♪♡" to listOf(
                             mapOf(
                                 FlickDirection.TAP to FlickAction.Input("1"),
                                 FlickDirection.UP_LEFT_FAR to FlickAction.Input("☆"),
                                 FlickDirection.UP to FlickAction.Input("♪"),
-                                FlickDirection.UP_RIGHT_FAR to FlickAction.Input("→"),
+                                FlickDirection.UP_RIGHT_FAR to FlickAction.Input("♡"),
                             )
                         ),
                         "2\n￥$€" to listOf(
@@ -9621,12 +9621,12 @@ object KeyboardDefaultLayouts {
                     )
                 } else {
                     mutableMapOf(
-                        "1\n☆♪→" to listOf(
+                        "1\n☆♪♡" to listOf(
                             mapOf(
                                 FlickDirection.TAP to FlickAction.Input("1"),
                                 FlickDirection.UP_LEFT_FAR to FlickAction.Input("☆"),
                                 FlickDirection.UP to FlickAction.Input("♪"),
-                                FlickDirection.UP_RIGHT_FAR to FlickAction.Input("→"),
+                                FlickDirection.UP_RIGHT_FAR to FlickAction.Input("♡"),
                             )
                         ),
                         "2\n￥$€" to listOf(
