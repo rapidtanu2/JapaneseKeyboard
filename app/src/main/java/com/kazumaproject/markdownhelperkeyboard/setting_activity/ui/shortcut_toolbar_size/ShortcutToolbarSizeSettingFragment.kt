@@ -44,7 +44,7 @@ class ShortcutToolbarSizeSettingFragment : Fragment() {
         ShortcutType.SETTINGS,
         ShortcutType.EMOJI,
         ShortcutType.TEMPLATE,
-        ShortcutType.KEYBOARD_PICKER,
+        ShortcutType.COPY,
         ShortcutType.PASTE
     )
 

@@ -30,18 +30,27 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.kazumaproject.markdownhelperkeyboard.setting_activity.AppPreference
 import com.kazumaproject.markdownhelperkeyboard.user_dictionary.DictionaryWordInput
+import com.kazumaproject.markdownhelperkeyboard.user_dictionary.UserDictionaryAutoSyncManager
+import com.kazumaproject.markdownhelperkeyboard.user_dictionary.UserDictionaryMarkdownCodec
 import com.kazumaproject.markdownhelperkeyboard.R
 import com.kazumaproject.markdownhelperkeyboard.databinding.FragmentUserDictionaryBinding
 import com.kazumaproject.markdownhelperkeyboard.user_dictionary.adapter.UserWordAdapter
 import com.kazumaproject.markdownhelperkeyboard.user_dictionary.database.UserWord
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.FileOutputStream
+import javax.inject.Inject
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class UserDictionaryFragment : Fragment() {
 
+    @Inject
+    lateinit var autoSyncManager: UserDictionaryAutoSyncManager
+
     private val viewModel: UserDictionaryViewModel by viewModels()
+
+    private enum class ExportFormat { JSON, MARKDOWN }
+    private var pendingExportFormat: ExportFormat = ExportFormat.JSON
 
     private var _binding: FragmentUserDictionaryBinding? = null
     private val binding get() = _binding!!
@@ -49,12 +58,29 @@ class UserDictionaryFragment : Fragment() {
     private var allUserWords: List<UserWord> = emptyList()
     private var userDictionarySearchQuery: String = ""
 
+    // Auto Sync Folder Picker
+    private val autoSyncFolderLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            if (uri != null) {
+                autoSyncManager.setConfiguredTreeUri(uri)
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val result = runCatching { autoSyncManager.syncNow() }.getOrNull()
+                    val msg = if (result != null) {
+                        "自動同期フォルダを設定しました（取込: ${result.importedCount}件 / 合計: ${result.totalCount}件）"
+                    } else {
+                        "自動同期フォルダを設定しました"
+                    }
+                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
     // Export
     private val exportLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 result.data?.data?.let { uri ->
-                    exportWords(uri)
+                    exportWords(uri, pendingExportFormat)
                 }
             }
         }
@@ -100,7 +126,12 @@ class UserDictionaryFragment : Fragment() {
                 // [CHANGE] メニューからのトグルロジックはここには含めない
                 return when (menuItem.itemId) {
                     R.id.action_export -> {
-                        launchExportFilePicker()
+                        showExportFormatDialog()
+                        true
+                    }
+
+                    R.id.action_auto_sync -> {
+                        showAutoSyncDialog()
                         true
                     }
 
@@ -125,12 +156,60 @@ class UserDictionaryFragment : Fragment() {
         }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
-    private fun launchExportFilePicker() {
+    private fun showExportFormatDialog() {
+        val items = arrayOf(
+            "Markdown形式 (user_dictionary.md)",
+            "JSON形式 (TANUKIバックアップ)",
+        )
+        AlertDialog.Builder(requireContext())
+            .setTitle("エクスポート形式を選択")
+            .setItems(items) { _, which ->
+                pendingExportFormat = if (which == 0) ExportFormat.MARKDOWN else ExportFormat.JSON
+                launchExportFilePicker(pendingExportFormat)
+            }
+            .show()
+    }
+
+    private fun showAutoSyncDialog() {
+        val currentUri = autoSyncManager.getConfiguredTreeUri()
+        val statusText = if (currentUri != null) {
+            "現在の同期先:\n$currentUri"
+        } else {
+            "未設定です。Google ドライブや Syncthing 等の同期フォルダを選択すると、user_dictionary.md を自動バックアップ・同期します。"
+        }
+        val builder = AlertDialog.Builder(requireContext())
+            .setTitle("クラウド自動同期設定")
+            .setMessage(statusText)
+            .setPositiveButton("フォルダを選択") { _, _ ->
+                autoSyncFolderLauncher.launch(null)
+            }
+            .setNegativeButton(getString(R.string.cancel_string), null)
+
+        if (currentUri != null) {
+            builder.setNeutralButton("今すぐ同期") { _, _ ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val result = runCatching { autoSyncManager.syncNow() }.getOrNull()
+                    val msg = if (result != null) {
+                        "同期完了（取込: ${result.importedCount}件 / 合計: ${result.totalCount}件）"
+                    } else {
+                        "同期に失敗しました"
+                    }
+                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        builder.show()
+    }
+
+    private fun launchExportFilePicker(format: ExportFormat = ExportFormat.JSON) {
+        val isMarkdown = format == ExportFormat.MARKDOWN
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
-            // Set the type to plain text and the extension to .txt
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TITLE, "user_dictionary_backup.txt")
+            type = if (isMarkdown) "text/markdown" else "text/plain"
+            putExtra(
+                Intent.EXTRA_TITLE,
+                if (isMarkdown) "user_dictionary.md" else "user_dictionary_backup.txt",
+            )
         }
         exportLauncher.launch(intent)
     }
@@ -159,7 +238,7 @@ class UserDictionaryFragment : Fragment() {
             .show()
     }
 
-    private fun exportWords(uri: Uri) {
+    private fun exportWords(uri: Uri, format: ExportFormat) {
         viewModel.allWords.value?.let { words ->
             if (words.isEmpty()) {
                 Toast.makeText(
@@ -171,13 +250,14 @@ class UserDictionaryFragment : Fragment() {
                 return
             }
             try {
-                // Convert the list of words to a plain JSON string
-                val jsonString = Gson().toJson(words)
+                val content = when (format) {
+                    ExportFormat.MARKDOWN -> UserDictionaryMarkdownCodec.toMarkdown(words)
+                    ExportFormat.JSON -> Gson().toJson(words)
+                }
 
-                // Write the plain JSON string to the output file
                 requireContext().contentResolver.openFileDescriptor(uri, "w")?.use {
                     FileOutputStream(it.fileDescriptor).use { fos ->
-                        fos.write(jsonString.toByteArray(Charsets.UTF_8))
+                        fos.write(content.toByteArray(Charsets.UTF_8))
                     }
                 }
                 Toast.makeText(
@@ -282,26 +362,28 @@ class UserDictionaryFragment : Fragment() {
 
     private fun importWords(uri: Uri) {
         try {
-            // Read the bytes from the input file and convert to a string
-            val jsonString = requireContext().contentResolver.openInputStream(uri)?.use {
+            val rawText = requireContext().contentResolver.openInputStream(uri)?.use {
                 it.reader(Charsets.UTF_8).readText()
             }
 
-            if (jsonString != null) {
-                // Convert the JSON string back to a list of UserWord objects
-                val type = object : TypeToken<List<UserWord>>() {}.type
-                val words: List<UserWord> = Gson().fromJson(jsonString, type)
+            if (rawText != null) {
+                val trimmed = rawText.trimStart()
+                val words: List<UserWord> = if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+                    val type = object : TypeToken<List<UserWord>>() {}.type
+                    Gson().fromJson<List<UserWord>>(rawText, type).map {
+                        UserWord(
+                            id = 0,
+                            word = it.word,
+                            reading = it.reading,
+                            posIndex = it.posIndex,
+                            posScore = it.posScore,
+                        )
+                    }
+                } else {
+                    UserDictionaryMarkdownCodec.parseMarkdown(rawText)
+                }
 
-                // Insert the words into the database
-                viewModel.insertAll(words.map {
-                    UserWord(
-                        id = 0,
-                        word = it.word,
-                        reading = it.reading,
-                        posIndex = it.posIndex,
-                        posScore = it.posScore
-                    )
-                })
+                viewModel.insertAll(words)
                 Toast.makeText(
                     context,
                     "${words.size} ${getString(R.string.import_text_string)}",

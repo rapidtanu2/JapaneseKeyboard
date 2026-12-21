@@ -61,6 +61,7 @@ import android.os.Looper
 import android.os.Process
 import android.os.ResultReceiver
 import android.os.SystemClock
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -2538,7 +2539,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var qwertyShowKeymapSymbolsPreference: Boolean? = false
     private var qwertyRomajiShiftConversionPreference: Boolean? = false
     private var showCandidateInPasswordPreference: Boolean? = true
-    private var isVibration: Boolean? = true
+    private var isVibration: Boolean? = false
+    private var vibrationDurationMs: Int = 2
     private var vibrationTimingStr: String? = "both"
     private var isKeySoundEnabled: Boolean? = false
     private var keySoundVolumePercent: Int? = 0
@@ -2633,6 +2635,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var keyboardThemeMode: String? = "default"
     private var customThemeBgColor: Int? = Color.WHITE
     private var customThemeKeyColor: Int? = Color.LTGRAY
+    private var lastAppliedThemeSignature: com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.ThemeSignature? = null
     private var customThemeSpecialKeyColor: Int? = Color.GRAY
     private var customThemeKeyTextColor: Int? = Color.BLACK
     private var customThemeSpecialKeyTextColor: Int? = Color.BLACK
@@ -2711,7 +2714,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private val candidateRequestTracker = CandidateRequestTracker()
     private val editorMutationRevision = EditorMutationRevision()
     private var symbolKeyboardFirstItem: SymbolMode? = SymbolMode.EMOJI
-    private var userDictionaryPrefixMatchNumber: Int? = 2
+    private var userDictionaryPrefixMatchNumber: Int? = 1
     private var isTablet: Boolean? = false
     private var isNgWordEnable: Boolean? = false
     private var deleteKeyHighLight: Boolean? = true
@@ -5018,10 +5021,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             val fresh = ImePreferencesSnapshot.from(
                 appPreference = appPreference,
                 dictionarySourceResolver = dictionarySourceResolver,
-                customThemeCandidateItemPressedBgColorDefault = ContextCompat.getColor(
-                    this,
-                    com.kazumaproject.core.R.color.qwety_key_bg_color
-                )
+                customThemeCandidateItemPressedBgColorDefault = appPreference.custom_theme_special_key_color
             )
             applyImePreferences(fresh)
             cachedStartInputPreferences = fresh
@@ -5210,13 +5210,14 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             DeleteLongPressConversionBehavior.fromPreferenceValue(
                 appPreference.delete_long_press_conversion_behavior
             )
-        isVibration = appPreference.vibration_preference ?: true
+        isVibration = appPreference.vibration_preference ?: false
+        vibrationDurationMs = appPreference.vibration_duration_ms_preference
         vibrationTimingStr = appPreference.vibration_timing_preference ?: "both"
         isKeySoundEnabled = appPreference.key_sound_preference ?: false
         keySoundVolumePercent =
             (appPreference.key_sound_volume_percent_preference ?: 0).coerceIn(0, 100)
         tenkeyKeymapGuideSettings = ModeKeymapGuideSettings(
-            japanese = appPreference.tenkey_keymap_guide_layout ?: false,
+            japanese = appPreference.tenkey_keymap_guide_layout ?: true,
             english = appPreference.tenkey_keymap_guide_english,
             number = appPreference.tenkey_keymap_guide_number
         )
@@ -5562,6 +5563,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             preferences.customDirectInputReplaceComposingPreference
         userDictionaryPrefixMatchNumber = preferences.userDictionaryPrefixMatchNumber
         isVibration = preferences.isVibration
+        vibrationDurationMs = preferences.vibrationDurationMs
         vibrationTimingStr = preferences.vibrationTimingStr
         isKeySoundEnabled = preferences.isKeySoundEnabled
         keySoundVolumePercent = preferences.keySoundVolumePercent
@@ -7380,6 +7382,17 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         beginKeyboardTrial(editorInfo)
         stopSplitKeyboard()
         super.onStartInputView(editorInfo, restarting)
+        val currentThemeSignature =
+            com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.ThemeSignature.capture(appPreference)
+        if (com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.ThemeSignature.needsRebuild(
+                lastAppliedThemeSignature,
+                currentThemeSignature,
+            )
+        ) {
+            applyThemeFieldsFromAppPreference()
+            keyboardContainer = null
+            setInputView(onCreateInputView())
+        }
         flickInputPreviewCoordinator.cancel(restore = true)
         clearZeroQueryAllState(refresh = false)
         // The input view can restart without onStartInput() after returning from settings.
@@ -7737,6 +7750,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
 
     override fun onWindowShown() {
         super.onWindowShown()
+        applyNavigationBarAppearance()
         cancelIdleMemoryReleaseAndPrewarm()
         window.window?.decorView?.post {
             refreshPhysicalToolbar()
@@ -9366,9 +9380,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             adapter.setCandidateItemColors(
                 if (classic) Color.TRANSPARENT
                 else skin?.palette?.background ?: if (custom) customThemeCandidateItemBgColor ?: Color.TRANSPARENT else null,
-                skinColors?.pressed ?: if (custom) customThemeCandidateItemPressedBgColor ?: ContextCompat.getColor(
-                    this, com.kazumaproject.core.R.color.qwety_key_bg_color
-                ) else null,
+                skinColors?.pressed ?: if (custom) (customThemeCandidateItemPressedBgColor ?: appPreference.custom_theme_special_key_color) else null,
                 if (keyboardSkinId == KeyboardSkinId.CUPERTINO_CLASSIC) 0f else 16f,
             )
             adapter.setCandidateDividerColor(
@@ -9580,7 +9592,51 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         floatingKeyboardPanel = null
     }
 
+    private fun applyNavigationBarAppearance() {
+        val imeWindow = window?.window ?: return
+        val isNightMode =
+            (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val effectiveBg =
+            com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.NavigationBarAppearancePolicy
+                .resolveEffectiveBackgroundColor(
+                    themeMode = keyboardThemeMode,
+                    customBgColor = customThemeBgColor,
+                    isNightMode = isNightMode,
+                )
+        val isLight =
+            com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.NavigationBarAppearancePolicy
+                .isLightBackground(effectiveBg)
+        androidx.core.view.WindowInsetsControllerCompat(imeWindow, imeWindow.decorView)
+            .isAppearanceLightNavigationBars = isLight
+        @Suppress("DEPRECATION")
+        imeWindow.navigationBarColor = effectiveBg
+    }
+
+    private fun applyThemeFieldsFromAppPreference() {
+        keyboardSkinId = appPreference.keyboardSkin
+        keyboardThemeMode = appPreference.theme_mode
+        customThemeBgColor = appPreference.custom_theme_bg_color
+        customThemeKeyColor = appPreference.custom_theme_key_color
+        customThemeSpecialKeyColor = appPreference.custom_theme_special_key_color
+        customThemeKeyTextColor = appPreference.custom_theme_key_text_color
+        customThemeSpecialKeyTextColor = appPreference.custom_theme_special_key_text_color
+        customThemeCandidateTextColor = appPreference.custom_theme_candidate_text_color
+        customThemeCandidateItemBgColor = appPreference.custom_theme_candidate_item_bg_color
+        customThemeCandidateItemPressedBgColor = appPreference.custom_theme_candidate_item_pressed_bg_color
+        customThemeShortcutIconColor = appPreference.custom_theme_shortcut_icon_color
+        customKeyBorderEnablePreference = appPreference.custom_theme_border_enable
+        customKeyBorderEnableColor = appPreference.custom_theme_border_color
+        customKeyBorderWidth = appPreference.custom_theme_border_width
+        customComposingTextPreference = appPreference.custom_theme_input_color_enable
+        inputCompositionBackgroundColor = appPreference.custom_theme_pre_edit_bg_color
+        inputCompositionTextColor = appPreference.custom_theme_pre_edit_text_color
+        inputConversionBackgroundColor = appPreference.custom_theme_post_edit_bg_color
+        inputConversionTextColor = appPreference.custom_theme_post_edit_text_color
+    }
+
     private fun setupKeyboardView() {
+        lastAppliedThemeSignature =
+            com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.ThemeSignature.capture(appPreference)
         lastBoundMainListenersKey = null
         lastAppliedInputViewSetupKey = null
         lastAppliedStartInputPrefsKey = null
@@ -9773,6 +9829,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     // Keep its formula renderer in sync with the active keyboard theme.
                     applyCandidateAppearance()
                     applySymbolKeyboardAppearance()
+                    applyNavigationBarAppearance()
                     mainView.root.outlineProvider = ViewOutlineProvider.BACKGROUND
                     mainView.root.clipToOutline = keyboardSkinId != KeyboardSkinId.DEFAULT || isKeyboardRounded == true
                     applyKeyboardBackgroundIfNeeded(mainView)
@@ -11038,9 +11095,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = spannableString,
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -11820,11 +11877,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString.setSpan(
                 BackgroundColorSpan(
                     if (customComposingTextPreference == true) {
-                        inputCompositionAfterBackgroundColor ?: getColor(
-                            com.kazumaproject.core.R.color.blue
-                        )
+                        inputCompositionAfterBackgroundColor ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     }
                 ),
                 selectedStart,
@@ -11871,9 +11926,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     spannableString = spannableString,
                     backgroundColor = if (customComposingTextPreference == true) {
                         inputCompositionAfterBackgroundColor
-                            ?: getColor(com.kazumaproject.core.R.color.blue)
+                            ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     },
                     textColor = if (customComposingTextPreference == true) {
                         inputCompositionTextColor
@@ -11917,13 +11972,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             inputString = commitWord,
             spannableString = spannableString,
             backgroundColor = if (customComposingTextPreference == true) {
-                inputCompositionAfterBackgroundColor ?: getColor(
-                    com.kazumaproject.core.R.color.blue
-                )
+                inputCompositionAfterBackgroundColor ?: 0x33808080
             } else {
-                getColor(
-                    com.kazumaproject.core.R.color.blue
-                )
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -19014,9 +19065,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 spannableString = createSpannableWithTail(string),
                 backgroundColor = if (customComposingTextPreference == true) {
                     inputCompositionBackgroundColor
-                        ?: getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                        ?: Color.TRANSPARENT
                 } else {
-                    getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                    Color.TRANSPARENT
                 },
                 textColor = if (customComposingTextPreference == true) inputCompositionTextColor else null,
             )
@@ -20241,9 +20292,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = spannableString,
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -24481,9 +24532,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     spannableString = createSpannableWithTail(string),
                     backgroundColor = if (customComposingTextPreference == true) {
                         inputCompositionAfterBackgroundColor
-                            ?: getColor(com.kazumaproject.core.R.color.blue)
+                            ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     },
                     textColor = if (customComposingTextPreference == true) {
                         inputCompositionTextColor
@@ -24616,9 +24667,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 spannableString = spannable,
                 backgroundColor = if (customComposingTextPreference == true) {
                     inputCompositionAfterBackgroundColor
-                        ?: getColor(com.kazumaproject.core.R.color.blue)
+                        ?: 0x33808080
                 } else {
-                    getColor(com.kazumaproject.core.R.color.blue)
+                    0x33808080
                 },
                 textColor = if (customComposingTextPreference == true) {
                     inputCompositionTextColor
@@ -24633,9 +24684,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 spannableString = spannable,
                 backgroundColor = if (customComposingTextPreference == true) {
                     inputCompositionBackgroundColor
-                        ?: getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                        ?: Color.TRANSPARENT
                 } else {
-                    getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                    Color.TRANSPARENT
                 },
                 textColor = if (customComposingTextPreference == true) inputCompositionTextColor else null
             )
@@ -24680,9 +24731,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 spannableString = spannable,
                 backgroundColor = if (customComposingTextPreference == true) {
                     inputCompositionBackgroundColor
-                        ?: getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                        ?: Color.TRANSPARENT
                 } else {
-                    getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                    Color.TRANSPARENT
                 },
                 textColor = if (customComposingTextPreference == true) inputCompositionTextColor else null
             )
@@ -24726,9 +24777,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     spannableString = createSpannableWithTail(string),
                     backgroundColor = if (customComposingTextPreference == true) {
                         inputCompositionAfterBackgroundColor
-                            ?: getColor(com.kazumaproject.core.R.color.blue)
+                            ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     },
                     textColor = if (customComposingTextPreference == true) {
                         inputCompositionTextColor
@@ -24918,9 +24969,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = createSpannableWithTail(input),
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -25025,9 +25076,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = newSpannable,
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -25722,9 +25773,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = spannableString,
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -25902,9 +25953,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     spannableString = spannableString,
                     backgroundColor = if (customComposingTextPreference == true) {
                         inputCompositionAfterBackgroundColor
-                            ?: getColor(com.kazumaproject.core.R.color.blue)
+                            ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     },
                     textColor = if (customComposingTextPreference == true) {
                         inputCompositionTextColor
@@ -29282,9 +29333,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 spannableString = spannable,
                 backgroundColor = if (customComposingTextPreference == true) {
                     inputCompositionAfterBackgroundColor
-                        ?: getColor(com.kazumaproject.core.R.color.blue)
+                        ?: 0x33808080
                 } else {
-                    getColor(com.kazumaproject.core.R.color.blue)
+                    0x33808080
                 },
                 textColor = if (customComposingTextPreference == true) {
                     inputCompositionTextColor
@@ -29694,9 +29745,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     spannableString = spannableString,
                     backgroundColor = if (customComposingTextPreference == true) {
                         inputCompositionAfterBackgroundColor
-                            ?: getColor(com.kazumaproject.core.R.color.blue)
+                            ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     },
                     textColor = if (customComposingTextPreference == true) {
                         inputCompositionTextColor
@@ -29908,9 +29959,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = spannable,
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                    ?: Color.TRANSPARENT
             } else {
-                getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                Color.TRANSPARENT
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -30042,9 +30093,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     spannableString = spannableString,
                     backgroundColor = if (customComposingTextPreference == true) {
                         inputCompositionAfterBackgroundColor
-                            ?: getColor(com.kazumaproject.core.R.color.blue)
+                            ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     },
                     textColor = if (customComposingTextPreference == true) {
                         inputCompositionTextColor
@@ -31093,9 +31144,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             underlineEnd = text.length + composingTail.length,
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                    ?: Color.TRANSPARENT
             } else {
-                getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                Color.TRANSPARENT
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -31147,9 +31198,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         val resolvedBackgroundColor = if (useAfterEditColor) {
             if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             }
         } else {
             backgroundColor
@@ -32143,7 +32194,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         // Avoid spawning Dispatchers.IO coroutines on every keystroke when in-memory personal
         // dictionary/template/macro snapshots are already warm and have no matching rows.
         val userDictionaryDeferred = if (isUserDictionaryEnable == true) {
-            val prefixMatchNumber = (userDictionaryPrefixMatchNumber ?: 2) - 1
+            val prefixMatchNumber = (userDictionaryPrefixMatchNumber ?: 1) - 1
             if (insertString.length <= prefixMatchNumber ||
                 userDictionaryRepository.isPrefixGuaranteedEmptyIfCached(insertString)
             ) {
@@ -32232,7 +32283,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         val engineResult = coreResult.bunsetsuResult
         val engineCandidates = coreResult.candidates
         val resultFromUserDictionary = userDictionaryDeferred?.await().orEmpty()
-        val resultFromUserTemplate = cachedUserTemplates ?: userTemplateDeferred!!.await()
+        val resultFromUserTemplate = (cachedUserTemplates ?: userTemplateDeferred!!.await()) +
+            com.kazumaproject.markdownhelperkeyboard.converter.date.DynamicDateTimeCandidateProvider.generate(insertString) +
+            com.kazumaproject.markdownhelperkeyboard.converter.symbol.BuiltInSymbolCandidateProvider.generate(insertString)
         val resultFromLearnDictionary = learnDictionaryDeferred?.await().orEmpty()
 
         val romajiConversionResultList: List<Candidate> =
@@ -32282,7 +32335,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         // Avoid spawning Dispatchers.IO coroutines on every keystroke when in-memory personal
         // dictionary/template/macro snapshots are already warm and have no matching rows.
         val userDictionaryDeferred = if (isUserDictionaryEnable == true) {
-            val prefixMatchNumber = (userDictionaryPrefixMatchNumber ?: 2) - 1
+            val prefixMatchNumber = (userDictionaryPrefixMatchNumber ?: 1) - 1
             if (insertString.length <= prefixMatchNumber ||
                 userDictionaryRepository.isPrefixGuaranteedEmptyIfCached(insertString)
             ) {
@@ -32381,7 +32434,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             )
         }
         val resultFromUserDictionary = userDictionaryDeferred?.await().orEmpty()
-        val resultFromUserTemplate = cachedUserTemplates ?: userTemplateDeferred!!.await()
+        val resultFromUserTemplate = (cachedUserTemplates ?: userTemplateDeferred!!.await()) +
+            com.kazumaproject.markdownhelperkeyboard.converter.date.DynamicDateTimeCandidateProvider.generate(insertString) +
+            com.kazumaproject.markdownhelperkeyboard.converter.symbol.BuiltInSymbolCandidateProvider.generate(insertString)
         val resultFromLearnDictionary = learnDictionaryDeferred?.await().orEmpty()
         recordZenzReading(insertString, token, zenzContext, coreResult)
         val engineResult = coreResult.bunsetsuResult
@@ -32469,7 +32524,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     ): List<Candidate> {
         val resultFromUserDictionary = if (isUserDictionaryEnable == true) {
             withContext(Dispatchers.IO) {
-                val prefixMatchNumber = (userDictionaryPrefixMatchNumber ?: 2) - 1
+                val prefixMatchNumber = (userDictionaryPrefixMatchNumber ?: 1) - 1
                 if (insertString.length <= prefixMatchNumber) return@withContext emptyList<Candidate>()
                 userDictionaryRepository.searchByReadingPrefixSuspend(
                     prefix = insertString, limit = userDictionaryPredictionCandidateLimit
@@ -34344,9 +34399,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = SpannableString(beforeInput + afterTail),
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -35685,17 +35740,28 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private fun vibrate() {
         if (isKeyboardLayoutEditModeActive()) return
         if (isVibration == false) return
+        val durationMs = vibrationDurationMs.coerceIn(1, 50).toLong()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val vm = vibratorManager ?: return
             postKeyFeedback {
-                val vibrationEffect = VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
+                val vibrationEffect = VibrationEffect.createOneShot(
+                    durationMs,
+                    VibrationEffect.DEFAULT_AMPLITUDE,
+                )
                 val combinedVibration = CombinedVibration.createParallel(vibrationEffect)
-                vm.vibrate(combinedVibration)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val attrs = VibrationAttributes.Builder()
+                        .setUsage(VibrationAttributes.USAGE_TOUCH)
+                        .build()
+                    vm.vibrate(combinedVibration, attrs)
+                } else {
+                    vm.vibrate(combinedVibration)
+                }
             }
         } else {
             val v = vibrator ?: return
             postKeyFeedback {
-                @Suppress("DEPRECATION") v.vibrate(2)
+                @Suppress("DEPRECATION") v.vibrate(durationMs)
             }
         }
     }

@@ -13,7 +13,7 @@
     <string name="keyboard_preview_idle">入力前の表示</string>
     <string name="keyboard_preview_tenkey">キーを上下左右にフリックして、かなを入力。</string>
     <string name="keyboard_preview_gojuon">50音表から、入力したいかなをタップ。</string>
-    <string name="keyboard_preview_sumire">設定した操作で、かなを入力するスミレ入力 β。</string>
+    <string name="keyboard_preview_sumire">設定した操作で、かなを入力するたぬき入力 β。</string>
     <string name="keyboard_preview_qwerty">パソコンと同じ並びのキーで、英語を入力。</string>
     <string name="keyboard_preview_romaji">アルファベットを組み合わせて、日本語を入力。</string>
     <string name="keyboard_preview_custom">自分で配置したキーと操作で入力。</string>

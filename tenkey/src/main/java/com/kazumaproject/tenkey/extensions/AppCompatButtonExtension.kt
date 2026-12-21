@@ -14,6 +14,8 @@ import com.kazumaproject.core.domain.extensions.getSpannableStringForKigouButton
 import com.kazumaproject.core.domain.extensions.getSpannableStringForNumberButton
 import com.kazumaproject.core.domain.key.KeyInfo
 import com.kazumaproject.tenkey.R
+import com.kazumaproject.tenkey.view.TenKeyFlickGuideButton
+import com.kazumaproject.tenkey.view.TenKeyFlickGuideLabels
 
 private data class FlickChars(
     val center: String,
@@ -51,6 +53,7 @@ private fun createFlickSpannable(
     var rightStart = -1
     var bottomStart = -1
 
+    val line1Start = 0
     // 1行目: 上
     if (!top.isNullOrEmpty()) {
         sb.append("  ")              // 少し中央寄せ
@@ -61,8 +64,10 @@ private fun createFlickSpannable(
         sb.append("     ")           // "  " + 中央 + "  " と同じ幅をスペースで
     }
     sb.append("\n")
+    val line1End = sb.length
 
     // 2行目: 左 真ん中 右
+    val leftPartStart = sb.length
     if (!left.isNullOrEmpty()) {
         leftStart = sb.length
         sb.append(left)
@@ -70,20 +75,25 @@ private fun createFlickSpannable(
         sb.append(" ")
     }
     sb.append(" ")
+    val leftPartEnd = sb.length
 
     centerStart = sb.length
     sb.append(center)
-    sb.append(" ")
+    val centerEnd = sb.length
 
+    val rightPartStart = sb.length
+    sb.append(" ")
     if (!right.isNullOrEmpty()) {
         rightStart = sb.length
         sb.append(right)
     } else {
         sb.append(" ")
     }
+    val rightPartEnd = sb.length
     sb.append("\n")
 
     // 3行目: 下
+    val line3Start = sb.length
     if (!bottom.isNullOrEmpty()) {
         sb.append("  ")
         bottomStart = sb.length
@@ -92,19 +102,20 @@ private fun createFlickSpannable(
     } else {
         sb.append("     ")
     }
+    val line3End = sb.length
 
     val spannable = SpannableString(sb.toString())
     // Non-visual metadata lets independent sizing preserve the center and guide layout.
     spannable.setSpan(android.text.Annotation("tenkey", "center"), centerStart,
-        centerStart + center.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        centerEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 
-    // 周囲は小さめ
-    fun applySideSpan(start: Int, len: Int) {
-        if (start >= 0 && len > 0) {
+    // 行全体の高さを抑えるため、周囲のスペースや改行にも sideScale を適用する
+    fun applySideSpan(start: Int, end: Int) {
+        if (start >= 0 && end > start) {
             spannable.setSpan(
                 RelativeSizeSpan(sideScale),
                 start,
-                start + len,
+                end,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
         }
@@ -112,10 +123,10 @@ private fun createFlickSpannable(
 
     // 中央は基準サイズ（button.textSize）をそのまま使うので span は不要でも OK
 
-    if (!left.isNullOrEmpty()) applySideSpan(leftStart, left!!.length)
-    if (!top.isNullOrEmpty()) applySideSpan(topStart, top!!.length)
-    if (!right.isNullOrEmpty()) applySideSpan(rightStart, right!!.length)
-    if (!bottom.isNullOrEmpty()) applySideSpan(bottomStart, bottom!!.length)
+    applySideSpan(line1Start, line1End)
+    applySideSpan(leftPartStart, leftPartEnd)
+    applySideSpan(rightPartStart, rightPartEnd)
+    applySideSpan(line3Start, line3End)
 
     return spannable
 }
@@ -128,9 +139,16 @@ private fun japanesePunctuationLabel(): SpannableString =
     }
 
 private fun AppCompatButton.prepareLabelLayout(maxLabelLines: Int) {
+    if (this is TenKeyFlickGuideButton) {
+        setFlickGuide(null)
+    }
     isSingleLine = maxLabelLines == 1
     maxLines = maxLabelLines
     gravity = Gravity.CENTER
+    includeFontPadding = false
+    if (maxLabelLines > 1) {
+        setPadding(paddingLeft, 0, paddingRight, 0)
+    }
     setLineSpacing(0f, 1f)
 }
 
@@ -190,7 +208,7 @@ fun AppCompatButton.setTenKeyTextJapaneseWithFlickGuide(
 ) {
     prepareLabelLayout(3)
     // ベースのテキストサイズ (中心) をセット
-    textSize = 11f + delta
+    textSize = 17f + delta
     when (modeTheme) {
         "default" -> {
             setTextColor(
@@ -217,7 +235,7 @@ fun AppCompatButton.setTenKeyTextJapaneseWithFlickGuide(
 
     // 3行表示＋中央寄せ
     // 行間を少し詰めたいなら（好みで調整）
-    this.setLineSpacing(0f, 0.9f)
+    this.setLineSpacing(0f, 0.85f)
 
     val chars: FlickChars? = when (keyId) {
         R.id.key_1 -> FlickChars(
@@ -304,6 +322,20 @@ fun AppCompatButton.setTenKeyTextJapaneseWithFlickGuide(
         else -> null
     }
 
+    if (chars != null && this is TenKeyFlickGuideButton) {
+        setFlickGuide(
+            TenKeyFlickGuideLabels(
+                center = chars.center,
+                left = chars.left,
+                top = chars.top,
+                right = chars.right,
+                bottom = chars.bottom,
+            ),
+            scale = 0.50f,
+        )
+        return
+    }
+
     text = when {
         chars != null -> {
             createFlickSpannable(
@@ -312,7 +344,7 @@ fun AppCompatButton.setTenKeyTextJapaneseWithFlickGuide(
                 top = chars.top,
                 right = chars.right,
                 bottom = chars.bottom,
-                sideScale = 0.6f
+                sideScale = 0.50f
             )
         }
 
@@ -332,8 +364,8 @@ fun AppCompatButton.setTenKeyTextWithFlickGuide(
     colorTextInt: Int
 ) {
     prepareLabelLayout(3)
-    textSize = 11f + delta
-    setLineSpacing(0f, 0.9f)
+    textSize = 17f + delta
+    setLineSpacing(0f, 0.85f)
     when (modeTheme) {
         "custom" -> setTextColor(colorTextInt)
         else -> setTextColor(
@@ -344,13 +376,27 @@ fun AppCompatButton.setTenKeyTextWithFlickGuide(
         )
     }
 
+    if (this is TenKeyFlickGuideButton) {
+        setFlickGuide(
+            TenKeyFlickGuideLabels(
+                center = keyInfo.tap?.toString().orEmpty(),
+                left = keyInfo.flickLeft?.toString(),
+                top = keyInfo.flickTop?.toString(),
+                right = keyInfo.flickRight?.toString(),
+                bottom = keyInfo.flickBottom?.toString(),
+            ),
+            scale = 0.50f,
+        )
+        return
+    }
+
     text = createFlickSpannable(
         center = keyInfo.tap?.toString().orEmpty(),
         left = keyInfo.flickLeft?.toString(),
         top = keyInfo.flickTop?.toString(),
         right = keyInfo.flickRight?.toString(),
         bottom = keyInfo.flickBottom?.toString(),
-        sideScale = 0.6f
+        sideScale = 0.50f
     )
 }
 
@@ -469,6 +515,7 @@ fun AppCompatButton.setTenKeyTextNumber(
 fun AppCompatButton.setTenKeyTextWhenTapJapanese(
     keyId: Int
 ) {
+    if (this is TenKeyFlickGuideButton) setFlickGuide(null)
     when (keyId) {
         R.id.key_1 -> this.text = JP_KEY_LAYOUT_WITH_SPACE[0]
         R.id.key_2 -> this.text = JP_KEY_LAYOUT_WITH_SPACE[1]
@@ -487,6 +534,7 @@ fun AppCompatButton.setTenKeyTextWhenTapJapanese(
 fun AppCompatButton.setTenKeyTextWhenTapEnglish(
     keyId: Int
 ) {
+    if (this is TenKeyFlickGuideButton) setFlickGuide(null)
     when (keyId) {
         R.id.key_1 -> this.text = "@"
         R.id.key_2 -> this.text = "a"
@@ -505,6 +553,7 @@ fun AppCompatButton.setTenKeyTextWhenTapEnglish(
 fun AppCompatButton.setTenKeyTextWhenTapNumber(
     keyId: Int
 ) {
+    if (this is TenKeyFlickGuideButton) setFlickGuide(null)
     when (keyId) {
         R.id.key_1 -> this.text = "1"
         R.id.key_2 -> this.text = "2"

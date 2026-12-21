@@ -145,6 +145,7 @@ data class ImePreferencesSnapshot(
     val customDirectInputReplaceComposingPreference: Boolean,
     val userDictionaryPrefixMatchNumber: Int,
     val isVibration: Boolean,
+    val vibrationDurationMs: Int,
     val vibrationTimingStr: String,
     val isKeySoundEnabled: Boolean,
     val keySoundVolumePercent: Int,
@@ -520,8 +521,9 @@ data class ImePreferencesSnapshot(
                 customKeyboardSuggestionPreference =
                     appPreference.custom_keyboard_suggestion_preference ?: true,
                 userDictionaryPrefixMatchNumber =
-                    appPreference.user_dictionary_prefix_match_number_preference ?: 2,
-                isVibration = appPreference.vibration_preference ?: true,
+                    appPreference.user_dictionary_prefix_match_number_preference ?: 1,
+                isVibration = appPreference.vibration_preference ?: false,
+                vibrationDurationMs = appPreference.vibration_duration_ms_preference,
                 vibrationTimingStr = appPreference.vibration_timing_preference ?: "both",
                 isKeySoundEnabled = appPreference.key_sound_preference ?: false,
                 keySoundVolumePercent = appPreference.key_sound_volume_percent_preference ?: 0,
@@ -578,7 +580,7 @@ data class ImePreferencesSnapshot(
                 tabletTenkeyQwertySwitchEnglish =
                     appPreference.tablet_tenkey_qwerty_switch_english_layout,
                 tenkeyJapaneseKeymapGuide =
-                    appPreference.tenkey_keymap_guide_layout ?: false,
+                    appPreference.tenkey_keymap_guide_layout ?: true,
                 tenkeyEnglishKeymapGuide = appPreference.tenkey_keymap_guide_english,
                 tenkeyNumberKeymapGuide = appPreference.tenkey_keymap_guide_number,
                 sumireJapaneseKeymapGuide = appPreference.sumire_keymap_guide_japanese,

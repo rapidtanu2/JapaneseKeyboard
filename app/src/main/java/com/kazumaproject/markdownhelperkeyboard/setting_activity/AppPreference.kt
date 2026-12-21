@@ -198,6 +198,7 @@ object AppPreference {
     const val DELETE_LONG_PRESS_CONVERSION_BEHAVIOR_KEY =
         "delete_long_press_conversion_behavior"
     const val VIBRATION_KEY = "vibration_preference"
+    const val VIBRATION_DURATION_MS_KEY = "vibration_duration_ms_preference"
     const val VIBRATION_TIMING_KEY = "vibration_timing"
     const val KEY_SOUND_KEY = "key_sound_preference"
     const val KEY_SOUND_VOLUME_PERCENT_KEY = "key_sound_volume_percent_preference"
@@ -250,7 +251,8 @@ object AppPreference {
     private val LONG_PRESS_TIMEOUT = Pair(LONG_PRESS_TIMEOUT_KEY, 300)
     private val DELETE_LONG_PRESS_CONVERSION_BEHAVIOR =
         Pair(DELETE_LONG_PRESS_CONVERSION_BEHAVIOR_KEY, "deferred")
-    private val VIBRATION_PREFERENCE = Pair(VIBRATION_KEY, true)
+    private val VIBRATION_PREFERENCE = Pair(VIBRATION_KEY, false)
+    private val VIBRATION_DURATION_MS_PREFERENCE = Pair(VIBRATION_DURATION_MS_KEY, 2)
     private val VIBRATION_TIMING_PREFERENCE = Pair(VIBRATION_TIMING_KEY, "both")
     private val KEY_SOUND_PREFERENCE = Pair(KEY_SOUND_KEY, false)
     private val KEY_SOUND_VOLUME_PERCENT_PREFERENCE =
@@ -267,7 +269,7 @@ object AppPreference {
     private val SHOW_LEARNED_CANDIDATES_IN_INCOGNITO_PREFERENCE =
         Pair("show_learned_candidates_in_incognito_preference", true)
     private val USER_DICTIONARY_PREFERENCE = Pair("user_dictionary_preference", true)
-    private val USER_DICTIONARY_PREFIX_PREFERENCE = Pair("user_dictionary_prefix_match_number", 2)
+    private val USER_DICTIONARY_PREFIX_PREFERENCE = Pair("user_dictionary_prefix_match_number", 1)
     private val USER_TEMPLATE_PREFERENCE = Pair("user_template_preference", true)
     private val TEXT_MACRO_CANDIDATE_PREFERENCE = Pair("text_macro_candidate_preference", true)
     private val SYSTEM_NGRAM_DICTIONARY_ENABLE_PREFERENCE =
@@ -364,11 +366,11 @@ object AppPreference {
         Pair("tablet_tenkey_kana_english_qwerty_preference", false)
 
     private val TENKEY_KEYMAP_GUIDE_PREFERENCE =
-        Pair(TENKEY_KEYMAP_GUIDE_JAPANESE_KEY, false)
+        Pair(TENKEY_KEYMAP_GUIDE_JAPANESE_KEY, true)
     private val TENKEY_KEYMAP_GUIDE_ENGLISH_PREFERENCE =
-        Pair(TENKEY_KEYMAP_GUIDE_ENGLISH_KEY, false)
+        Pair(TENKEY_KEYMAP_GUIDE_ENGLISH_KEY, true)
     private val TENKEY_KEYMAP_GUIDE_NUMBER_PREFERENCE =
-        Pair(TENKEY_KEYMAP_GUIDE_NUMBER_KEY, false)
+        Pair(TENKEY_KEYMAP_GUIDE_NUMBER_KEY, true)
 
     private val FLICK_KEYMAP_GUIDE_PREFERENCE =
         Pair(CUSTOM_KEYMAP_GUIDE_KEY, false)
@@ -482,13 +484,13 @@ object AppPreference {
     private val QWERTY_SHOW_KUTOUTEN_BUTTONS =
         Pair("qwerty_show_kutouten_buttons_preference", false)
 
-    private val KEYBOARD_HEIGHT = Pair("keyboard_height_preference", 220)
+    private val KEYBOARD_HEIGHT = Pair("keyboard_height_preference", 265)
     private val KEYBOARD_WIDTH = Pair("keyboard_width_preference", 100)
     private val KEYBOARD_POSITION = Pair("keyboard_position_preference", true)
     private val KEYBOARD_VERTICAL_MARGIN_BOTTOM =
         Pair("keyboard_vertical_margin_bottom_preference", 0)
     private val KEYBOARD_FLOATING_PREFERENCE = Pair("keyboard_floating_preference", false)
-    private val QWERTY_KEYBOARD_HEIGHT = Pair("qwerty_keyboard_height_preference", 220)
+    private val QWERTY_KEYBOARD_HEIGHT = Pair("qwerty_keyboard_height_preference", 265)
     private val QWERTY_KEYBOARD_WIDTH = Pair("qwerty_keyboard_width_preference", 100)
     private val QWERTY_KEYBOARD_VERTICAL_MARGIN_BOTTOM =
         Pair("qwerty_keyboard_vertical_margin_bottom_preference", 0)
@@ -513,10 +515,10 @@ object AppPreference {
     private val CANDIDATE_VIEW_EMPTY_HEIGHT_DP_LANDSCAPE =
         Pair("candidate_view_empty_height_dp_landscape_preference", 60)
 
-    private val FLICK_INPUT_ONLY = Pair("flick_input_only_preference", false)
+    private val FLICK_INPUT_ONLY = Pair("flick_input_only_preference", true)
     private val FLICK_EDITOR_PREVIEW = Pair(FLICK_EDITOR_PREVIEW_KEY, false)
     private val OMISSION_SEARCH = Pair("omission_search_preference", true)
-    private val UNDO_ENABLE = Pair("undo_enable_preference", true)
+    private val UNDO_ENABLE = Pair("undo_enable_preference", false)
     private val SPACE_HANKAKU_ENABLE = Pair("space_key_preference", false)
     private val CUSTOM_DIRECT_MODE_SPACE_HANKAKU_ENABLE =
         Pair("custom_direct_mode_space_hankaku_preference", true)
@@ -608,7 +610,7 @@ object AppPreference {
     private val APP_THEME_SEED_COLOR = Pair("app_theme_seed_color_preference", 0x00000000)
 
     private val KEYBOARD_THEME_MODE =
-        Pair("keyboard_theme_mode_preference", "default") // default, light, dark, custom
+        Pair("keyboard_theme_mode_preference", "custom") // custom (default), light, dark
     private val CUSTOM_THEME_BG_COLOR = Pair("custom_theme_bg_color_preference", Color.WHITE)
     private val CUSTOM_THEME_KEY_COLOR = Pair("custom_theme_key_color_preference", Color.LTGRAY)
     private val CUSTOM_THEME_SPECIAL_KEY_COLOR =
@@ -750,7 +752,7 @@ object AppPreference {
         Pair("candidate_height_per_column_migrated_preference", false)
 
     private val CLIP_BOARD_PREVIEW_PREFERENCE =
-        Pair("clipboard_preview_enable_preference", true)
+        Pair("clipboard_preview_enable_preference", false)
 
     private val CLIP_BOARD_PREVIEW_TAP_DELETE_PREFERENCE =
         Pair("clipboard_preview_tap_delete_preference", false)
@@ -806,7 +808,7 @@ object AppPreference {
         Pair("last_pasted_clipboard_text_preference", "")
 
     private val TENKEY_SHOW_IME_SWITCH_BUTTON =
-        Pair("tenkey_show_switch_ime_button_preference", true)
+        Pair("tenkey_show_switch_ime_button_preference", false)
 
     private val ENABLE_ZENZ_PREFERENCE =
         Pair("enable_ai_conversion_zenz_preference", false)
@@ -1551,7 +1553,7 @@ object AppPreference {
             TENKEY_KEYMAP_GUIDE_PREFERENCE.first, TENKEY_KEYMAP_GUIDE_PREFERENCE.second
         )
         set(value) = preferences.edit {
-            it.putBoolean(TENKEY_KEYMAP_GUIDE_PREFERENCE.first, value ?: false)
+            it.putBoolean(TENKEY_KEYMAP_GUIDE_PREFERENCE.first, value ?: true)
         }
 
     var tenkey_keymap_guide_english: Boolean
@@ -2032,7 +2034,16 @@ object AppPreference {
     var vibration_preference: Boolean?
         get() = preferences.getBoolean(VIBRATION_PREFERENCE.first, VIBRATION_PREFERENCE.second)
         set(value) = preferences.edit {
-            it.putBoolean(VIBRATION_PREFERENCE.first, value ?: true)
+            it.putBoolean(VIBRATION_PREFERENCE.first, value ?: false)
+        }
+
+    var vibration_duration_ms_preference: Int
+        get() = preferences.getInt(
+            VIBRATION_DURATION_MS_PREFERENCE.first,
+            VIBRATION_DURATION_MS_PREFERENCE.second,
+        ).coerceIn(1, 50)
+        set(value) = preferences.edit {
+            it.putInt(VIBRATION_DURATION_MS_PREFERENCE.first, value.coerceIn(1, 50))
         }
 
     var ng_word_preference: Boolean?
@@ -2596,7 +2607,7 @@ object AppPreference {
             USER_DICTIONARY_PREFIX_PREFERENCE.first, USER_DICTIONARY_PREFIX_PREFERENCE.second
         )
         set(value) = preferences.edit {
-            it.putInt(USER_DICTIONARY_PREFIX_PREFERENCE.first, value ?: 2)
+            it.putInt(USER_DICTIONARY_PREFIX_PREFERENCE.first, value ?: 1)
         }
 
     var user_dictionary_prediction_candidate_limit_preference: Int
@@ -3578,8 +3589,10 @@ object AppPreference {
         }
 
     var theme_mode: String
-        get() = preferences.getString(KEYBOARD_THEME_MODE.first, KEYBOARD_THEME_MODE.second)
-            ?: "default"
+        get() {
+            val raw = preferences.getString(KEYBOARD_THEME_MODE.first, KEYBOARD_THEME_MODE.second)
+            return if (raw.isNullOrBlank() || raw == "default") "custom" else raw
+        }
         set(value) = preferences.edit {
             it.putString(KEYBOARD_THEME_MODE.first, value)
         }
@@ -4209,12 +4222,9 @@ object AppPreference {
         }
 
     var clipboard_preview_preference: Boolean
-        get() = preferences.getBoolean(
-            CLIP_BOARD_PREVIEW_PREFERENCE.first,
-            CLIP_BOARD_PREVIEW_PREFERENCE.second
-        )
+        get() = false
         set(value) = preferences.edit {
-            it.putBoolean(CLIP_BOARD_PREVIEW_PREFERENCE.first, value)
+            it.putBoolean(CLIP_BOARD_PREVIEW_PREFERENCE.first, false)
         }
 
     var clipboard_preview_tap_delete_preference: Boolean

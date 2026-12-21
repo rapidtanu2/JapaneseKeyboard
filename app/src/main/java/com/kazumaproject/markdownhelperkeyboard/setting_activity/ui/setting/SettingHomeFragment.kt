@@ -360,7 +360,7 @@ class SettingHomeFragment : Fragment() {
         return when (destination.key) {
             "keyboard_screen_preference" -> getString(
                 R.string.setting_home_keyboard_size_summary,
-                appPreference.keyboard_height ?: 220,
+                appPreference.keyboard_height ?: 265,
                 appPreference.keyboard_width ?: 100,
             )
 

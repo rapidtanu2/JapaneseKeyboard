@@ -2189,7 +2189,7 @@ class KanaKanjiEngine {
 
         if (input.length == 1) return mergeClassifiedExactCandidates(
             input,
-            resultNBestFinalDeferred.sortedBy { it.score } + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + emojiListDeferred + emoticonListDeferred + symbolListDeferred + symbolHalfWidthListDeferred + singleKanjiListDeferred,
+            resultNBestFinalDeferred.sortedBy { it.score } + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + singleKanjiListDeferred + symbolHalfWidthListDeferred + emojiListDeferred + emoticonListDeferred + symbolListDeferred,
             enabledDictionaryCategories, candidateSegmentCollector,
             primaryCandidateCount = resultNBestFinalDeferred.size,
         )
@@ -2333,7 +2333,7 @@ class KanaKanjiEngine {
         val englishReadingDeferred = deferredEnglishReadingCandidates(input, resultList)
         return mergeClassifiedExactCandidates(
             input,
-            resultListFinal + englishReadingDeferred + kotowazaListDeferred + symbolHalfWidthListDeferred + (englishDeferred + englishZenkaku).sortedBy { it.score } + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred + hirakanaAndKana + yomiPartListDeferred + singleKanjiListDeferred,
+            resultListFinal + englishReadingDeferred + kotowazaListDeferred + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + yomiPartListDeferred + singleKanjiListDeferred + symbolHalfWidthListDeferred + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred,
             enabledDictionaryCategories, candidateSegmentCollector,
             primaryCandidateCount = resultList.size,
         )
@@ -2733,7 +2733,7 @@ class KanaKanjiEngine {
 
         if (input.length == 1) {
             val finalList =
-                resultNBestFinalDeferred.candidates.sortedBy { it.score } + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + emojiListDeferred + emoticonListDeferred + symbolListDeferred + symbolHalfWidthListDeferred + singleKanjiListDeferred
+                resultNBestFinalDeferred.candidates.sortedBy { it.score } + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + singleKanjiListDeferred + symbolHalfWidthListDeferred + emojiListDeferred + emoticonListDeferred + symbolListDeferred
             return mergeClassifiedExactCandidates(
                 input,
                 BunsetsuCandidateResult(
@@ -2884,7 +2884,7 @@ class KanaKanjiEngine {
                 compareByDescending<Candidate> { it.string in systemNgramMatchedCandidates }
                     .thenBy { it.score }
                     .thenBy { it.string },
-            ) + deferredEnglishReadingCandidates(input, resultList) + kotowazaListDeferred + symbolHalfWidthListDeferred + (englishDeferred + englishZenkaku).sortedBy { it.score } + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred + hirakanaAndKana + yomiPartListDeferred + singleKanjiListDeferred
+            ) + deferredEnglishReadingCandidates(input, resultList) + kotowazaListDeferred + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + yomiPartListDeferred + singleKanjiListDeferred + symbolHalfWidthListDeferred + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred
 
         return mergeClassifiedExactCandidates(
             input,
@@ -3272,7 +3272,7 @@ class KanaKanjiEngine {
 
         if (input.length == 1) {
             val finalListOneLetter =
-                resultNBestFinalDeferred.candidates.sortedBy { it.score } + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred + singleKanjiListDeferred
+                resultNBestFinalDeferred.candidates.sortedBy { it.score } + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + singleKanjiListDeferred + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred
             return mergeClassifiedExactCandidates(
                 input,
                 BunsetsuCandidateResult(
@@ -3425,7 +3425,7 @@ class KanaKanjiEngine {
         )
 
         val finalList =
-            resultListFinal + deferredEnglishReadingCandidates(input, resultList) + kotowazaListDeferred + (englishDeferred + englishZenkaku).sortedBy { it.score } + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + hirakanaAndKana + yomiPartListDeferred + symbolListDeferred + singleKanjiListDeferred
+            resultListFinal + deferredEnglishReadingCandidates(input, resultList) + kotowazaListDeferred + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + yomiPartListDeferred + singleKanjiListDeferred + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred
 
         return mergeClassifiedExactCandidates(
             input,
@@ -3814,7 +3814,7 @@ class KanaKanjiEngine {
 
         if (input.length == 1) return mergeClassifiedExactCandidates(
             input,
-            resultNBestFinalDeferred.sortedBy { it.score } + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred + singleKanjiListDeferred,
+            resultNBestFinalDeferred.sortedBy { it.score } + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + singleKanjiListDeferred + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred,
             enabledDictionaryCategories, candidateSegmentCollector,
             primaryCandidateCount = resultNBestFinalDeferred.size,
         )
@@ -3957,7 +3957,7 @@ class KanaKanjiEngine {
 
         return mergeClassifiedExactCandidates(
             input,
-            resultListFinal + deferredEnglishReadingCandidates(input, resultList) + kotowazaListDeferred + (englishDeferred + englishZenkaku).sortedBy { it.score } + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + hirakanaAndKana + yomiPartListDeferred + symbolListDeferred + singleKanjiListDeferred,
+            resultListFinal + deferredEnglishReadingCandidates(input, resultList) + kotowazaListDeferred + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + yomiPartListDeferred + singleKanjiListDeferred + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred,
             enabledDictionaryCategories, candidateSegmentCollector,
             primaryCandidateCount = resultList.size,
         )
@@ -4451,7 +4451,7 @@ class KanaKanjiEngine {
 
         if (input.length == 1) return mergeClassifiedExactCandidates(
             input,
-            resultNBestFinalDeferred.sortedBy { it.score } + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + emojiListDeferred + emoticonListDeferred + symbolListDeferred + symbolHalfWidthListDeferred + singleKanjiListDeferred,
+            resultNBestFinalDeferred.sortedBy { it.score } + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + singleKanjiListDeferred + symbolHalfWidthListDeferred + emojiListDeferred + emoticonListDeferred + symbolListDeferred,
             enabledDictionaryCategories, candidateSegmentCollector,
             primaryCandidateCount = resultNBestFinalDeferred.size,
         )
@@ -4590,7 +4590,7 @@ class KanaKanjiEngine {
 
         return mergeClassifiedExactCandidates(
             input,
-            resultListFinal + deferredEnglishReadingCandidates(input, resultList) + (englishDeferred + englishZenkaku).sortedBy { it.score } + symbolHalfWidthListDeferred + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred + kotowazaListDeferred + hirakanaAndKana + yomiPartListDeferred + singleKanjiListDeferred,
+            resultListFinal + deferredEnglishReadingCandidates(input, resultList) + (englishDeferred + englishZenkaku).sortedBy { it.score } + kotowazaListDeferred + hirakanaAndKana + yomiPartListDeferred + singleKanjiListDeferred + symbolHalfWidthListDeferred + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred,
             enabledDictionaryCategories, candidateSegmentCollector,
             primaryCandidateCount = resultList.size,
         )
@@ -4968,7 +4968,7 @@ class KanaKanjiEngine {
 
         if (input.length == 1) {
             val finalList =
-                resultNBestFinalDeferred.candidates.sortedBy { it.score } + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + emojiListDeferred + emoticonListDeferred + symbolListDeferred + symbolHalfWidthListDeferred + singleKanjiListDeferred
+                resultNBestFinalDeferred.candidates.sortedBy { it.score } + (englishDeferred + englishZenkaku).sortedBy { it.score } + hirakanaAndKana + singleKanjiListDeferred + symbolHalfWidthListDeferred + emojiListDeferred + emoticonListDeferred + symbolListDeferred
             return mergeClassifiedExactCandidates(
                 input,
                 BunsetsuCandidateResult(
@@ -5115,7 +5115,7 @@ class KanaKanjiEngine {
                 compareByDescending<Candidate> { it.string in systemNgramMatchedCandidates }
                     .thenBy { it.score }
                     .thenBy { it.string },
-            ) + deferredEnglishReadingCandidates(input, resultList) + (englishDeferred + englishZenkaku).sortedBy { it.score } + symbolHalfWidthListDeferred + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred + kotowazaListDeferred + hirakanaAndKana + yomiPartListDeferred + singleKanjiListDeferred
+            ) + deferredEnglishReadingCandidates(input, resultList) + (englishDeferred + englishZenkaku).sortedBy { it.score } + kotowazaListDeferred + hirakanaAndKana + yomiPartListDeferred + singleKanjiListDeferred + symbolHalfWidthListDeferred + (emojiListDeferred + emoticonListDeferred).sortedBy { it.score } + symbolListDeferred
 
         return mergeClassifiedExactCandidates(
             input,

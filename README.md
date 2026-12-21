@@ -1,4 +1,29 @@
-# Sumire (スミレ) — The Privacy-First Japanese Keyboard
+# TANUKI (たぬき) — Text And Neural Universal Keyboard Interface
+
+> **TANUKI** は、[Sumire（スミレ / `KazumaProject/JapaneseKeyboard`）](https://github.com/KazumaProject/JapaneseKeyboard) をベースに、クラウド辞書同期・外部辞書定期自動更新・動的変換候補などを拡張した Android 用日本語 IME です（MIT License）。
+
+### 🦝 TANUKI の拡張コンセプト
+* ☁️ **汎用クラウド辞書同期・自動バックアップ**: SAF（Storage Access Framework）経由で任意の同期フォルダ（Google ドライブ / Syncthing 等）へ `user_dictionary.md` を自動バックアップ・双方向マージ。
+* 🔄 **外部辞書フィードの定期自動更新**: [ime-dict-builder](https://github.com/rapidtanu2/ime-dict-builder) 等の公開辞書（TSV / `.tsv.gz`）を `ETag` 差分で取得し、端末内のシステムユーザー辞書へ自動ビルド・反映。
+* 📅 **動的変換候補**: 「きょう」「あした」「きのう」「いま」「ことし」等の読みから現在日時・和暦・曜日候補を即時生成。
+
+### 📦 ダウンロード・導入方法（GitHub Releases / Obtainium）
+
+TANUKI IME のリリース版 APK は [GitHub Releases](https://github.com/rapidtanu2/tanuki-ime/releases) で配布しています。
+
+1. **直接ダウンロードしてインストール（手動）**
+   * [Releases ページ](https://github.com/rapidtanu2/tanuki-ime/releases) から最新の `app-lite-standard-arm64-v8a-release.apk`（または端末の ABI に合う APK）をダウンロードし、インストールしてください。
+2. **Obtainium で自動アップデート（推奨）**
+   * オープンソースアプリ向けのアップデータ **[Obtainium](https://github.com/ImranR98/Obtainium)** を利用すると、GitHub Releases の更新を自動検知してストアのようにワンタップでアップデートできます。
+   * Obtainium の「アプリを追加」から以下のリポジトリ URL を登録してください：
+     ```text
+     https://github.com/rapidtanu2/tanuki-ime
+     ```
+   * 導入後、Android の「設定 → システム → キーボード → 画面キーボード」から **TANUKI IME** を有効化して切り替えてください。
+
+---
+
+## ベースプロジェクト（Sumire / スミレ）の概要
 
 <p align="center">
   <img src="images/demo.gif" width="250" alt="Sumire typing demo"/>
@@ -31,15 +56,14 @@
 
 ### 📜 コンセプト
 
-Sumireは、**プライバシーを絶対に妥協しない**
-という哲学から生まれた日本語入力キーボードです。あなたの思考や会話が、意図せず第三者に渡るべきではありません。すべての変換処理をデバイス内で完結させることで、100%のオフライン動作を実現しました。
+TANUKI は、ベースである Sumire の**「入力・変換処理を端末内で完結させてプライバシーを守る」**という設計思想を継承しつつ、**外部辞書フィードの定期自動更新**や**汎用クラウド辞書同期**を取り入れた日本語入力キーボードです。
 
-オープンソースの`mozc`エンジンを基盤としながら、**強力なユーザー辞書**、**便利な定型文**、そして**自由なキーボード定義**といった高度なパーソナライズ機能を追加し、書くことそのものを、あなただけの体験にすることを目指しています。
+オープンソースの`mozc`エンジンを基盤としながら、**強力なユーザー辞書**、**便利な定型文**、**自由なキーボード定義**、そして**外部辞書の自動追従**を組み合わせ、日常入力をより快適にすることを目指しています。
 
 ### ✨ 主な特徴
 
-* 🔒 **完全オフライン保証**
-  `INTERNET`権限を要求せず、入力と変換を端末内で処理します。
+* 🔒 **端末内変換 ＋ オプトイン通信**
+  キー入力や変換処理自体は端末内で完結して外部へ送信されません。ネットワーク通信（`INTERNET` 権限）は、ユーザーが明示的に有効化した外部辞書フィードの取得にのみ利用します。
 
 * 🧠 **高性能な変換エンジン**
   Google日本語入力のコアである`mozc`の大規模辞書を搭載。文脈を読んだ高精度な変換を実現します。
@@ -305,7 +329,7 @@ cd JapaneseKeyboard
 
 #### Zenz モデルをビルド時に生成する
 
-`zenz` モジュールは、開発機のビルド時に Hugging Face から量子化済みのGGUFモデルを取得し、APK/AAB に同梱します。アプリ実行時には通信しないため、`INTERNET` 権限は不要です。
+`zenz` モジュールは、開発機のビルド時に Hugging Face から量子化済みのGGUFモデルを取得できます（Zenz 推論自体は端末内で完結し、外部へ入力内容を送信しません）。
 
 ```bash
 ./gradlew installDebug
@@ -384,7 +408,7 @@ zenzModelAssetName=ggml-model-Q5_K_M.gguf
 
 ### 🔐 プライバシーとセキュリティ
 
-* **ネットワーク権限なし**: `AndroidManifest.xml`に`INTERNET`権限は含まれていません。音声入力では、端末側の音声認識を使うときにマイク権限を利用します。
+* **オプトイン通信設計**: `AndroidManifest.xml` には外部辞書フィード取得用の `INTERNET` 権限のみを含めています（初期状態では全フィード OFF であり、キー入力内容が外部へ送信されることはありません）。音声入力では、端末側の音声認識を使うときにマイク権限を利用します。
 
 ### 📝 謝辞
 
@@ -407,19 +431,17 @@ zenzModelAssetName=ggml-model-Q5_K_M.gguf
 
 ### 📜 Philosophy
 
-Sumire is a Japanese keyboard built on a single, uncompromising philosophy: **absolute privacy**.
-Your thoughts and conversations should never be an asset for third parties. We achieve 100% offline
-functionality by ensuring every process, from keystroke to candidate conversion, happens entirely on
-your device.
+TANUKI is a Japanese keyboard built upon Sumire's core philosophy of **on-device privacy**, enhanced with **opt-in external dictionary feed updates** and **cloud user-dictionary synchronization**.
+Keystrokes and candidate conversions are processed entirely on your device, while network access is used strictly for fetching user-enabled external dictionary feeds.
 
-Built on the open-source `mozc` engine, Sumire enhances the writing experience with advanced
+Built on the open-source `mozc` engine, TANUKI enhances the writing experience with advanced
 personalization features like a **powerful user dictionary**, **convenient snippets**, and **fully
 customizable keyboard layouts**, aiming to make typing a truly personal experience.
 
 ### ✨ Key Features
 
-* 🔒 **100% Offline & Secure**
-  Works without the `INTERNET` permission, so keyboard input is processed on device.
+* 🔒 **On-Device Conversion & Opt-in Sync**
+  Keyboard input and conversion run locally on-device. The `INTERNET` permission is used only when you explicitly enable external dictionary feeds.
 
 * 🧠 **Powerful Conversion Engine**
   Powered by the large-scale dictionary from `mozc` (the core of Google's Japanese IME) for highly
@@ -474,7 +496,7 @@ if your idea is already being discussed.
 
 ### 🔐 Privacy & Security
 
-* **No Network Permission**: The `AndroidManifest.xml` does not contain the `INTERNET` permission.
+* **Opt-in Network Usage**: `AndroidManifest.xml` includes the `INTERNET` permission solely for fetching user-enabled external dictionary feeds (disabled by default; keystrokes are never sent externally).
   Voice input uses the microphone permission only when the device-side speech recognizer is used.
 
 ### 📝 Acknowledgements

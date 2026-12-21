@@ -4,7 +4,7 @@
     <string name="candidate_display_preview_options">Preview</string>
     <string name="candidate_display_orientation">Screen orientation</string>
     <string name="candidate_display_position">Placement for this keyboard and orientation</string>
-    <string name="candidate_display_unavailable">Side candidates are available for the kana and Sumire keyboards. Floating candidates, split keyboards and narrow layouts use the normal position.</string>
+    <string name="candidate_display_unavailable">Side candidates are available for the kana and TANUKI keyboards. Floating candidates, split keyboards and narrow layouts use the normal position.</string>
     <string name="candidate_display_width">Candidate area width (%)</string>
     <string name="candidate_display_vertical">Vertical candidate text</string>
     <string name="candidate_display_spacing">Space between columns (dp)</string>
@@ -24,7 +24,7 @@
     <string name="qwerty_gap_summary">Adjust the space between the left and right keys</string>
     <string name="candidate_display_examples">Candidate appearance preview</string>
     <string name="candidate_display_reset_gap">Reset gap</string>
-    <string-array name="candidate_display_keyboard_entries"><item>12-key</item><item>Sumire</item><item>QWERTY</item><item>Romaji</item></string-array>
+    <string-array name="candidate_display_keyboard_entries"><item>12-key</item><item>TANUKI</item><item>QWERTY</item><item>Romaji</item></string-array>
     <string-array name="candidate_display_keyboard_values"><item>TENKEY</item><item>SUMIRE</item><item>QWERTY</item><item>ROMAJI</item></string-array>
     <string-array name="candidate_display_orientation_entries"><item>Portrait</item><item>Landscape</item></string-array>
     <string-array name="candidate_display_orientation_values"><item>portrait</item><item>landscape</item></string-array>

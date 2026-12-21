@@ -2,28 +2,45 @@ package com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.keyboard_th
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.ColorInt
 import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.core.os.bundleOf
-import androidx.core.content.ContextCompat
 import androidx.preference.CheckBoxPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
-import com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.setting.CommonPreferenceFragment
-import com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.setting.CollapsiblePreferenceCategory
-import com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.setting.LegacyPreferenceResultFilter
-import com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.setting.conditionVisible
-import com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.setting.navigateSafely
 import androidx.preference.PreferenceScreen
 import androidx.preference.SeekBarPreference
 import androidx.preference.SwitchPreferenceCompat
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.DynamicColors
 import com.kazumaproject.core.domain.skin.KeyboardSkinId
 import com.kazumaproject.markdownhelperkeyboard.R
+import com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.KeyboardPreviewView
+import com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.currentKeyboardPreviewTarget
 import com.kazumaproject.markdownhelperkeyboard.setting_activity.AppPreference
+import com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.setting.CollapsiblePreferenceCategory
+import com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.setting.CommonPreferenceFragment
+import com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.setting.LegacyPreferenceResultFilter
+import com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.setting.conditionVisible
+import com.kazumaproject.markdownhelperkeyboard.setting_activity.ui.setting.navigateSafely
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -79,6 +96,197 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
         // Modes
         private const val MODE_DEFAULT = "default"
         private const val MODE_CUSTOM = "custom"
+    }
+
+    private var previewCardContainer: FrameLayout? = null
+    private var previewContainerHeight: Int = 0
+    private var previewView: KeyboardPreviewView? = null
+    private var presetChips: List<Pair<KeyboardThemeColorPreset, Chip>> = emptyList()
+    private var reloadScheduled = false
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val listRoot = super.onCreateView(inflater, container, savedInstanceState)
+        val context = requireContext()
+        val isLandscape =
+            resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+        val root = LinearLayout(context).apply {
+            orientation = if (isLandscape) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+        }
+
+        val headerPanel = buildPreviewAndPresetPanel(context, isLandscape)
+        if (isLandscape) {
+            root.addView(
+                headerPanel,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.45f),
+            )
+            root.addView(
+                listRoot,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.55f),
+            )
+        } else {
+            root.addView(
+                headerPanel,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ),
+            )
+            root.addView(
+                listRoot,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    0,
+                    1f,
+                ),
+            )
+        }
+
+        return root
+    }
+
+    private fun buildPreviewAndPresetPanel(context: Context, isLandscape: Boolean): View {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(8), dp(12), dp(6))
+        }
+
+        val previewCard = MaterialCardView(context).apply {
+            radius = dp(14).toFloat()
+            cardElevation = dp(2).toFloat()
+            strokeWidth = dp(1)
+            strokeColor = ContextCompat.getColor(context, com.kazumaproject.core.R.color.blue) and 0x33FFFFFF
+        }
+
+        val previewHeight = if (isLandscape) dp(180) else dp(200)
+        previewContainerHeight = previewHeight
+        val previewHost = FrameLayout(context).apply {
+            layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, previewHeight)
+        }
+        previewCardContainer = previewHost
+        previewCard.addView(previewHost)
+        panel.addView(
+            previewCard,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ),
+        )
+
+        val presetTitle = TextView(context).apply {
+            text = context.getString(R.string.theme_presets_label)
+            textSize = 12f
+            setPadding(dp(4), dp(8), dp(4), dp(2))
+        }
+        panel.addView(presetTitle)
+
+        val scroll = HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+        }
+        val chipGroup = ChipGroup(context).apply {
+            isSingleSelection = false
+            isSingleLine = true
+        }
+        val chips = KeyboardThemeColorPresets.all.map { preset ->
+            val chip = Chip(context).apply {
+                text = context.getString(preset.titleRes)
+                chipIcon = createColorSwatchDrawable(preset.swatchColor, sizeDp = 18)
+                isChipIconVisible = true
+                isCheckable = true
+                setOnClickListener {
+                    applyColorPreset(preset)
+                }
+            }
+            chipGroup.addView(chip)
+            preset to chip
+        }
+        presetChips = chips
+        syncPresetChipStates()
+
+        scroll.addView(chipGroup)
+        panel.addView(
+            scroll,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ),
+        )
+        return panel
+    }
+
+    private fun applyColorPreset(preset: KeyboardThemeColorPreset) {
+        KeyboardThemeColorPresets.apply(preset, appPreference)
+        refreshColorPreferences()
+        syncPresetChipStates()
+        schedulePreviewReload()
+        toast(getString(R.string.theme_preset_applied, getString(preset.titleRes)))
+    }
+
+    private fun syncPresetChipStates() {
+        presetChips.forEach { (preset, chip) ->
+            chip.isChecked = KeyboardThemeColorPresets.matches(preset, appPreference)
+        }
+    }
+
+    private fun schedulePreviewReload() {
+        val targetView = previewView ?: return
+        if (reloadScheduled) return
+        reloadScheduled = true
+        targetView.post {
+            reloadScheduled = false
+            val current = previewView ?: return@post
+            if (current.isAttachedToWindow) {
+                current.reload()
+            }
+        }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val host = previewCardContainer ?: return@launch
+            val ctx = context ?: return@launch
+            val target = try {
+                currentKeyboardPreviewTarget(ctx)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.w(e, "Failed to resolve keyboard preview target")
+                return@launch
+            }
+            if (previewCardContainer !== host) return@launch
+            val preview = KeyboardPreviewView(ctx, target).apply {
+                includeCandidates = true
+            }
+            previewView = preview
+            host.removeAllViews()
+            host.addView(
+                preview,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    previewContainerHeight,
+                ),
+            )
+        }
+    }
+
+    override fun onDestroyView() {
+        previewCardContainer = null
+        previewView = null
+        presetChips = emptyList()
+        reloadScheduled = false
+        super.onDestroyView()
     }
 
     private val exportThemeLauncher =
@@ -184,26 +392,8 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
             true
         }
 
-        // Default Theme Checkbox
-        val defaultPref = CheckBoxPreference(context).apply {
-            key = PREF_KEY_DEFAULT
-            title = context.getString(R.string.theme_default)
-            summary = context.getString(R.string.keyboard_theme_summary)
-            onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                handleThemeSelection(MODE_DEFAULT)
-                if (DynamicColors.isDynamicColorAvailable()) {
-                    showColorPickerDialog(
-                        initialColor = appPreference.seedColor,
-                        onColorSelected = { color ->
-                            appPreference.seedColor = color
-                            requireActivity().recreate()
-                        }
-                    )
-                }
-                true
-            }
-        }
-        systemCategory.addPreference(defaultPref)
+        // デフォルトモードは廃止し、カスタムモードを標準とする
+        appPreference.theme_mode = MODE_CUSTOM
 
         // -------------------------------------------------------
         // Custom Category (Keyboard Appearance)
@@ -496,6 +686,9 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
         }
         syncCrossScreenDependencies()
         syncSearchAvailability()
+        refreshColorPreferences()
+        syncPresetChipStates()
+        schedulePreviewReload()
     }
 
     override fun onPreferencesResumed() {
@@ -522,6 +715,9 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
         }
         syncCrossScreenDependencies()
         syncSearchAvailability()
+        refreshColorPreferences()
+        syncPresetChipStates()
+        schedulePreviewReload()
     }
 
     private val dependencyListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -530,6 +726,20 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
         }
         if (key == "composing_guide_text_enabled") syncCrossScreenDependencies()
         if (key != null && (key.startsWith("keyboard_touch_effect_") || key.startsWith("theme_") || key.startsWith("liquid_glass_") || key.startsWith("key_popup_"))) syncSearchAvailability()
+        if (key != null && (
+                key.startsWith("theme_") ||
+                    key.startsWith("custom_theme_") ||
+                    key.startsWith("liquid_glass_") ||
+                    key.startsWith("key_popup_") ||
+                    key.startsWith("round_corner_") ||
+                    key.startsWith("keyboard_background_") ||
+                    key == KeyboardSkinId.PREFERENCE_KEY ||
+                    key.startsWith("local_font_")
+                )
+        ) {
+            syncPresetChipStates()
+            schedulePreviewReload()
+        }
     }
 
     override fun onStart() {
@@ -594,22 +804,76 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
         link.conditionVisible = true
     }
 
+    private fun createColorSwatchDrawable(@ColorInt color: Int, sizeDp: Int = 24): GradientDrawable {
+        val sizePx = dp(sizeDp)
+        return GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(color)
+            setStroke(dp(1), Color.GRAY)
+            setSize(sizePx, sizePx)
+        }
+    }
+
+    private fun refreshColorPreferences() {
+        val colorMap = listOf(
+            PREF_KEY_CUSTOM_BG to appPreference.custom_theme_bg_color,
+            PREF_KEY_CUSTOM_KEY to appPreference.custom_theme_key_color,
+            PREF_KEY_CUSTOM_SPECIAL_KEY to appPreference.custom_theme_special_key_color,
+            PREF_KEY_CUSTOM_TEXT to appPreference.custom_theme_key_text_color,
+            PREF_KEY_CUSTOM_SPECIAL_TEXT to appPreference.custom_theme_special_key_text_color,
+            PREF_KEY_CUSTOM_SHORTCUT_ICON to appPreference.custom_theme_shortcut_icon_color,
+            PREF_KEY_CUSTOM_BORDER_COLOR to appPreference.custom_theme_border_color,
+            PREF_KEY_CUSTOM_PRE_EDIT_BG to appPreference.custom_theme_pre_edit_bg_color,
+            PREF_KEY_CUSTOM_PRE_EDIT_TEXT to appPreference.custom_theme_pre_edit_text_color,
+            PREF_KEY_CUSTOM_POST_EDIT_BG to appPreference.custom_theme_post_edit_bg_color,
+            PREF_KEY_CUSTOM_POST_EDIT_TEXT to appPreference.custom_theme_post_edit_text_color,
+            PREF_KEY_POPUP_BACKGROUND_COLOR to appPreference.key_popup_background_color,
+            PREF_KEY_POPUP_TEXT_COLOR to appPreference.key_popup_text_color,
+        )
+        for ((key, color) in colorMap) {
+            findPreference<Preference>(key)?.apply {
+                summary = String.format("#%08X", color)
+                icon = createColorSwatchDrawable(color)
+            }
+        }
+        val borderEnabled = appPreference.custom_theme_border_enable
+        findPreference<SwitchPreferenceCompat>(PREF_KEY_CUSTOM_BORDER_ENABLE)?.isChecked = borderEnabled
+        findPreference<SeekBarPreference>(PREF_KEY_CUSTOM_BORDER_WIDTH)?.value =
+            appPreference.custom_theme_border_width
+        val glassEnabled = appPreference.liquid_glass_preference
+        findPreference<SwitchPreferenceCompat>(PREF_KEY_LIQUID_GLASS)?.isChecked = glassEnabled
+        findPreference<SeekBarPreference>(PREF_KEY_LIQUID_GLASS_BLUR)?.value =
+            appPreference.liquid_glass_blur_radius
+        findPreference<SeekBarPreference>(PREF_KEY_LIQUID_GLASS_KEY_ALPHA)?.value =
+            appPreference.liquid_glass_key_alpha
+        val skinCompatible = appPreference.keyboardSkin == KeyboardSkinId.DEFAULT
+        findPreference<Preference>(PREF_KEY_CUSTOM_BORDER_COLOR)?.isEnabled = skinCompatible && borderEnabled
+        findPreference<Preference>(PREF_KEY_CUSTOM_BORDER_WIDTH)?.isEnabled = skinCompatible && borderEnabled
+        findPreference<Preference>(PREF_KEY_LIQUID_GLASS_BLUR)?.isEnabled = skinCompatible && glassEnabled
+        findPreference<Preference>(PREF_KEY_LIQUID_GLASS_KEY_ALPHA)?.isEnabled = skinCompatible && glassEnabled
+    }
+
     private fun createColorPreference(
         context: Context,
         key: String,
         titleStr: String,
         colorProvider: () -> Int
     ): Preference {
+        val initialColor = colorProvider()
         return Preference(context).apply {
             this.key = key
             title = titleStr
-            summary = String.format("#%08X", colorProvider())
+            summary = String.format("#%08X", initialColor)
+            icon = createColorSwatchDrawable(initialColor)
             onPreferenceClickListener = Preference.OnPreferenceClickListener {
                 showColorPickerDialog(
                     initialColor = colorProvider(),
                     onColorSelected = { color ->
                         saveCustomColor(key, color)
                         summary = String.format("#%08X", color)
+                        icon = createColorSwatchDrawable(color)
+                        syncPresetChipStates()
+                        schedulePreviewReload()
                     }
                 )
                 true
@@ -618,16 +882,17 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
     }
 
     private fun handleThemeSelection(mode: String) {
-        appPreference.theme_mode = mode
-        updateCheckStates(mode)
-        updateCustomColorsVisibility(mode == MODE_CUSTOM)
+        val effectiveMode = if (mode == MODE_DEFAULT) MODE_CUSTOM else mode
+        appPreference.theme_mode = effectiveMode
+        updateCheckStates(effectiveMode)
+        updateCustomColorsVisibility(effectiveMode == MODE_CUSTOM)
         syncSearchAvailability()
     }
 
     private fun updateCheckStates(selectedMode: String) {
-        findPreference<CheckBoxPreference>(PREF_KEY_DEFAULT)?.isChecked =
-            selectedMode == MODE_DEFAULT
-        findPreference<CheckBoxPreference>(PREF_KEY_CUSTOM)?.isChecked = selectedMode == MODE_CUSTOM
+        findPreference<Preference>(PREF_KEY_DEFAULT)?.conditionVisible = false
+        (findPreference<Preference>(PREF_KEY_CUSTOM) as? CheckBoxPreference)?.isChecked =
+            selectedMode == MODE_CUSTOM
     }
 
     private fun updateCustomColorsVisibility(isVisible: Boolean) {

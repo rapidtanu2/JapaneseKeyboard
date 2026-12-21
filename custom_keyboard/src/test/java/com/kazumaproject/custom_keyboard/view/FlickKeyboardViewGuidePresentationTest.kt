@@ -51,11 +51,11 @@ class FlickKeyboardViewGuidePresentationTest {
 
         view.setFlickGuideEnabled(enabled = false, allowMultiCharacterLabels = true)
         view.setKeyboard(layout, origin = KeyboardLayoutOrigin.BUILT_IN)
-        assertNotNull(view.findInputButtonWithText("1\n☆♪→", layout))
+        assertNotNull(view.findInputButtonWithText("1\n☆♪♡", layout))
 
         view.setFlickGuideEnabled(enabled = true, allowMultiCharacterLabels = true)
         assertNotNull(view.findInputButtonWithText("1", layout))
-        assertNull(view.findInputButtonWithText("1\n☆♪→", layout))
+        assertNull(view.findInputButtonWithText("1\n☆♪♡", layout))
     }
 
     @Test

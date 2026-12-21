@@ -70,8 +70,8 @@
     <string name="special_key_color_style_special">特殊キー色</string>
     <string name="special_key_color_style_normal">通常キー色</string>
     <string name="hardware_keyboard_category_title">物理キーボード</string>
-    <string name="keyboard_layouts_label">Sumire キーボード配列</string>
-    <string name="physical_keyboard_layout_japanese_109a_os">Sumire 日本語109A</string>
+    <string name="keyboard_layouts_label">TANUKI キーボード配列</string>
+    <string name="physical_keyboard_layout_japanese_109a_os">TANUKI 日本語109A</string>
     <string name="physical_keyboard_input_mode_title">日本語入力方式</string>
     <string name="physical_keyboard_input_mode_romaji">ローマ字入力</string>
     <string name="physical_keyboard_input_mode_kana">かな入力</string>
@@ -225,7 +225,7 @@
     <string name="category_qwerty_keyboard_title">QWERTY キーボード</string>
     <string name="category_symbol_keyboard_title">記号キーボード</string>
     <string name="category_custom_keyboard_title">カスタムキーボード</string>
-    <string name="category_sumire_input_keyboard_title">スミレ入力キーボード</string>
+    <string name="category_sumire_input_keyboard_title">たぬき入力キーボード</string>
     <string name="category_operation_title">操作</string>
     <string name="category_vibration_title">バイブレーション</string>
     <string name="category_ng_word_title">NG ワード</string>
@@ -250,7 +250,7 @@
     <string name="flick_input_only_summary_off">フリック入力と、同じキーを繰り返しタップするトグル入力が使えます</string>
     <string name="flick_editor_preview_title">入力欄でフリック文字をプレビュー</string>
     <string name="flick_editor_preview_summary_off">従来方式：指を離したときに文字を入力します</string>
-    <string name="flick_editor_preview_summary_on">TenKey・Sumireで、選択中のタップ／フリック文字を入力欄に仮表示します</string>
+    <string name="flick_editor_preview_summary_on">TenKey・TANUKIで、選択中のタップ／フリック文字を入力欄に仮表示します</string>
     <string name="undo_enable_title">入力を元に戻せるようにする</string>
     <string name="undo_enable_summary">入力を元に戻すボタンを候補欄に表示します。</string>
     <string name="reconversion_preference_title">読みを戻す</string>
@@ -677,7 +677,7 @@
     <string name="keyboard_size_direct_input_orientation_portrait">縦画面</string>
     <string name="keyboard_size_direct_input_orientation_landscape">横画面</string>
     <string name="keyboard_size_direct_input_keyboard_type_title">キーボード種別</string>
-    <string name="keyboard_size_direct_input_keyboard_type_ten_key">TenKey系（TenKey・50音・Sumire・カスタム）</string>
+    <string name="keyboard_size_direct_input_keyboard_type_ten_key">TenKey系（TenKey・50音・TANUKI・カスタム）</string>
     <string name="keyboard_size_direct_input_keyboard_type_qwerty">QWERTY</string>
     <string name="keyboard_size_direct_input_height_dp">高さ dp</string>
     <string name="keyboard_size_direct_input_width_percent">幅 %</string>
@@ -695,7 +695,7 @@
     <string name="custom_keyboard_import_title">カスタムキーボードの読み込み</string>
     <string name="export_title">辞書の書き出し</string>
     <string name="import_title">辞書の読み込み</string>
-    <string name="import_other_dict_title">スミレ以外の辞書の読み込み</string>
+    <string name="import_other_dict_title">たぬき以外の辞書の読み込み</string>
     <string name="yomi_edit_text_title">よみ：</string>
     <string name="word_edit_text_title">単語：</string>
     <string name="reset_learning_dictionary_dialog_title">辞書の初期化</string>
@@ -1000,7 +1000,7 @@
     <string name="pref_tablet_tenkey_kana_english_qwerty_summary">タブレットの五十音配列と TenKey 配列の両方で、英字入力時に QWERTY レイアウトを使用します。</string>
     <string name="welcome_title">こんにちは</string>
     <string name="enable_keyboard_description">
-        スミレをご利用いただきありがとうございます。このアプリを使用するには、まず端末のキーボード設定で有効にする必要があります。
+        たぬき (TANUKI) をご利用いただきありがとうございます。このアプリを使用するには、まず端末のキーボード設定で有効にする必要があります。
     </string>
     <string name="enable_keyboard_button">設定に進む</string>
     <string name="greeting_morning">おはようございます</string>
@@ -1147,7 +1147,7 @@
     <string name="sumire_custom_angle_preference_summary">フリックの角度を調整します。\n変更の適応にはキーボードの再起動が必要です。</string>
     <string name="custom_border_width">枠線の太さ</string>
     <string name="qwerty_switch_number_key_without_number_preference_title">数字キーボード切り替え時の入力モード</string>
-    <string name="qwerty_switch_number_key_without_number_preference_sumary">かなキーボード／スミレキーボードに切り替えるとき、数字キーボードではなく日本語入力モードに切り替えます。</string>
+    <string name="qwerty_switch_number_key_without_number_preference_sumary">かなキーボード／たぬきキーボードに切り替えるとき、数字キーボードではなく日本語入力モードに切り替えます。</string>
 
     <string name="label_input_style">入力方式</string>
     <string name="input_style_petal">1段フリック</string>
@@ -1198,7 +1198,7 @@
     <string name="nazuna_model_status_bundled_pending">内蔵済み：%1$s（%2$.1f MB）\n初回変換時に自動展開されます</string>
     <string name="nazuna_model_status_missing">モデルファイル（nazuna-xsmall-q4_k_m.gguf 等）が未配置です。\n配置先：files/nazuna/（または files/ime_reranker/）</string>
     <string name="license_nazuna_summary">Apache License 2.0（同梱モデル・Q4_K_M）</string>
-    <string name="license_nazuna_overview">スミレキーボード（Full Edition）に同梱される端末内日本語文脈変換モデル Nazuna（なずな）XSmall です。初回利用時にアプリ内ストレージへ自動展開されます。</string>
+    <string name="license_nazuna_overview">たぬきキーボード（Full Edition）に同梱される端末内日本語文脈変換モデル Nazuna（なずな）XSmall です。初回利用時にアプリ内ストレージへ自動展開されます。</string>
     <string name="license_nazuna_changes">GGUF 形式（Q4_K_M）に量子化し、SentencePiece Unigram メタデータを適用して同梱しています。</string>
     <string name="settings_optimization_master_category_title">まとめて設定</string>
     <string name="settings_optimization_correction_category_title">日本語変換・誤字補正の最適化</string>
@@ -1234,7 +1234,7 @@
     <string name="preview_custom_keyboard">キーボードのプレビュー</string>
     <string name="flickKeyboardSizeSettingsFragment_title">キーのサイズ</string>
     <string name="custom_keyboard_size_preference_title">文字サイズ</string>
-    <string name="custom_keyboard_size_preference_summary">キーに表示される文字の大きさや、キーのサイズを調整できます。\nこの設定はスミレキーボードにも適用されます。</string>
+    <string name="custom_keyboard_size_preference_summary">キーに表示される文字の大きさや、キーのサイズを調整できます。\nこの設定はたぬきキーボードにも適用されます。</string>
     <string name="system_user_dictionary">システムユーザー辞書</string>
     <string name="external_dictionary_settings_title">外部辞書ファイル</string>
     <string name="external_dictionary_settings_summary">内蔵辞書を選択した外部ファイルで置き換えます。</string>
@@ -1569,8 +1569,8 @@
     <string name="candidate_order_scope_exact_description">入力全体がこの読みと一致した場合だけ適用します。最も安全で予測可能な設定です。</string>
     <string name="candidate_order_scope_lexical_description">通常変換の第一候補がこの読みを独立した同じ語として解析した場合だけ、長い入力にも適用します。異なる語区切りには影響しません。</string>
     <string name="sumire_special_key_editor_preference_title">特殊キー編集</string>
-    <string name="sumire_special_key_editor_preference_summary">Sumire の特殊キーの動作と配置を編集します</string>
-    <string name="sumire_special_key_editor_title">Sumire 特殊キー編集</string>
+    <string name="sumire_special_key_editor_preference_summary">TANUKI の特殊キーの動作と配置を編集します</string>
+    <string name="sumire_special_key_editor_title">TANUKI 特殊キー編集</string>
     <string name="sumire_special_key_action_editor_title">特殊キー動作編集</string>
     <string name="sumire_special_key_reset_placement">配置をリセット</string>
     <string name="sumire_special_key_reset_all">すべてリセット</string>
@@ -1609,11 +1609,11 @@
     <string name="tenkey_number_symbol_key_gap_title">数字・記号キーの間隔</string>
     <string name="tenkey_number_symbol_key_gap_summary">三状態キーボードをオフにしたときの数字キーと記号キーの間隔をdp単位で設定します。</string>
     <string name="sumire_restore_input_mode_on_restart_title">キーボード再起動時に入力モードを復元</string>
-    <string name="sumire_restore_input_mode_on_restart_summary">Sumire を開き直したとき、最後に使用した日本語・英字・数字の入力モードを復元します。</string>
-    <string name="sumire_restore_input_mode_only_within_time_title">指定時間内のみ Sumire の入力モードを復元</string>
-    <string name="sumire_restore_input_mode_only_within_time_summary">有効にすると、指定時間内に Sumire を再表示した場合のみ最後の入力モードを復元します。</string>
-    <string name="sumire_restore_input_mode_timeout_minutes_title">Sumire の復元時間</string>
-    <string name="sumire_restore_input_mode_timeout_minutes_summary">Sumire の最後の入力モードを復元できる時間を分単位で設定します。</string>
+    <string name="sumire_restore_input_mode_on_restart_summary">たぬき (TANUKI) を開き直したとき、最後に使用した日本語・英字・数字の入力モードを復元します。</string>
+    <string name="sumire_restore_input_mode_only_within_time_title">指定時間内のみ たぬき (TANUKI) の入力モードを復元</string>
+    <string name="sumire_restore_input_mode_only_within_time_summary">有効にすると、指定時間内に たぬき (TANUKI) を再表示した場合のみ最後の入力モードを復元します。</string>
+    <string name="sumire_restore_input_mode_timeout_minutes_title">たぬき (TANUKI) の復元時間</string>
+    <string name="sumire_restore_input_mode_timeout_minutes_summary">たぬき (TANUKI) の最後の入力モードを復元できる時間を分単位で設定します。</string>
     <string name="setting_home_title">設定</string>
     <string name="setting_home_description">目的から設定を探せます</string>
     <string name="setting_home_search_content_description">設定を検索</string>
@@ -1680,7 +1680,7 @@
     <string name="setting_category_keyboard_display_title">見た目・配置</string>
     <string name="setting_category_keyboard_display_summary">サイズ・テーマ・外観</string>
     <string name="setting_category_input_method_title">入力方式</string>
-    <string name="setting_category_input_method_summary">スミレ・かな・QWERTY など</string>
+    <string name="setting_category_input_method_summary">たぬき・かな・QWERTY など</string>
     <string name="setting_category_candidate_conversion_title">候補・変換</string>
     <string name="setting_category_candidate_conversion_summary">候補欄・変換・再変換</string>
     <string name="setting_category_conversion_engine_summary">セッション型・従来型の変換エンジンを選択</string>
@@ -1702,7 +1702,7 @@
     <string name="setting_category_keyboard_background_title">キーボード背景</string>
     <string name="setting_category_keyboard_shape_title">キーボードの形状</string>
     <string name="setting_route_keyboard_theme_summary">色・カスタムテーマを設定します</string>
-    <string name="setting_route_sumire_summary">フリック方式・ガイド・スミレ固有の入力</string>
+    <string name="setting_route_sumire_summary">フリック方式・ガイド・たぬき固有の入力</string>
     <string name="setting_route_kana_summary">TenKey/かな配列とポップアップ</string>
     <string name="setting_route_qwerty_summary">QWERTY の動作・フリック・キー表示</string>
     <string name="setting_route_custom_keyboard_summary">カスタムキーボードの動作とガイド</string>
@@ -1951,7 +1951,7 @@
     <string name="text_macro_variable_newline_restriction">選択文字やクリップボードを必要とせず、保護された入力欄でも使用できます。</string>
     <string name="keyboard_type_tenkey">日本語 - かな</string>
     <string name="keyboard_type_gojuon">日本語 - 50音</string>
-    <string name="keyboard_type_sumire">日本語 - スミレ入力 β</string>
+    <string name="keyboard_type_sumire">日本語 - たぬき入力 β</string>
     <string name="keyboard_type_qwerty">英語（QWERTY）</string>
     <string name="keyboard_type_romaji">日本語 - ローマ字</string>
     <string name="keyboard_type_custom">カスタム - ユーザー定義</string>
@@ -2152,6 +2152,18 @@ ABC abc 0123456789　ＡＢＣ　１２３４５
     <string name="free_flick_choose_key">キーボードのキーをタップして、ポップアップを編集します。</string>
     <string name="custom_free_flick">フリーフリック</string>
     <string name="custom_free_flick_edit">マップを編集・入力を試す</string>
+    <string name="theme_presets_label">カラープリセット</string>
+    <string name="theme_preset_light">ライト</string>
+    <string name="theme_preset_dark">ダーク</string>
+    <string name="theme_preset_tanuki_blue">たぬきブルー</string>
+    <string name="theme_preset_mint">ミント</string>
+    <string name="theme_preset_sakura">さくら</string>
+    <string name="theme_preset_glass_sakura">ガラスさくら</string>
+    <string name="theme_preset_glass_ice">クリアアイス</string>
+    <string name="theme_preset_high_contrast">ハイコントラスト</string>
+    <string name="theme_preset_applied">プリセット「%1$s」を適用しました</string>
+    <string name="vibration_duration_ms_title">バイブレーションの長さ（ms）</string>
+    <string name="vibration_duration_ms_summary">キー押下時の振動時間を調整します（1〜50 ms、標準 2 ms）</string>
     <string name="settings_hub_language_layout_title">言語・キーボード配列</string>
     <string name="settings_hub_language_layout_summary">キーボード一覧、入力方式・フリック、外部キーボード</string>
     <string name="settings_hub_design_size_title">デザイン・サイズ</string>

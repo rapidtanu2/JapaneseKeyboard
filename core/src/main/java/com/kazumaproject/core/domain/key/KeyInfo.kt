@@ -317,7 +317,7 @@ sealed class KeyInfo {
         override val flickTop: Char
             get() = '♪'
         override val flickRight: Char
-            get() = '→'
+            get() = '♡'
         override val flickBottom: Char?
             get() = null
     }

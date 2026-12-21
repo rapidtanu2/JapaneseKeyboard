@@ -1115,6 +1115,8 @@ class GraphBuilder {
                             omissionCount = typo.omissionCount,
                             slipPenalty = typo.slipPenalty,
                             yomiLength = yomiStr.length,
+                            isFirstCharMismatch = i == 0 && yomiStr.isNotEmpty() && str.isNotEmpty() &&
+                                isFirstCharVowelOrRowMismatch(str[0], yomiStr[0]),
                         )
 
                         localSystemUserTokenArray.forEachLowestCostDictionaryByYomiTermId(
@@ -1392,6 +1394,8 @@ class GraphBuilder {
                         omissionCount = typo.omissionCount,
                         slipPenalty = typo.slipPenalty,
                         yomiLength = yomiStr.length,
+                        isFirstCharMismatch = i == 0 && yomiStr.isNotEmpty() && str.isNotEmpty() &&
+                            isFirstCharVowelOrRowMismatch(str[0], yomiStr[0]),
                     )
 
                     tokenArray.forEachLowestCostDictionaryByYomiTermId(
@@ -1812,7 +1816,9 @@ class GraphBuilder {
         omissionCount: Int,
         slipPenalty: Int,
         yomiLength: Int,
+        isFirstCharMismatch: Boolean = false,
     ): Int {
+        val firstCharExtra = if (isFirstCharMismatch) FIRST_CHAR_MISMATCH_EXTRA_PENALTY else 0
         // Pure flick-slip path (omissionCount == 0): keep exact v4.5 clean-word calibration.
         if (omissionCount <= 0) {
             val scaled =
@@ -1828,7 +1834,7 @@ class GraphBuilder {
                     LEN4_NON_SPATIAL_EXTRA_PENALTY
                 else -> 0
             }
-            return scaled + shortWordExtra
+            return scaled + shortWordExtra + firstCharExtra
         }
 
         // Sublinear diminishing omission cost (prevents linear explosion on multi-omission words).
@@ -1839,7 +1845,7 @@ class GraphBuilder {
             else -> (effectiveOmissionOffset * 1.45).toInt()
         }
         if (slipPenalty <= 0) {
-            return effectiveOmissionOffset
+            return effectiveOmissionOffset + firstCharExtra
         }
 
         // Word-length normalized slip cost so 4+ char compound typos (`かつこえ -> がっこう`)
@@ -1853,7 +1859,7 @@ class GraphBuilder {
             yomiLength == 2 -> rawSlipCost + SHORT_WORD_NON_SPATIAL_EXTRA_PENALTY
             else -> rawSlipCost + SINGLE_CHAR_GRAMMAR_EXTRA_PENALTY
         }
-        return omissionCost + slipCost
+        return omissionCost + slipCost + firstCharExtra
     }
 
     internal companion object {
@@ -1868,6 +1874,19 @@ class GraphBuilder {
         const val COMPOUND_LEN3_EXTRA_PENALTY = 600
         const val LEN4_NON_SPATIAL_EXTRA_PENALTY = 750
         const val SINGLE_CHAR_GRAMMAR_EXTRA_PENALTY = 2200
+        const val FIRST_CHAR_MISMATCH_EXTRA_PENALTY = 3500
+
+        /**
+         * 1文字目が濁点・半濁点の省略以外の異なる文字（例: え → お）へ置換されたかを判定する。
+         */
+        internal fun isFirstCharVowelOrRowMismatch(inputChar: Char, candidateChar: Char): Boolean {
+            if (inputChar == candidateChar) return false
+            val baseInput = java.text.Normalizer.normalize(inputChar.toString(), java.text.Normalizer.Form.NFD)
+                .firstOrNull() ?: inputChar
+            val baseCand = java.text.Normalizer.normalize(candidateChar.toString(), java.text.Normalizer.Form.NFD)
+                .firstOrNull() ?: candidateChar
+            return baseInput != baseCand
+        }
 
         /**
          * Filters truncated POS 1924 (`名詞,固有名詞,地域,一般`) two-character `Xの` fragments
