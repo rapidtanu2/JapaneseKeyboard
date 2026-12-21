@@ -11091,9 +11091,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = spannableString,
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -11873,11 +11873,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString.setSpan(
                 BackgroundColorSpan(
                     if (customComposingTextPreference == true) {
-                        inputCompositionAfterBackgroundColor ?: getColor(
-                            com.kazumaproject.core.R.color.blue
-                        )
+                        inputCompositionAfterBackgroundColor ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     }
                 ),
                 selectedStart,
@@ -11924,9 +11922,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     spannableString = spannableString,
                     backgroundColor = if (customComposingTextPreference == true) {
                         inputCompositionAfterBackgroundColor
-                            ?: getColor(com.kazumaproject.core.R.color.blue)
+                            ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     },
                     textColor = if (customComposingTextPreference == true) {
                         inputCompositionTextColor
@@ -11970,13 +11968,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             inputString = commitWord,
             spannableString = spannableString,
             backgroundColor = if (customComposingTextPreference == true) {
-                inputCompositionAfterBackgroundColor ?: getColor(
-                    com.kazumaproject.core.R.color.blue
-                )
+                inputCompositionAfterBackgroundColor ?: 0x33808080
             } else {
-                getColor(
-                    com.kazumaproject.core.R.color.blue
-                )
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -19067,9 +19061,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 spannableString = createSpannableWithTail(string),
                 backgroundColor = if (customComposingTextPreference == true) {
                     inputCompositionBackgroundColor
-                        ?: getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                        ?: Color.TRANSPARENT
                 } else {
-                    getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                    Color.TRANSPARENT
                 },
                 textColor = if (customComposingTextPreference == true) inputCompositionTextColor else null,
             )
@@ -20294,9 +20288,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = spannableString,
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -24534,9 +24528,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     spannableString = createSpannableWithTail(string),
                     backgroundColor = if (customComposingTextPreference == true) {
                         inputCompositionAfterBackgroundColor
-                            ?: getColor(com.kazumaproject.core.R.color.blue)
+                            ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     },
                     textColor = if (customComposingTextPreference == true) {
                         inputCompositionTextColor
@@ -24669,9 +24663,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 spannableString = spannable,
                 backgroundColor = if (customComposingTextPreference == true) {
                     inputCompositionAfterBackgroundColor
-                        ?: getColor(com.kazumaproject.core.R.color.blue)
+                        ?: 0x33808080
                 } else {
-                    getColor(com.kazumaproject.core.R.color.blue)
+                    0x33808080
                 },
                 textColor = if (customComposingTextPreference == true) {
                     inputCompositionTextColor
@@ -24686,9 +24680,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 spannableString = spannable,
                 backgroundColor = if (customComposingTextPreference == true) {
                     inputCompositionBackgroundColor
-                        ?: getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                        ?: Color.TRANSPARENT
                 } else {
-                    getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                    Color.TRANSPARENT
                 },
                 textColor = if (customComposingTextPreference == true) inputCompositionTextColor else null
             )
@@ -24733,9 +24727,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 spannableString = spannable,
                 backgroundColor = if (customComposingTextPreference == true) {
                     inputCompositionBackgroundColor
-                        ?: getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                        ?: Color.TRANSPARENT
                 } else {
-                    getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                    Color.TRANSPARENT
                 },
                 textColor = if (customComposingTextPreference == true) inputCompositionTextColor else null
             )
@@ -24779,9 +24773,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     spannableString = createSpannableWithTail(string),
                     backgroundColor = if (customComposingTextPreference == true) {
                         inputCompositionAfterBackgroundColor
-                            ?: getColor(com.kazumaproject.core.R.color.blue)
+                            ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     },
                     textColor = if (customComposingTextPreference == true) {
                         inputCompositionTextColor
@@ -24971,9 +24965,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = createSpannableWithTail(input),
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -25078,9 +25072,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = newSpannable,
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -25775,9 +25769,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = spannableString,
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -25955,9 +25949,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     spannableString = spannableString,
                     backgroundColor = if (customComposingTextPreference == true) {
                         inputCompositionAfterBackgroundColor
-                            ?: getColor(com.kazumaproject.core.R.color.blue)
+                            ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     },
                     textColor = if (customComposingTextPreference == true) {
                         inputCompositionTextColor
@@ -29335,9 +29329,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 spannableString = spannable,
                 backgroundColor = if (customComposingTextPreference == true) {
                     inputCompositionAfterBackgroundColor
-                        ?: getColor(com.kazumaproject.core.R.color.blue)
+                        ?: 0x33808080
                 } else {
-                    getColor(com.kazumaproject.core.R.color.blue)
+                    0x33808080
                 },
                 textColor = if (customComposingTextPreference == true) {
                     inputCompositionTextColor
@@ -29747,9 +29741,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     spannableString = spannableString,
                     backgroundColor = if (customComposingTextPreference == true) {
                         inputCompositionAfterBackgroundColor
-                            ?: getColor(com.kazumaproject.core.R.color.blue)
+                            ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     },
                     textColor = if (customComposingTextPreference == true) {
                         inputCompositionTextColor
@@ -29961,9 +29955,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = spannable,
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                    ?: Color.TRANSPARENT
             } else {
-                getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                Color.TRANSPARENT
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -30095,9 +30089,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     spannableString = spannableString,
                     backgroundColor = if (customComposingTextPreference == true) {
                         inputCompositionAfterBackgroundColor
-                            ?: getColor(com.kazumaproject.core.R.color.blue)
+                            ?: 0x33808080
                     } else {
-                        getColor(com.kazumaproject.core.R.color.blue)
+                        0x33808080
                     },
                     textColor = if (customComposingTextPreference == true) {
                         inputCompositionTextColor
@@ -31146,9 +31140,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             underlineEnd = text.length + composingTail.length,
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                    ?: Color.TRANSPARENT
             } else {
-                getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                Color.TRANSPARENT
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
@@ -31200,9 +31194,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         val resolvedBackgroundColor = if (useAfterEditColor) {
             if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             }
         } else {
             backgroundColor
@@ -34399,9 +34393,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             spannableString = SpannableString(beforeInput + afterTail),
             backgroundColor = if (customComposingTextPreference == true) {
                 inputCompositionAfterBackgroundColor
-                    ?: getColor(com.kazumaproject.core.R.color.blue)
+                    ?: 0x33808080
             } else {
-                getColor(com.kazumaproject.core.R.color.blue)
+                0x33808080
             },
             textColor = if (customComposingTextPreference == true) {
                 inputCompositionTextColor
