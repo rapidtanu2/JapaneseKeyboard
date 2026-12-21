@@ -851,7 +851,7 @@ object SettingDestinations {
         GROUP_CONVERSION_AI -> context.getString(R.string.settings_hub_conversion_ai_title)
         GROUP_TOOLBAR_MACRO -> context.getString(R.string.settings_hub_toolbar_macro_title)
         GROUP_BACKUP_INFO -> context.getString(R.string.settings_hub_backup_info_title)
-        else -> context.getString(R.string.title_setting)
+        else -> context.getString(R.string.setting_fragment_title)
     }
 
     fun hubGroupItems(context: Context, groupKey: String): List<SettingDestination> {
