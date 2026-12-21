@@ -2926,9 +2926,9 @@ object AppPreference {
         }
 
     var undo_enable_preference: Boolean?
-        get() = false
-        set(_) = preferences.edit {
-            it.putBoolean(UNDO_ENABLE.first, false)
+        get() = preferences.getBoolean(UNDO_ENABLE.first, UNDO_ENABLE.second)
+        set(value) = preferences.edit {
+            it.putBoolean(UNDO_ENABLE.first, value ?: false)
         }
 
     var omission_search_preference: Boolean?

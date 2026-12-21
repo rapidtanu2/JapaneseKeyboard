@@ -97,8 +97,7 @@
             android:key="undo_enable_preference"
             android:summary="@string/undo_enable_summary"
             android:title="@string/undo_enable_title"
-            app:iconSpaceReserved="false"
-            app:isPreferenceVisible="false" />
+            app:iconSpaceReserved="false" />
 
     </PreferenceCategory>
 
