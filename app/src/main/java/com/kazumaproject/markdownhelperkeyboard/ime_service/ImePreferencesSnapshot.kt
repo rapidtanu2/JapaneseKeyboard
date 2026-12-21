@@ -521,7 +521,7 @@ data class ImePreferencesSnapshot(
                 customKeyboardSuggestionPreference =
                     appPreference.custom_keyboard_suggestion_preference ?: true,
                 userDictionaryPrefixMatchNumber =
-                    appPreference.user_dictionary_prefix_match_number_preference ?: 2,
+                    appPreference.user_dictionary_prefix_match_number_preference ?: 1,
                 isVibration = appPreference.vibration_preference ?: false,
                 vibrationDurationMs = appPreference.vibration_duration_ms_preference,
                 vibrationTimingStr = appPreference.vibration_timing_preference ?: "both",

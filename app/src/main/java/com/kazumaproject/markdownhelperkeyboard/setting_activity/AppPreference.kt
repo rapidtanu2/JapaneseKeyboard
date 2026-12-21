@@ -269,7 +269,7 @@ object AppPreference {
     private val SHOW_LEARNED_CANDIDATES_IN_INCOGNITO_PREFERENCE =
         Pair("show_learned_candidates_in_incognito_preference", true)
     private val USER_DICTIONARY_PREFERENCE = Pair("user_dictionary_preference", true)
-    private val USER_DICTIONARY_PREFIX_PREFERENCE = Pair("user_dictionary_prefix_match_number", 2)
+    private val USER_DICTIONARY_PREFIX_PREFERENCE = Pair("user_dictionary_prefix_match_number", 1)
     private val USER_TEMPLATE_PREFERENCE = Pair("user_template_preference", true)
     private val TEXT_MACRO_CANDIDATE_PREFERENCE = Pair("text_macro_candidate_preference", true)
     private val SYSTEM_NGRAM_DICTIONARY_ENABLE_PREFERENCE =
@@ -2607,7 +2607,7 @@ object AppPreference {
             USER_DICTIONARY_PREFIX_PREFERENCE.first, USER_DICTIONARY_PREFIX_PREFERENCE.second
         )
         set(value) = preferences.edit {
-            it.putInt(USER_DICTIONARY_PREFIX_PREFERENCE.first, value ?: 2)
+            it.putInt(USER_DICTIONARY_PREFIX_PREFERENCE.first, value ?: 1)
         }
 
     var user_dictionary_prediction_candidate_limit_preference: Int

@@ -2714,7 +2714,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private val candidateRequestTracker = CandidateRequestTracker()
     private val editorMutationRevision = EditorMutationRevision()
     private var symbolKeyboardFirstItem: SymbolMode? = SymbolMode.EMOJI
-    private var userDictionaryPrefixMatchNumber: Int? = 2
+    private var userDictionaryPrefixMatchNumber: Int? = 1
     private var isTablet: Boolean? = false
     private var isNgWordEnable: Boolean? = false
     private var deleteKeyHighLight: Boolean? = true
@@ -32194,7 +32194,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         // Avoid spawning Dispatchers.IO coroutines on every keystroke when in-memory personal
         // dictionary/template/macro snapshots are already warm and have no matching rows.
         val userDictionaryDeferred = if (isUserDictionaryEnable == true) {
-            val prefixMatchNumber = (userDictionaryPrefixMatchNumber ?: 2) - 1
+            val prefixMatchNumber = (userDictionaryPrefixMatchNumber ?: 1) - 1
             if (insertString.length <= prefixMatchNumber ||
                 userDictionaryRepository.isPrefixGuaranteedEmptyIfCached(insertString)
             ) {
@@ -32335,7 +32335,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         // Avoid spawning Dispatchers.IO coroutines on every keystroke when in-memory personal
         // dictionary/template/macro snapshots are already warm and have no matching rows.
         val userDictionaryDeferred = if (isUserDictionaryEnable == true) {
-            val prefixMatchNumber = (userDictionaryPrefixMatchNumber ?: 2) - 1
+            val prefixMatchNumber = (userDictionaryPrefixMatchNumber ?: 1) - 1
             if (insertString.length <= prefixMatchNumber ||
                 userDictionaryRepository.isPrefixGuaranteedEmptyIfCached(insertString)
             ) {
@@ -32524,7 +32524,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     ): List<Candidate> {
         val resultFromUserDictionary = if (isUserDictionaryEnable == true) {
             withContext(Dispatchers.IO) {
-                val prefixMatchNumber = (userDictionaryPrefixMatchNumber ?: 2) - 1
+                val prefixMatchNumber = (userDictionaryPrefixMatchNumber ?: 1) - 1
                 if (insertString.length <= prefixMatchNumber) return@withContext emptyList<Candidate>()
                 userDictionaryRepository.searchByReadingPrefixSuspend(
                     prefix = insertString, limit = userDictionaryPredictionCandidateLimit
