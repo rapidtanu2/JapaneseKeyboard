@@ -11,7 +11,7 @@ internal object KeyboardCandidateColors {
         val custom = if (theme_mode == "custom") CandidatePanelColors(
             custom_theme_bg_color, getCustomThemeCandidateItemBgColor(DEFAULT_CUSTOM_THEME_CANDIDATE_ITEM_BG_COLOR),
             getCustomThemeCandidateTextColor(custom_theme_key_text_color),
-            getCustomThemeCandidateItemPressedBgColor(context.getColor(com.kazumaproject.core.R.color.qwety_key_bg_color)),
+            getCustomThemeCandidateItemPressedBgColor(custom_theme_special_key_color),
             custom_theme_special_key_color, custom_theme_special_key_text_color,
             getCustomThemeShortcutIconColor(custom_theme_special_key_text_color)) else null
         CandidatePanelColors.resolve(context, KeyboardSkinRegistry.find(skin)?.palette, custom,

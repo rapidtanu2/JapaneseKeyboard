@@ -114,6 +114,11 @@ internal object KeyboardThemeColorPresets {
         appPreference.custom_theme_shortcut_icon_color = preset.shortcutIconColor
         appPreference.custom_theme_border_enable = preset.borderEnable
         appPreference.custom_theme_border_color = preset.borderColor
+        appPreference.custom_theme_candidate_text_color = preset.keyTextColor
+        appPreference.custom_theme_candidate_item_bg_color = Color.TRANSPARENT
+        appPreference.custom_theme_candidate_item_pressed_bg_color = preset.specialKeyColor
+        appPreference.custom_theme_candidate_empty_popup_bg_color = preset.specialKeyColor
+        appPreference.custom_theme_candidate_empty_popup_text_color = preset.specialKeyTextColor
     }
 
     fun matches(preset: KeyboardThemeColorPreset, appPreference: AppPreference): Boolean {

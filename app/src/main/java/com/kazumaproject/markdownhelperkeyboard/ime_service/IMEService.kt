@@ -5019,10 +5019,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             val fresh = ImePreferencesSnapshot.from(
                 appPreference = appPreference,
                 dictionarySourceResolver = dictionarySourceResolver,
-                customThemeCandidateItemPressedBgColorDefault = ContextCompat.getColor(
-                    this,
-                    com.kazumaproject.core.R.color.qwety_key_bg_color
-                )
+                customThemeCandidateItemPressedBgColorDefault = appPreference.custom_theme_special_key_color
             )
             applyImePreferences(fresh)
             cachedStartInputPreferences = fresh
@@ -9379,9 +9376,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             adapter.setCandidateItemColors(
                 if (classic) Color.TRANSPARENT
                 else skin?.palette?.background ?: if (custom) customThemeCandidateItemBgColor ?: Color.TRANSPARENT else null,
-                skinColors?.pressed ?: if (custom) customThemeCandidateItemPressedBgColor ?: ContextCompat.getColor(
-                    this, com.kazumaproject.core.R.color.qwety_key_bg_color
-                ) else null,
+                skinColors?.pressed ?: if (custom) (customThemeCandidateItemPressedBgColor ?: appPreference.custom_theme_special_key_color) else null,
                 if (keyboardSkinId == KeyboardSkinId.CUPERTINO_CLASSIC) 0f else 16f,
             )
             adapter.setCandidateDividerColor(
