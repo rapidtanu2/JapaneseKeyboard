@@ -2166,4 +2166,16 @@ ABC abc 0123456789　ＡＢＣ　１２３４５
     <string name="theme_preset_applied">Applied preset: %1$s</string>
     <string name="vibration_duration_ms_title">Vibration duration (ms)</string>
     <string name="vibration_duration_ms_summary">Adjust key press vibration length (1–50 ms, default 2 ms)</string>
+    <string name="settings_hub_language_layout_title">Languages &amp; layouts</string>
+    <string name="settings_hub_language_layout_summary">Keyboards, input methods, flick gestures, external keyboards</string>
+    <string name="settings_hub_design_size_title">Design &amp; size</string>
+    <string name="settings_hub_design_size_summary">Themes, keyboard size, position and appearance</string>
+    <string name="settings_hub_input_feedback_title">Typing &amp; feedback</string>
+    <string name="settings_hub_input_feedback_summary">Sound, vibration, touch effects, voice input, optimization</string>
+    <string name="settings_hub_conversion_ai_title">Conversion, dictionary &amp; AI</string>
+    <string name="settings_hub_conversion_ai_summary">Candidates, dictionary learning, conversion engine, AI</string>
+    <string name="settings_hub_toolbar_macro_title">Toolbar, clipboard &amp; macros</string>
+    <string name="settings_hub_toolbar_macro_summary">Clipboard, shortcut toolbar, templates, text macros</string>
+    <string name="settings_hub_backup_info_title">Backup, advanced &amp; about</string>
+    <string name="settings_hub_backup_info_summary">Backup &amp; restore, advanced settings, version &amp; licenses</string>
 </resources>
