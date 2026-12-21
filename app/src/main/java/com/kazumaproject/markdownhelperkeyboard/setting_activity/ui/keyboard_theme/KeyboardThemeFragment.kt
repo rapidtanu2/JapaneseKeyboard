@@ -608,9 +608,9 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
     }
 
     private fun updateCheckStates(selectedMode: String) {
-        findPreference<CheckBoxPreference>(PREF_KEY_DEFAULT)?.isChecked =
-            selectedMode == MODE_DEFAULT
-        findPreference<CheckBoxPreference>(PREF_KEY_CUSTOM)?.isChecked = selectedMode == MODE_CUSTOM
+        findPreference<Preference>(PREF_KEY_DEFAULT)?.conditionVisible = false
+        (findPreference<Preference>(PREF_KEY_CUSTOM) as? CheckBoxPreference)?.isChecked =
+            selectedMode == MODE_CUSTOM
     }
 
     private fun updateCustomColorsVisibility(isVisible: Boolean) {
