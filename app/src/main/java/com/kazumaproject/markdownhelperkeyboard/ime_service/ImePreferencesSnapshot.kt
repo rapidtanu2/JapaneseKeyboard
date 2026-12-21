@@ -580,7 +580,7 @@ data class ImePreferencesSnapshot(
                 tabletTenkeyQwertySwitchEnglish =
                     appPreference.tablet_tenkey_qwerty_switch_english_layout,
                 tenkeyJapaneseKeymapGuide =
-                    appPreference.tenkey_keymap_guide_layout ?: false,
+                    appPreference.tenkey_keymap_guide_layout ?: true,
                 tenkeyEnglishKeymapGuide = appPreference.tenkey_keymap_guide_english,
                 tenkeyNumberKeymapGuide = appPreference.tenkey_keymap_guide_number,
                 sumireJapaneseKeymapGuide = appPreference.sumire_keymap_guide_japanese,
