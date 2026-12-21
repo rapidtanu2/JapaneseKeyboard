@@ -608,7 +608,7 @@ object AppPreference {
     private val APP_THEME_SEED_COLOR = Pair("app_theme_seed_color_preference", 0x00000000)
 
     private val KEYBOARD_THEME_MODE =
-        Pair("keyboard_theme_mode_preference", "default") // default, light, dark, custom
+        Pair("keyboard_theme_mode_preference", "custom") // custom (default), light, dark
     private val CUSTOM_THEME_BG_COLOR = Pair("custom_theme_bg_color_preference", Color.WHITE)
     private val CUSTOM_THEME_KEY_COLOR = Pair("custom_theme_key_color_preference", Color.LTGRAY)
     private val CUSTOM_THEME_SPECIAL_KEY_COLOR =
@@ -3578,8 +3578,10 @@ object AppPreference {
         }
 
     var theme_mode: String
-        get() = preferences.getString(KEYBOARD_THEME_MODE.first, KEYBOARD_THEME_MODE.second)
-            ?: "default"
+        get() {
+            val raw = preferences.getString(KEYBOARD_THEME_MODE.first, KEYBOARD_THEME_MODE.second)
+            return if (raw.isNullOrBlank() || raw == "default") "custom" else raw
+        }
         set(value) = preferences.edit {
             it.putString(KEYBOARD_THEME_MODE.first, value)
         }
