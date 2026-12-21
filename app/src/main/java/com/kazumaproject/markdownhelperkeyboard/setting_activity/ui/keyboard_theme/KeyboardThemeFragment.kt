@@ -184,26 +184,8 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
             true
         }
 
-        // Default Theme Checkbox
-        val defaultPref = CheckBoxPreference(context).apply {
-            key = PREF_KEY_DEFAULT
-            title = context.getString(R.string.theme_default)
-            summary = context.getString(R.string.keyboard_theme_summary)
-            onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                handleThemeSelection(MODE_DEFAULT)
-                if (DynamicColors.isDynamicColorAvailable()) {
-                    showColorPickerDialog(
-                        initialColor = appPreference.seedColor,
-                        onColorSelected = { color ->
-                            appPreference.seedColor = color
-                            requireActivity().recreate()
-                        }
-                    )
-                }
-                true
-            }
-        }
-        systemCategory.addPreference(defaultPref)
+        // デフォルトモードは廃止し、カスタムモードを標準とする
+        appPreference.theme_mode = MODE_CUSTOM
 
         // -------------------------------------------------------
         // Custom Category (Keyboard Appearance)
@@ -618,9 +600,10 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
     }
 
     private fun handleThemeSelection(mode: String) {
-        appPreference.theme_mode = mode
-        updateCheckStates(mode)
-        updateCustomColorsVisibility(mode == MODE_CUSTOM)
+        val effectiveMode = if (mode == MODE_DEFAULT) MODE_CUSTOM else mode
+        appPreference.theme_mode = effectiveMode
+        updateCheckStates(effectiveMode)
+        updateCustomColorsVisibility(effectiveMode == MODE_CUSTOM)
         syncSearchAvailability()
     }
 
