@@ -67,7 +67,7 @@ private val NUMBER_CHAR = listOf(
     '5', '6','7','8','9',
 )
 
-private val NUMBER_KEY1_SYMBOL_CHAR = listOf('☆','♪','→')
+private val NUMBER_KEY1_SYMBOL_CHAR = listOf('☆','♪','♡')
 private val NUMBER_KEY2_SYMBOL_CHAR = listOf('￥','$','€')
 private val NUMBER_KEY3_SYMBOL_CHAR = listOf('%','°','#')
 private val NUMBER_KEY4_SYMBOL_CHAR = listOf('○','*','・')
