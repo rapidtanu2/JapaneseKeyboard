@@ -198,6 +198,7 @@ object AppPreference {
     const val DELETE_LONG_PRESS_CONVERSION_BEHAVIOR_KEY =
         "delete_long_press_conversion_behavior"
     const val VIBRATION_KEY = "vibration_preference"
+    const val VIBRATION_DURATION_MS_KEY = "vibration_duration_ms_preference"
     const val VIBRATION_TIMING_KEY = "vibration_timing"
     const val KEY_SOUND_KEY = "key_sound_preference"
     const val KEY_SOUND_VOLUME_PERCENT_KEY = "key_sound_volume_percent_preference"
@@ -251,6 +252,7 @@ object AppPreference {
     private val DELETE_LONG_PRESS_CONVERSION_BEHAVIOR =
         Pair(DELETE_LONG_PRESS_CONVERSION_BEHAVIOR_KEY, "deferred")
     private val VIBRATION_PREFERENCE = Pair(VIBRATION_KEY, false)
+    private val VIBRATION_DURATION_MS_PREFERENCE = Pair(VIBRATION_DURATION_MS_KEY, 2)
     private val VIBRATION_TIMING_PREFERENCE = Pair(VIBRATION_TIMING_KEY, "both")
     private val KEY_SOUND_PREFERENCE = Pair(KEY_SOUND_KEY, false)
     private val KEY_SOUND_VOLUME_PERCENT_PREFERENCE =
@@ -2032,7 +2034,16 @@ object AppPreference {
     var vibration_preference: Boolean?
         get() = preferences.getBoolean(VIBRATION_PREFERENCE.first, VIBRATION_PREFERENCE.second)
         set(value) = preferences.edit {
-            it.putBoolean(VIBRATION_PREFERENCE.first, value ?: true)
+            it.putBoolean(VIBRATION_PREFERENCE.first, value ?: false)
+        }
+
+    var vibration_duration_ms_preference: Int
+        get() = preferences.getInt(
+            VIBRATION_DURATION_MS_PREFERENCE.first,
+            VIBRATION_DURATION_MS_PREFERENCE.second,
+        ).coerceIn(1, 50)
+        set(value) = preferences.edit {
+            it.putInt(VIBRATION_DURATION_MS_PREFERENCE.first, value.coerceIn(1, 50))
         }
 
     var ng_word_preference: Boolean?

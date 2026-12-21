@@ -2162,4 +2162,6 @@ ABC abc 0123456789　ＡＢＣ　１２３４５
     <string name="theme_preset_glass_ice">クリアアイス</string>
     <string name="theme_preset_high_contrast">ハイコントラスト</string>
     <string name="theme_preset_applied">プリセット「%1$s」を適用しました</string>
+    <string name="vibration_duration_ms_title">バイブレーションの長さ（ms）</string>
+    <string name="vibration_duration_ms_summary">キー押下時の振動時間を調整します（1〜50 ms、標準 2 ms）</string>
 </resources>

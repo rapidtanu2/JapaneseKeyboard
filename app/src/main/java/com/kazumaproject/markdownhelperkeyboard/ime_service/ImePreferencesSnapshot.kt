@@ -145,6 +145,7 @@ data class ImePreferencesSnapshot(
     val customDirectInputReplaceComposingPreference: Boolean,
     val userDictionaryPrefixMatchNumber: Int,
     val isVibration: Boolean,
+    val vibrationDurationMs: Int,
     val vibrationTimingStr: String,
     val isKeySoundEnabled: Boolean,
     val keySoundVolumePercent: Int,
@@ -522,6 +523,7 @@ data class ImePreferencesSnapshot(
                 userDictionaryPrefixMatchNumber =
                     appPreference.user_dictionary_prefix_match_number_preference ?: 2,
                 isVibration = appPreference.vibration_preference ?: false,
+                vibrationDurationMs = appPreference.vibration_duration_ms_preference,
                 vibrationTimingStr = appPreference.vibration_timing_preference ?: "both",
                 isKeySoundEnabled = appPreference.key_sound_preference ?: false,
                 keySoundVolumePercent = appPreference.key_sound_volume_percent_preference ?: 0,
