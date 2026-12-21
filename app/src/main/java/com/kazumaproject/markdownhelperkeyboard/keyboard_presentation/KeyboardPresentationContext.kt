@@ -14,8 +14,14 @@ internal object KeyboardPresentationContext {
         if (skin != KeyboardSkinId.DEFAULT || AppPreference.theme_mode == "custom" || !DynamicColors.isDynamicColorAvailable())
             return ContextThemeWrapper(base, R.style.Theme_MarkdownKeyboard)
         val seed = AppPreference.seedColor
-        return if (seed == 0) DynamicColors.wrapContextIfAvailable(base, R.style.Theme_MarkdownKeyboard)
-        else DynamicColors.wrapContextIfAvailable(ContextThemeWrapper(base, R.style.Theme_MarkdownKeyboard),
-            DynamicColorsOptions.Builder().setContentBasedSource(seed).build())
+        return if (seed == 0) {
+            DynamicColors.wrapContextIfAvailable(base, R.style.Theme_MarkdownKeyboard)
+        } else {
+            val options = DynamicColorsOptions.Builder()
+                .setThemeOverlay(R.style.Theme_MarkdownKeyboard)
+                .setContentBasedSource(seed)
+                .build()
+            DynamicColors.wrapContextIfAvailable(base, options)
+        }
     }
 }
