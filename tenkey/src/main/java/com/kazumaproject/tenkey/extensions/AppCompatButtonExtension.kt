@@ -190,7 +190,7 @@ fun AppCompatButton.setTenKeyTextJapaneseWithFlickGuide(
 ) {
     prepareLabelLayout(3)
     // ベースのテキストサイズ (中心) をセット
-    textSize = 11f + delta
+    textSize = 17f + delta
     when (modeTheme) {
         "default" -> {
             setTextColor(
@@ -217,7 +217,7 @@ fun AppCompatButton.setTenKeyTextJapaneseWithFlickGuide(
 
     // 3行表示＋中央寄せ
     // 行間を少し詰めたいなら（好みで調整）
-    this.setLineSpacing(0f, 0.9f)
+    this.setLineSpacing(0f, 0.85f)
 
     val chars: FlickChars? = when (keyId) {
         R.id.key_1 -> FlickChars(
@@ -312,7 +312,7 @@ fun AppCompatButton.setTenKeyTextJapaneseWithFlickGuide(
                 top = chars.top,
                 right = chars.right,
                 bottom = chars.bottom,
-                sideScale = 0.6f
+                sideScale = 0.50f
             )
         }
 
@@ -332,8 +332,8 @@ fun AppCompatButton.setTenKeyTextWithFlickGuide(
     colorTextInt: Int
 ) {
     prepareLabelLayout(3)
-    textSize = 11f + delta
-    setLineSpacing(0f, 0.9f)
+    textSize = 17f + delta
+    setLineSpacing(0f, 0.85f)
     when (modeTheme) {
         "custom" -> setTextColor(colorTextInt)
         else -> setTextColor(
@@ -350,7 +350,7 @@ fun AppCompatButton.setTenKeyTextWithFlickGuide(
         top = keyInfo.flickTop?.toString(),
         right = keyInfo.flickRight?.toString(),
         bottom = keyInfo.flickBottom?.toString(),
-        sideScale = 0.6f
+        sideScale = 0.50f
     )
 }
 
