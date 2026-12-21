@@ -838,9 +838,19 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
         }
         val borderEnabled = appPreference.custom_theme_border_enable
         findPreference<SwitchPreferenceCompat>(PREF_KEY_CUSTOM_BORDER_ENABLE)?.isChecked = borderEnabled
+        findPreference<SeekBarPreference>(PREF_KEY_CUSTOM_BORDER_WIDTH)?.value =
+            appPreference.custom_theme_border_width
+        val glassEnabled = appPreference.liquid_glass_preference
+        findPreference<SwitchPreferenceCompat>(PREF_KEY_LIQUID_GLASS)?.isChecked = glassEnabled
+        findPreference<SeekBarPreference>(PREF_KEY_LIQUID_GLASS_BLUR)?.value =
+            appPreference.liquid_glass_blur_radius
+        findPreference<SeekBarPreference>(PREF_KEY_LIQUID_GLASS_KEY_ALPHA)?.value =
+            appPreference.liquid_glass_key_alpha
         val skinCompatible = appPreference.keyboardSkin == KeyboardSkinId.DEFAULT
         findPreference<Preference>(PREF_KEY_CUSTOM_BORDER_COLOR)?.isEnabled = skinCompatible && borderEnabled
         findPreference<Preference>(PREF_KEY_CUSTOM_BORDER_WIDTH)?.isEnabled = skinCompatible && borderEnabled
+        findPreference<Preference>(PREF_KEY_LIQUID_GLASS_BLUR)?.isEnabled = skinCompatible && glassEnabled
+        findPreference<Preference>(PREF_KEY_LIQUID_GLASS_KEY_ALPHA)?.isEnabled = skinCompatible && glassEnabled
     }
 
     private fun createColorPreference(

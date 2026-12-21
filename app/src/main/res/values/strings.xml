@@ -2160,6 +2160,8 @@ ABC abc 0123456789　ＡＢＣ　１２３４５
     <string name="theme_preset_tanuki_blue">Tanuki Blue</string>
     <string name="theme_preset_mint">Mint</string>
     <string name="theme_preset_sakura">Sakura</string>
+    <string name="theme_preset_glass_sakura">Glass Sakura</string>
+    <string name="theme_preset_glass_ice">Clear Ice</string>
     <string name="theme_preset_high_contrast">High Contrast</string>
     <string name="theme_preset_applied">Applied preset: %1$s</string>
 </resources>

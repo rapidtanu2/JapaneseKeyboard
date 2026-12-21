@@ -2158,6 +2158,8 @@ ABC abc 0123456789　ＡＢＣ　１２３４５
     <string name="theme_preset_tanuki_blue">たぬきブルー</string>
     <string name="theme_preset_mint">ミント</string>
     <string name="theme_preset_sakura">さくら</string>
+    <string name="theme_preset_glass_sakura">ガラスさくら</string>
+    <string name="theme_preset_glass_ice">クリアアイス</string>
     <string name="theme_preset_high_contrast">ハイコントラスト</string>
     <string name="theme_preset_applied">プリセット「%1$s」を適用しました</string>
 </resources>
