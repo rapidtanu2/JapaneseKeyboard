@@ -808,7 +808,7 @@ object AppPreference {
         Pair("last_pasted_clipboard_text_preference", "")
 
     private val TENKEY_SHOW_IME_SWITCH_BUTTON =
-        Pair("tenkey_show_switch_ime_button_preference", true)
+        Pair("tenkey_show_switch_ime_button_preference", false)
 
     private val ENABLE_ZENZ_PREFERENCE =
         Pair("enable_ai_conversion_zenz_preference", false)
