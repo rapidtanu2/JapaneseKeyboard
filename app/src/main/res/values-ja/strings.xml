@@ -2152,4 +2152,16 @@ ABC abc 0123456789　ＡＢＣ　１２３４５
     <string name="free_flick_choose_key">キーボードのキーをタップして、ポップアップを編集します。</string>
     <string name="custom_free_flick">フリーフリック</string>
     <string name="custom_free_flick_edit">マップを編集・入力を試す</string>
+    <string name="settings_hub_language_layout_title">言語・キーボード配列</string>
+    <string name="settings_hub_language_layout_summary">キーボード一覧、入力方式・フリック、外部キーボード</string>
+    <string name="settings_hub_design_size_title">デザイン・サイズ</string>
+    <string name="settings_hub_design_size_summary">テーマ・きせかえ、キーボードのサイズ・位置・表示設定</string>
+    <string name="settings_hub_input_feedback_title">入力・操作・フィードバック</string>
+    <string name="settings_hub_input_feedback_summary">音・バイブ・タッチ演出、音声入力、最適化設定</string>
+    <string name="settings_hub_conversion_ai_title">変換・辞書・AI</string>
+    <string name="settings_hub_conversion_ai_summary">変換候補、辞書・学習設定、変換エンジン、AI変換</string>
+    <string name="settings_hub_toolbar_macro_title">ツールバー・定型文・便利機能</string>
+    <string name="settings_hub_toolbar_macro_summary">クリップボード・ショートカットバー、定型文、テキストマクロ</string>
+    <string name="settings_hub_backup_info_title">バックアップ・詳細・アプリ情報</string>
+    <string name="settings_hub_backup_info_summary">バックアップ・復元、詳細設定、バージョン・ライセンス</string>
 </resources>

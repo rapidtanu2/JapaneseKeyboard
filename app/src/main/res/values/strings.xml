@@ -2154,4 +2154,16 @@ ABC abc 0123456789　ＡＢＣ　１２３４５
     <string name="free_flick_choose_key">Tap a keyboard key to edit its popups.</string>
     <string name="custom_free_flick">Free Flick</string>
     <string name="custom_free_flick_edit">Edit maps and try input</string>
+    <string name="settings_hub_language_layout_title">Languages &amp; layouts</string>
+    <string name="settings_hub_language_layout_summary">Keyboards, input methods, flick gestures, external keyboards</string>
+    <string name="settings_hub_design_size_title">Design &amp; size</string>
+    <string name="settings_hub_design_size_summary">Themes, keyboard size, position and appearance</string>
+    <string name="settings_hub_input_feedback_title">Typing &amp; feedback</string>
+    <string name="settings_hub_input_feedback_summary">Sound, vibration, touch effects, voice input, optimization</string>
+    <string name="settings_hub_conversion_ai_title">Conversion, dictionary &amp; AI</string>
+    <string name="settings_hub_conversion_ai_summary">Candidates, dictionary learning, conversion engine, AI</string>
+    <string name="settings_hub_toolbar_macro_title">Toolbar, clipboard &amp; macros</string>
+    <string name="settings_hub_toolbar_macro_summary">Clipboard, shortcut toolbar, templates, text macros</string>
+    <string name="settings_hub_backup_info_title">Backup, advanced &amp; about</string>
+    <string name="settings_hub_backup_info_summary">Backup &amp; restore, advanced settings, version &amp; licenses</string>
 </resources>

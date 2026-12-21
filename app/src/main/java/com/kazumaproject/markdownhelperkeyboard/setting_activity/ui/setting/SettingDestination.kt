@@ -776,32 +776,145 @@ object SettingDestinations {
         ),
     )
 
+    const val GROUP_LANGUAGE_LAYOUT = "settings_hub_language_layout"
+    const val GROUP_DESIGN_SIZE = "settings_hub_design_size"
+    const val GROUP_INPUT_FEEDBACK = "settings_hub_input_feedback"
+    const val GROUP_CONVERSION_AI = "settings_hub_conversion_ai"
+    const val GROUP_TOOLBAR_MACRO = "settings_hub_toolbar_macro"
+    const val GROUP_BACKUP_INFO = "settings_hub_backup_info"
+
     fun homeCategories(context: Context): List<SettingDestination> {
+        fun hub(key: String, title: Int, summary: Int, icon: Int, category: SettingCategory) =
+            destination(
+                key = key,
+                title = context.getString(title),
+                summary = context.getString(summary),
+                category = category,
+                keywords = emptyList(),
+                destinationId = R.id.settingCategoryHubFragment,
+                iconRes = icon,
+                destinationType = SettingDestinationType.NavDestination(
+                    destinationId = R.id.settingCategoryHubFragment,
+                    highlightPreferenceKey = key,
+                ),
+            )
+        return listOf(
+            hub(
+                GROUP_LANGUAGE_LAYOUT,
+                R.string.settings_hub_language_layout_title,
+                R.string.settings_hub_language_layout_summary,
+                CoreR.drawable.keyboard_24px,
+                SettingCategory.INPUT_METHOD,
+            ),
+            hub(
+                GROUP_DESIGN_SIZE,
+                R.string.settings_hub_design_size_title,
+                R.string.settings_hub_design_size_summary,
+                CoreR.drawable.keyboard_24px,
+                SettingCategory.KEYBOARD_DISPLAY,
+            ),
+            hub(
+                GROUP_INPUT_FEEDBACK,
+                R.string.settings_hub_input_feedback_title,
+                R.string.settings_hub_input_feedback_summary,
+                CoreR.drawable.baseline_settings_24,
+                SettingCategory.OPERATION_FEEDBACK,
+            ),
+            hub(
+                GROUP_CONVERSION_AI,
+                R.string.settings_hub_conversion_ai_title,
+                R.string.settings_hub_conversion_ai_summary,
+                CoreR.drawable.dictionary_24px,
+                SettingCategory.DICTIONARY,
+            ),
+            hub(
+                GROUP_TOOLBAR_MACRO,
+                R.string.settings_hub_toolbar_macro_title,
+                R.string.settings_hub_toolbar_macro_summary,
+                CoreR.drawable.content_paste_24px,
+                SettingCategory.CLIPBOARD_SHORTCUT,
+            ),
+            hub(
+                GROUP_BACKUP_INFO,
+                R.string.settings_hub_backup_info_title,
+                R.string.settings_hub_backup_info_summary,
+                CoreR.drawable.more_vert_24px,
+                SettingCategory.ADVANCED,
+            ),
+        )
+    }
+
+    fun hubGroupTitle(context: Context, groupKey: String): String = when (groupKey) {
+        GROUP_LANGUAGE_LAYOUT -> context.getString(R.string.settings_hub_language_layout_title)
+        GROUP_DESIGN_SIZE -> context.getString(R.string.settings_hub_design_size_title)
+        GROUP_INPUT_FEEDBACK -> context.getString(R.string.settings_hub_input_feedback_title)
+        GROUP_CONVERSION_AI -> context.getString(R.string.settings_hub_conversion_ai_title)
+        GROUP_TOOLBAR_MACRO -> context.getString(R.string.settings_hub_toolbar_macro_title)
+        GROUP_BACKUP_INFO -> context.getString(R.string.settings_hub_backup_info_title)
+        else -> context.getString(R.string.title_setting)
+    }
+
+    fun hubGroupItems(context: Context, groupKey: String): List<SettingDestination> {
         val existing = categories(context).associateBy { it.key }
+        val mgmt = management(context).associateBy { it.key }
         fun route(key: String, title: Int, summary: Int, id: Int, icon: Int, category: SettingCategory) =
             destination(key, context.getString(title), context.getString(summary), category, emptyList(), id, icon)
-        return buildList {
-            add(existing.getValue("setting_route_optimization"))
-            existing["setting_route_nazuna_preferences"]?.let(::add)
-            add(route("settings_home_keyboard_list", R.string.settings_keyboard_list, R.string.settings_keyboard_list_summary,
-                R.id.keyboardSelectionFragment, CoreR.drawable.keyboard_24px, SettingCategory.INPUT_METHOD))
-            add(existing.getValue("setting_route_keyboard_display").copy(title = context.getString(R.string.settings_appearance_title), summary = context.getString(R.string.settings_appearance_summary)))
-            add(route("settings_home_input_flick", R.string.settings_input_flick_title, R.string.settings_input_flick_summary,
-                R.id.inputFlickPreferenceFragment, CoreR.drawable.input_24px, SettingCategory.INPUT_METHOD))
-            add(existing.getValue("setting_route_candidate_conversion"))
-            add(existing.getValue("setting_route_operation_feedback").copy(title = context.getString(R.string.settings_sound_title), summary = context.getString(R.string.settings_sound_summary),
-                destination = SettingDestinationType.NavDestination(R.id.legacyCommonSectionFragment, "settings_common_feedback")))
-            add(existing.getValue("setting_route_dictionary").copy(title = context.getString(R.string.settings_dictionary_title), summary = context.getString(R.string.settings_dictionary_summary)))
-            add(existing.getValue("setting_route_clipboard_shortcut"))
-            add(route("settings_home_ai_voice", if (AppVariantConfig.hasZenz || AppVariantConfig.hasGemma) R.string.settings_ai_voice_title else R.string.setting_category_voice_input_title,
-                if (AppVariantConfig.hasZenz || AppVariantConfig.hasGemma) R.string.settings_ai_voice_summary else R.string.setting_category_voice_input_summary,
-                R.id.aiVoicePreferenceFragment, CoreR.drawable.settings_voice_24px, SettingCategory.VOICE_INPUT))
-            add(route("settings_home_external", R.string.settings_external_title, R.string.settings_external_summary,
-                R.id.externalKeyboardPreferenceFragment, CoreR.drawable.keyboard_24px, SettingCategory.INPUT_METHOD))
-            add(existing.getValue("setting_route_conversion_engine"))
-            add(existing.getValue("setting_route_advanced"))
-            add(existing.getValue("setting_route_backup"))
-            add(existing.getValue("setting_route_app_info"))
+        return when (groupKey) {
+            GROUP_LANGUAGE_LAYOUT -> buildList {
+                add(route("settings_home_keyboard_list", R.string.settings_keyboard_list, R.string.settings_keyboard_list_summary,
+                    R.id.keyboardSelectionFragment, CoreR.drawable.keyboard_24px, SettingCategory.INPUT_METHOD))
+                add(route("settings_home_input_flick", R.string.settings_input_flick_title, R.string.settings_input_flick_summary,
+                    R.id.inputFlickPreferenceFragment, CoreR.drawable.input_24px, SettingCategory.INPUT_METHOD))
+                existing["setting_route_morse"]?.let(::add)
+                add(route("settings_home_external", R.string.settings_external_title, R.string.settings_external_summary,
+                    R.id.externalKeyboardPreferenceFragment, CoreR.drawable.keyboard_24px, SettingCategory.INPUT_METHOD))
+            }
+            GROUP_DESIGN_SIZE -> buildList {
+                add(route("settings_hub_theme", R.string.keyboard_theme_title, R.string.keyboard_theme_summary,
+                    R.id.keyboardThemeFragment, CoreR.drawable.keyboard_24px, SettingCategory.KEYBOARD_DISPLAY))
+                existing["setting_route_keyboard_display"]?.let {
+                    add(it.copy(title = context.getString(R.string.settings_appearance_title), summary = context.getString(R.string.settings_appearance_summary)))
+                }
+                add(route("keyboard_screen_preference", R.string.keyboard_size_setting_fragment_title, R.string.keyboard_screen_preference_summary,
+                    R.id.keyboardSettingFragment, CoreR.drawable.keyboard_24px, SettingCategory.KEYBOARD_DISPLAY))
+                add(route("keyboard_screen_landscape_preference", R.string.keyboard_size_landscape_setting_fragment_title, R.string.keyboard_screen_landscape_preference_summary,
+                    R.id.keyboardSizeLandscapeFragment, CoreR.drawable.keyboard_24px, SettingCategory.KEYBOARD_DISPLAY))
+            }
+            GROUP_INPUT_FEEDBACK -> buildList {
+                existing["setting_route_operation_feedback"]?.let {
+                    add(it.copy(
+                        title = context.getString(R.string.settings_sound_title),
+                        summary = context.getString(R.string.settings_sound_summary),
+                        destination = SettingDestinationType.NavDestination(R.id.legacyCommonSectionFragment, "settings_common_feedback"),
+                    ))
+                }
+                existing["setting_route_operation_feedback"]?.let(::add)
+                add(route("settings_home_ai_voice",
+                    if (AppVariantConfig.hasZenz || AppVariantConfig.hasGemma) R.string.settings_ai_voice_title else R.string.setting_category_voice_input_title,
+                    if (AppVariantConfig.hasZenz || AppVariantConfig.hasGemma) R.string.settings_ai_voice_summary else R.string.setting_category_voice_input_summary,
+                    R.id.aiVoicePreferenceFragment, CoreR.drawable.settings_voice_24px, SettingCategory.VOICE_INPUT))
+                existing["setting_route_optimization"]?.let(::add)
+            }
+            GROUP_CONVERSION_AI -> buildList {
+                existing["setting_route_candidate_conversion"]?.let(::add)
+                existing["setting_route_dictionary"]?.let {
+                    add(it.copy(title = context.getString(R.string.settings_dictionary_title), summary = context.getString(R.string.settings_dictionary_summary)))
+                }
+                existing["setting_route_conversion_engine"]?.let(::add)
+                existing["setting_route_ai_conversion"]?.let(::add)
+                existing["setting_route_nazuna_preferences"]?.let(::add)
+            }
+            GROUP_TOOLBAR_MACRO -> buildList {
+                existing["setting_route_clipboard_shortcut"]?.let(::add)
+                mgmt["setting_management_user_template"]?.let(::add)
+                mgmt["setting_management_text_macro"]?.let(::add)
+            }
+            GROUP_BACKUP_INFO -> buildList {
+                existing["setting_route_backup"]?.let(::add)
+                existing["setting_route_advanced"]?.let(::add)
+                existing["setting_route_app_info"]?.let(::add)
+            }
+            else -> categories(context)
         }
     }
 
