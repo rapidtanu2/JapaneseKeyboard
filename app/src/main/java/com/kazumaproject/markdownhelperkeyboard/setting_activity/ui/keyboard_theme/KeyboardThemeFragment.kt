@@ -98,6 +98,8 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
         private const val MODE_CUSTOM = "custom"
     }
 
+    private var previewCardContainer: FrameLayout? = null
+    private var previewContainerHeight: Int = 0
     private var previewView: KeyboardPreviewView? = null
     private var presetChips: List<Pair<KeyboardThemeColorPreset, Chip>> = emptyList()
     private var reloadScheduled = false
@@ -168,14 +170,12 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
         }
 
         val previewHeight = if (isLandscape) dp(180) else dp(200)
-        val preview = KeyboardPreviewView(context, currentKeyboardPreviewTarget(context)).apply {
-            includeCandidates = true
+        previewContainerHeight = previewHeight
+        val previewHost = FrameLayout(context).apply {
+            layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, previewHeight)
         }
-        previewView = preview
-        previewCard.addView(
-            preview,
-            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, previewHeight),
-        )
+        previewCardContainer = previewHost
+        previewCard.addView(previewHost)
         panel.addView(
             previewCard,
             LinearLayout.LayoutParams(
@@ -252,7 +252,37 @@ class KeyboardThemeFragment : CommonPreferenceFragment() {
         }
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val host = previewCardContainer ?: return@launch
+            val ctx = context ?: return@launch
+            val target = try {
+                currentKeyboardPreviewTarget(ctx)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.w(e, "Failed to resolve keyboard preview target")
+                return@launch
+            }
+            if (previewCardContainer !== host) return@launch
+            val preview = KeyboardPreviewView(ctx, target).apply {
+                includeCandidates = true
+            }
+            previewView = preview
+            host.removeAllViews()
+            host.addView(
+                preview,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    previewContainerHeight,
+                ),
+            )
+        }
+    }
+
     override fun onDestroyView() {
+        previewCardContainer = null
         previewView = null
         presetChips = emptyList()
         reloadScheduled = false
