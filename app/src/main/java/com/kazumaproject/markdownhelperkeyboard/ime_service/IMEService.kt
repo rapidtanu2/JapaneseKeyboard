@@ -32232,7 +32232,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         val engineResult = coreResult.bunsetsuResult
         val engineCandidates = coreResult.candidates
         val resultFromUserDictionary = userDictionaryDeferred?.await().orEmpty()
-        val resultFromUserTemplate = cachedUserTemplates ?: userTemplateDeferred!!.await()
+        val resultFromUserTemplate = (cachedUserTemplates ?: userTemplateDeferred!!.await()) +
+            com.kazumaproject.markdownhelperkeyboard.converter.date.DynamicDateTimeCandidateProvider.generate(insertString)
         val resultFromLearnDictionary = learnDictionaryDeferred?.await().orEmpty()
 
         val romajiConversionResultList: List<Candidate> =
@@ -32381,7 +32382,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             )
         }
         val resultFromUserDictionary = userDictionaryDeferred?.await().orEmpty()
-        val resultFromUserTemplate = cachedUserTemplates ?: userTemplateDeferred!!.await()
+        val resultFromUserTemplate = (cachedUserTemplates ?: userTemplateDeferred!!.await()) +
+            com.kazumaproject.markdownhelperkeyboard.converter.date.DynamicDateTimeCandidateProvider.generate(insertString)
         val resultFromLearnDictionary = learnDictionaryDeferred?.await().orEmpty()
         recordZenzReading(insertString, token, zenzContext, coreResult)
         val engineResult = coreResult.bunsetsuResult

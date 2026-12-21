@@ -1,4 +1,15 @@
-# Sumire (スミレ) — The Privacy-First Japanese Keyboard
+# TANUKI (たぬき) — Text And Neural Universal Keyboard Interface
+
+> **TANUKI** は、[Sumire（スミレ / `KazumaProject/JapaneseKeyboard`）](https://github.com/KazumaProject/JapaneseKeyboard) をベースに、クラウド辞書同期・外部辞書定期自動更新・動的変換候補などを拡張した Android 用日本語 IME です（MIT License）。
+
+### 🦝 TANUKI の拡張コンセプト
+* ☁️ **汎用クラウド辞書同期・自動バックアップ**: SAF（Storage Access Framework）経由で任意の同期フォルダ（Google ドライブ / Syncthing 等）へ `user_dictionary.md` を自動バックアップ・双方向マージ。
+* 🔄 **外部辞書フィードの定期自動更新**: [ime-dict-builder](https://github.com/rapidtanu2/ime-dict-builder) 等の公開辞書（TSV / `.tsv.gz`）を `ETag` 差分で取得し、端末内のシステムユーザー辞書へ自動ビルド・反映。
+* 📅 **動的変換候補**: 「きょう」「あした」「きのう」「いま」「ことし」等の読みから現在日時・和暦・曜日候補を即時生成。
+
+---
+
+## ベースプロジェクト（Sumire / スミレ）の概要
 
 <p align="center">
   <img src="images/demo.gif" width="250" alt="Sumire typing demo"/>

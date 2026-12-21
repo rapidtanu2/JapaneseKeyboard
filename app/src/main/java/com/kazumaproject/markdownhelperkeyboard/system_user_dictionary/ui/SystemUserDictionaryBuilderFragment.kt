@@ -30,14 +30,19 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.kazumaproject.markdownhelperkeyboard.R
 import com.kazumaproject.markdownhelperkeyboard.databinding.FragmentSystemUserDictionaryBuilderBinding
+import com.kazumaproject.markdownhelperkeyboard.system_user_dictionary.ExternalDictionaryFeedManager
 import com.kazumaproject.markdownhelperkeyboard.system_user_dictionary.IdDefEntry
 import com.kazumaproject.markdownhelperkeyboard.system_user_dictionary.database.SystemUserDictionaryEntry
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.text.DateFormat
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class SystemUserDictionaryBuilderFragment : Fragment() {
+
+    @Inject
+    lateinit var feedManager: ExternalDictionaryFeedManager
 
     private val viewModel: SystemUserDictionaryBuilderViewModel by viewModels()
 
@@ -119,6 +124,11 @@ class SystemUserDictionaryBuilderFragment : Fragment() {
 
                     R.id.action_import_from_app_dictionary -> {
                         showImportFromAppDialog()
+                        true
+                    }
+
+                    R.id.action_external_feeds -> {
+                        showExternalFeedsDialog()
                         true
                     }
 
@@ -598,6 +608,70 @@ class SystemUserDictionaryBuilderFragment : Fragment() {
 
     private fun parseSelectedId(value: String): Int? {
         return value.trim().substringBefore(' ').toIntOrNull()
+    }
+
+    private fun showExternalFeedsDialog() {
+        val feeds = feedManager.getFeeds()
+        val labels = feeds.map { it.name }.toTypedArray()
+        val checked = feeds.map { it.enabled }.toBooleanArray()
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("外部辞書フィード設定")
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                checked[which] = isChecked
+                feedManager.setFeedEnabled(feeds[which].id, isChecked)
+            }
+            .setPositiveButton("今すぐ更新") { _, _ ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    Toast.makeText(context, "外部辞書を更新中...", Toast.LENGTH_SHORT).show()
+                    val summary = feedManager.syncEnabledFeeds(force = true)
+                    updateBuildStatus()
+                    Toast.makeText(
+                        context,
+                        "更新: ${summary.updatedFeeds}件 / 取込: ${summary.importedEntries}語 / 失敗: ${summary.failedFeeds}件",
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+            }
+            .setNeutralButton("URLを追加") { _, _ ->
+                showAddCustomFeedDialog()
+            }
+            .setNegativeButton(getString(R.string.cancel_string), null)
+            .show()
+    }
+
+    private fun showAddCustomFeedDialog() {
+        val container = android.widget.LinearLayout(requireContext()).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, 0)
+        }
+        val nameInput = EditText(requireContext()).apply {
+            hint = "辞書名 (例: カスタムIT辞書)"
+        }
+        val urlInput = EditText(requireContext()).apply {
+            hint = "https://... (.tsv または .tsv.gz)"
+        }
+        container.addView(nameInput)
+        container.addView(urlInput)
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("外部辞書URLを追加")
+            .setView(container)
+            .setPositiveButton("追加") { _, _ ->
+                runCatching {
+                    feedManager.addCustomFeed(
+                        name = nameInput.text.toString(),
+                        url = urlInput.text.toString(),
+                    )
+                }.onSuccess {
+                    showExternalFeedsDialog()
+                }.onFailure { e ->
+                    Toast.makeText(context, e.message ?: "追加に失敗しました", Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton(getString(R.string.cancel_string), null)
+            .show()
     }
 
     override fun onDestroyView() {

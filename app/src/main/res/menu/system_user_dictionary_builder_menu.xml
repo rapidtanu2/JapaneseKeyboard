@@ -20,6 +20,11 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/action_external_feeds"
+        android:title="外部辞書フィード設定・更新"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_delete_all_system_user_dictionary"
         android:icon="@drawable/remove"
         android:title="@string/delete_all"
