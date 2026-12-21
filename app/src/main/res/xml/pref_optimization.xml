@@ -93,11 +93,12 @@
             app:iconSpaceReserved="false" />
 
         <SwitchPreferenceCompat
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:key="undo_enable_preference"
             android:summary="@string/undo_enable_summary"
             android:title="@string/undo_enable_title"
-            app:iconSpaceReserved="false" />
+            app:iconSpaceReserved="false"
+            app:isPreferenceVisible="false" />
 
     </PreferenceCategory>
 
