@@ -8,6 +8,7 @@ class ThemeReloadPolicyTest {
 
     private fun baseSignature(): ThemeSignature = ThemeSignature(
         themeMode = "default",
+        seedColor = 0,
         customBgColor = -1,
         customKeyColor = -2,
         customSpecialKeyColor = -3,
@@ -37,6 +38,7 @@ class ThemeReloadPolicyTest {
         assertFalse(ThemeSignature.needsRebuild(null, base))
         assertFalse(ThemeSignature.needsRebuild(base, base.copy()))
         assertTrue(ThemeSignature.needsRebuild(base, base.copy(themeMode = "custom")))
+        assertTrue(ThemeSignature.needsRebuild(base, base.copy(seedColor = -19776)))
         assertTrue(ThemeSignature.needsRebuild(base, base.copy(customBgColor = 0x123456)))
     }
 }

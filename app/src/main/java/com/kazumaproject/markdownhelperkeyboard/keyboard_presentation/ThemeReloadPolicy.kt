@@ -7,6 +7,7 @@ import com.kazumaproject.markdownhelperkeyboard.setting_activity.AppPreference
  */
 data class ThemeSignature(
     val themeMode: String?,
+    val seedColor: Int?,
     val customBgColor: Int?,
     val customKeyColor: Int?,
     val customSpecialKeyColor: Int?,
@@ -32,6 +33,7 @@ data class ThemeSignature(
     companion object {
         fun capture(appPreference: AppPreference): ThemeSignature = ThemeSignature(
             themeMode = appPreference.theme_mode,
+            seedColor = appPreference.seedColor,
             customBgColor = appPreference.custom_theme_bg_color,
             customKeyColor = appPreference.custom_theme_key_color,
             customSpecialKeyColor = appPreference.custom_theme_special_key_color,
