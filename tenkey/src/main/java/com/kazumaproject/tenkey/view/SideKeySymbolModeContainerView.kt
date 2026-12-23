@@ -28,7 +28,7 @@ class SideKeySymbolModeContainerView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs, defStyleAttr), KeyboardFontAware {
 
     private val numberButton = createButton("number_mode").apply { setLabelInkFractions(.74f, .48f) }
-    private val symbolButton = createButton("symbol").apply { setLabelInkFractions(.44f, .78f) }
+    private val symbolButton = createButton("symbol").apply { setLabelInkFractions(.76f, .48f) }
     private var useThreeStateKeyboard: Boolean = true
     private var iconPadding: Int = 0
     private var keyboardFontSnapshot = KeyboardFontApplicator.processSnapshot

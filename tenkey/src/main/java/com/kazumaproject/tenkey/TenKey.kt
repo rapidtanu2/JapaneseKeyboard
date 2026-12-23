@@ -1142,10 +1142,12 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
                 keyDelete, keyMoveCursorRight, keySpace, keyEnter, keySwitchKeyMode
             )
 
+            val pillRadius = 32f * density
             keys.forEach { view ->
                 // 新しいDrawableインスタンスを生成してセット
                 // (全て同じ色なら同じDrawableインスタンスを使い回しても良いが、サイズが違うとstretchされるため注意)
-                view.background = getDynamicNeumorphDrawable(targetColor, radius)
+                val keyRadius = if (view === keySwitchKeyMode) pillRadius else radius
+                view.background = getDynamicNeumorphDrawable(targetColor, keyRadius)
 
                 if (view is MaterialTextView || view is AppCompatButton) {
                     (view as? MaterialTextView)?.setTextColor(textColor)
@@ -1325,15 +1327,22 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
             val specialDrawableState =
                 getDynamicNeumorphDrawable(specialKeyColor, radius,
                     com.kazumaproject.core.ui.skin.SkinKeyRole.MODIFIER).constantState
+            val modeSwitchDrawableState =
+                getDynamicNeumorphDrawable(specialKeyColor, 32f * density,
+                    com.kazumaproject.core.ui.skin.SkinKeyRole.MODIFIER).constantState
 
             val specialColorStateList = ColorStateList.valueOf(specialKeyTextColor)
 
             specialKeys.forEach { view ->
+                val drawableState = if (view === keySwitchKeyMode) modeSwitchDrawableState else specialDrawableState
                 if (customBorderEnable) {
+                    if (view === keySwitchKeyMode) {
+                        view.background = drawableState?.newDrawable()?.mutate()
+                    }
                     view.setDrawableSolidColor(customSpecialKeyColor)
                     view.setBorder(customBorderColor, borderWidth)
                 } else {
-                    view.background = specialDrawableState?.newDrawable()?.mutate()
+                    view.background = drawableState?.newDrawable()?.mutate()
                 }
                 ImageViewCompat.setImageTintList(view, specialColorStateList)
                 view.setDrawableAlpha(liquidGlassKeyAlphaEnable)
@@ -1511,12 +1520,15 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
             // 3. 特殊キーへの適用
             val specialDrawableState =
                 getDynamicNeumorphDrawable(specialKeyColor, radius).constantState
+            val modeSwitchDrawableState =
+                getDynamicNeumorphDrawable(specialKeyColor, 32f * density).constantState
 
             // ★修正: 単色のColorStateListを作成して強制適用する
             val specialColorStateList = ColorStateList.valueOf(specialKeyTextColor)
 
             specialKeys.forEach { view ->
-                view.background = specialDrawableState?.newDrawable()?.mutate()
+                val drawableState = if (view === keySwitchKeyMode) modeSwitchDrawableState else specialDrawableState
+                view.background = drawableState?.newDrawable()?.mutate()
 
                 // テキストカラーの適用 (ColorStateListを使う)
                 if (view is MaterialTextView) view.setTextColor(specialColorStateList)
