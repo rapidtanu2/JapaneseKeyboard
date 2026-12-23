@@ -32,6 +32,7 @@ import com.kazumaproject.markdownhelperkeyboard.converter.candidate.transformLit
 import com.kazumaproject.markdownhelperkeyboard.converter.candidate.withLiteralText
 import com.kazumaproject.markdownhelperkeyboard.converter.candidate.withSymbolWidthType
 import com.kazumaproject.markdownhelperkeyboard.converter.candidate.CandidateConversionSegment
+import com.kazumaproject.markdownhelperkeyboard.converter.candidate.CleanCandidatePriorityPolicy
 import com.kazumaproject.markdownhelperkeyboard.converter.candidate.NumeralCounterOrthography
 import com.kazumaproject.markdownhelperkeyboard.converter.candidate.TailPredictionPromotionPolicy
 import com.kazumaproject.markdownhelperkeyboard.converter.date.DateCandidateProvider
@@ -1905,22 +1906,32 @@ class KanaKanjiEngine {
             )
         } else {
             val connectionMatrix = connectionMatrixSnapshot()
+            val searchN = CleanCandidatePriorityPolicy.searchPoolSize(
+                requestedN = n,
+                typoCorrectionEnabled = enableTypoCorrectionJapaneseFlick,
+                omissionSearchEnabled = isOmissionSearchEnable,
+            )
             val rawNBest = findPath.backwardAStar(
                 originalInput = input,
                 graph = graph,
                 length = input.length,
                 connectionMatrix = connectionMatrix.costTable,
-                n = n,
+                n = searchN,
                 beamWidth = beamWidth,
                 cancellationCheck = { conversionContext.ensureActive() },
                 sessionState = incrementalSessionState?.pathState,
                 candidateSegmentCollector = candidateSegmentCollector,
                 chunkLatticeCollector = chunkLatticeCollector,
             )
+            val cleanPrioritizedNBest = CleanCandidatePriorityPolicy.prioritize(
+                input = input,
+                candidates = rawNBest,
+                targetCount = n,
+            )
             val promotedNBest = if (predictionConfig.japanesePredictionEnabled) {
-                TailPredictionPromotionPolicy.apply(input, rawNBest, predictionConfig.aggressiveness, n)
+                TailPredictionPromotionPolicy.apply(input, cleanPrioritizedNBest, predictionConfig.aggressiveness, n)
             } else {
-                rawNBest
+                cleanPrioritizedNBest.take(n)
             }
             NumeralCounterOrthography.normalize(input, promotedNBest)
         }
@@ -2431,27 +2442,37 @@ class KanaKanjiEngine {
             )
         } else {
             val connectionMatrix = connectionMatrixSnapshot()
+            val searchN = CleanCandidatePriorityPolicy.searchPoolSize(
+                requestedN = n,
+                typoCorrectionEnabled = enableTypoCorrectionJapaneseFlick,
+                omissionSearchEnabled = isOmissionSearchEnable,
+            )
             val rawResult = findPath.backwardAStarWithBunsetsu(
                 originalInput = input,
                 graph = graph,
                 length = input.length,
                 connectionMatrix = connectionMatrix.costTable,
-                n = n,
+                n = searchN,
                 beamWidth = beamWidth,
                 cancellationCheck = { conversionContext.ensureActive() },
                 sessionState = incrementalSessionState?.pathState,
                 candidateSegmentCollector = candidateSegmentCollector,
                 chunkLatticeCollector = chunkLatticeCollector,
             )
+            val cleanPrioritized = CleanCandidatePriorityPolicy.prioritize(
+                input = input,
+                candidates = rawResult.candidates,
+                targetCount = n,
+            )
             val promotedCandidates = if (predictionConfig.japanesePredictionEnabled) {
                 TailPredictionPromotionPolicy.apply(
                     input,
-                    rawResult.candidates,
+                    cleanPrioritized,
                     predictionConfig.aggressiveness,
                     n,
                 )
             } else {
-                rawResult.candidates
+                cleanPrioritized.take(n)
             }
             rawResult.copy(
                 candidates = NumeralCounterOrthography.normalize(input, promotedCandidates),
@@ -2991,27 +3012,37 @@ class KanaKanjiEngine {
             )
         } else {
             val connectionMatrix = connectionMatrixSnapshot()
+            val searchN = CleanCandidatePriorityPolicy.searchPoolSize(
+                requestedN = n,
+                typoCorrectionEnabled = enableTypoCorrectionJapaneseFlick,
+                omissionSearchEnabled = isOmissionSearchEnable,
+            )
             val rawResult = findPath.backwardAStarWithBunsetsu(
                 originalInput = input,
                 graph = graph,
                 length = input.length,
                 connectionMatrix = connectionMatrix.costTable,
-                n = n,
+                n = searchN,
                 beamWidth = beamWidth,
                 cancellationCheck = { conversionContext.ensureActive() },
                 sessionState = incrementalSessionState?.pathState,
                 candidateSegmentCollector = candidateSegmentCollector,
                 chunkLatticeCollector = chunkLatticeCollector,
             )
+            val cleanPrioritized = CleanCandidatePriorityPolicy.prioritize(
+                input = input,
+                candidates = rawResult.candidates,
+                targetCount = n,
+            )
             val promotedCandidates = if (predictionConfig.japanesePredictionEnabled) {
                 TailPredictionPromotionPolicy.apply(
                     input,
-                    rawResult.candidates,
+                    cleanPrioritized,
                     predictionConfig.aggressiveness,
                     n,
                 )
             } else {
-                rawResult.candidates
+                cleanPrioritized.take(n)
             }
             rawResult.copy(
                 candidates = NumeralCounterOrthography.normalize(input, promotedCandidates),
@@ -3531,22 +3562,32 @@ class KanaKanjiEngine {
             )
         } else {
             val connectionMatrix = connectionMatrixSnapshot()
+            val searchN = CleanCandidatePriorityPolicy.searchPoolSize(
+                requestedN = n,
+                typoCorrectionEnabled = enableTypoCorrectionJapaneseFlick,
+                omissionSearchEnabled = isOmissionSearchEnable,
+            )
             val rawNBest = findPath.backwardAStar(
                 originalInput = input,
                 graph = graph,
                 length = input.length,
                 connectionMatrix = connectionMatrix.costTable,
-                n = n,
+                n = searchN,
                 beamWidth = beamWidth,
                 cancellationCheck = { conversionContext.ensureActive() },
                 sessionState = incrementalSessionState?.pathState,
                 candidateSegmentCollector = candidateSegmentCollector,
                 chunkLatticeCollector = chunkLatticeCollector,
             )
+            val cleanPrioritizedNBest = CleanCandidatePriorityPolicy.prioritize(
+                input = input,
+                candidates = rawNBest,
+                targetCount = n,
+            )
             val promotedNBest = if (predictionConfig.japanesePredictionEnabled) {
-                TailPredictionPromotionPolicy.apply(input, rawNBest, predictionConfig.aggressiveness, n)
+                TailPredictionPromotionPolicy.apply(input, cleanPrioritizedNBest, predictionConfig.aggressiveness, n)
             } else {
-                rawNBest
+                cleanPrioritizedNBest.take(n)
             }
             NumeralCounterOrthography.normalize(input, promotedNBest)
         }
