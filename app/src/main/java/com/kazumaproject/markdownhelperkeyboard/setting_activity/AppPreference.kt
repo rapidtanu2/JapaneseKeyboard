@@ -1048,10 +1048,10 @@ object AppPreference {
         Pair("custom_romaji_zenkaku_conversion_enable_preference", true)
 
     private val OMISSION_SEARCH_OFFSET_SCORE_PREFERENCE =
-        Pair("omission_search_preference_offset_score_preference", 1900)
+        Pair("omission_search_preference_offset_score_preference", 4500)
 
     private val TYPO_CORRECTION_JA_FLICK_OFFSET_SCORE_PREFERENCE =
-        Pair("enable_typo_correction_japanese_flick_keyboard_offset_score_preference", 3000)
+        Pair("enable_typo_correction_japanese_flick_keyboard_offset_score_preference", 7000)
 
     private val ENABLE_JOINT_IME_RERANKER =
         Pair("enable_joint_ime_reranker_preference", true)

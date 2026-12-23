@@ -31757,8 +31757,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     typoCorrectionJapaneseFlickEnabled = corrections.japaneseFlickEnabled,
                     typoCorrectionQwertyEnglishEnabled = corrections.englishQwertyEnabled,
                     typoCorrectionOffsetScore =
-                        enableTypoCorrectionJapaneseFlickKeyboardOffsetScorePreference ?: 3000,
-                    omissionSearchOffsetScore = omissionSearchOffsetScorePreference ?: 1900,
+                        enableTypoCorrectionJapaneseFlickKeyboardOffsetScorePreference ?: 7000,
+                    omissionSearchOffsetScore = omissionSearchOffsetScorePreference ?: 4500,
                     beamWidth = conversionBeamWidth,
                     predictionConfig = predictionConfig.copy(blockForEnglishGrammar = false),
                     expectedRevision = expectedRevision.takeIf { it > 0L }
@@ -32926,8 +32926,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 typoCorrectionJapaneseFlickEnabled = corrections.japaneseFlickEnabled,
                 typoCorrectionQwertyEnglishEnabled = corrections.englishQwertyEnabled,
                 typoCorrectionOffsetScore =
-                    enableTypoCorrectionJapaneseFlickKeyboardOffsetScorePreference ?: 3000,
-                omissionSearchOffsetScore = omissionSearchOffsetScorePreference ?: 1900,
+                    enableTypoCorrectionJapaneseFlickKeyboardOffsetScorePreference ?: 7000,
+                omissionSearchOffsetScore = omissionSearchOffsetScorePreference ?: 4500,
                 beamWidth = conversionBeamWidth,
                 predictionConfig = predictionConfig.copy(blockForEnglishGrammar = false),
                 collectCandidateSegments =
