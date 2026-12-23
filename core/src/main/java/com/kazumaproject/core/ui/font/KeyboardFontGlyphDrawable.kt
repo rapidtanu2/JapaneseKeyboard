@@ -495,7 +495,18 @@ class KeyboardFontGlyphDrawable private constructor(
                 translateY = -24.5f,
             ))))
 
-            put(R.drawable.symbol, IconSpec(100f, 100f, listOf(glyph("§", 0.29f, 0.12f, 0.71f, 0.88f)), ink = Ink.BLACK))
+            val smileDecoration = Decoration(
+                "M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2z" +
+                    "M12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8s8,3.58 8,8S16.42,20 12,20z" +
+                    "M8.5,9.5m-1.5,0a1.5,1.5 0,1 1,3 0a1.5,1.5 0,1 1,-3 0" +
+                    "M15.5,9.5m-1.5,0a1.5,1.5 0,1 1,3 0a1.5,1.5 0,1 1,-3 0" +
+                    "M12,16.5c-1.8,0 -3.4,-1.0 -4.1,-2.5h-1.7c0.8,2.4 3.1,4.1 5.8,4.1s5.0,-1.7 5.8,-4.1h-1.7C15.4,15.5 13.8,16.5 12,16.5z",
+                scaleX = 2.1f,
+                scaleY = 2.1f,
+                translateX = -0.2f,
+                translateY = 24.8f,
+            )
+            put(R.drawable.symbol, IconSpec(100f, 100f, listOf(glyph("記", 0.51f, 0.27f, 0.95f, 0.73f)), decorations = listOf(smileDecoration), ink = Ink.BLACK))
             put(R.drawable.open_bracket, IconSpec(100f, 100f, listOf(glyph("(", 0.41f, 0.37f, 0.59f, 0.63f)), ink = Ink.BLACK))
             put(R.drawable.qwerty_number, IconSpec(1281f, 609f, listOf(glyph("123", 0.01f, 0.01f, 0.99f, 0.99f)), ink = Ink.BLACK))
             put(R.drawable.qwerty_symbol, IconSpec(29f, 12f, listOf(glyph("#+=", 0.01f, 0.01f, 0.99f, 0.99f)), ink = Ink.BLACK))
