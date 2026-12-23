@@ -23747,14 +23747,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             }
         }
 
-        // 5. 個別処理
-        if (addCandidateTabHeight) {
-            val params = mainView.suggestionVisibility.layoutParams as ConstraintLayout.LayoutParams
-            if (params.bottomToBottom != ConstraintLayout.LayoutParams.UNSET) {
-                params.bottomToBottom = ConstraintLayout.LayoutParams.UNSET
-                mainView.suggestionVisibility.layoutParams = params
-            }
-        }
+        // Keep suggestionVisibility vertically centered inside suggestionView_parent.
 
         lastKeyboardLayoutRootView = mainView.root
         lastKeyboardLayoutOrientation = orientation
@@ -24124,11 +24117,6 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 heightPx = heightPx
             )
         }
-
-        // Adjust suggestion view constraints since it's no longer attached to the parent bottom
-        val params = mainView.suggestionVisibility.layoutParams as ConstraintLayout.LayoutParams
-        params.bottomToBottom = ConstraintLayout.LayoutParams.UNSET
-        mainView.suggestionVisibility.layoutParams = params
 
         mainView.root.setPadding(0, 0, 0, systemBottomInset)
     }
