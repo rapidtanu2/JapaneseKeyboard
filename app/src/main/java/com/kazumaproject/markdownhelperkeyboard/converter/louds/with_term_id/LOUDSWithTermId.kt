@@ -1636,7 +1636,9 @@ class LOUDSWithTermId {
     ): List<EffectiveTypoCandidate> {
         val base = getTypoCandidates(ch, allowOmissionCombo)
         val isUnvoicedSource = (ch == KanaFlickLayout.baseOf(ch))
-        if (spatialPrior == null) {
+        // Non-kana characters (e.g. '？', '！', '。', '、') are not part of the 12-key kana flick layout.
+        // Do not expand spatial alternatives onto them, otherwise punctuation gets rewritten to kana (e.g. '？' -> 'ん').
+        if (spatialPrior == null || KanaFlickLayout.keyOf(ch) == null) {
             val out = ArrayList<EffectiveTypoCandidate>(base.size)
             for (cand in base) {
                 val (dOm, dSlip) = when (cand.category) {
