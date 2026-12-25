@@ -51,6 +51,7 @@ import com.kazumaproject.data.clicked_symbol.ClickedSymbol
 import com.kazumaproject.data.emoji.Emoji
 import com.kazumaproject.data.emoji.EmojiCategory
 import com.kazumaproject.data.emoticon.Emoticon
+import com.kazumaproject.data.emoticon.AsciiArtCatalog
 import com.kazumaproject.data.emoticon.EmoticonCategory
 import com.kazumaproject.data.symbol.Symbol
 import com.kazumaproject.data.symbol.SymbolCategory
@@ -700,7 +701,8 @@ class CustomSymbolKeyboardView @JvmOverloads constructor(
         clipBoardItems: List<ClipboardItem>,
         symbolsHistory: List<ClickedSymbol>,
         symbolMode: SymbolMode = SymbolMode.EMOJI,
-        defaultEmojiSkinTone: String = EmojiSkinToneSupport.DEFAULT_SKIN_TONE
+        defaultEmojiSkinTone: String = EmojiSkinToneSupport.DEFAULT_SKIN_TONE,
+        multilineAsciiArts: List<String> = emptyList()
     ) {
         this.symbolsHistory = symbolsHistory
         this.clipBoardItems = clipBoardItems
@@ -724,9 +726,18 @@ class CustomSymbolKeyboardView @JvmOverloads constructor(
             .map { it.symbol }
             .toMutableList()
 
-        this.emoticonMap = emoticons
+        val groupedEmoticons = emoticons
             .groupBy { it.category }
             .mapValues { entry -> entry.value.map { it.symbol } }
+            .toMutableMap()
+        val combinedAsciiArts = (multilineAsciiArts + AsciiArtCatalog.defaultEntries)
+            .filter { it.isNotBlank() }
+            .distinct()
+        if (combinedAsciiArts.isNotEmpty()) {
+            groupedEmoticons[EmoticonCategory.ASCII_ART] =
+                (groupedEmoticons[EmoticonCategory.ASCII_ART].orEmpty() + combinedAsciiArts).distinct()
+        }
+        this.emoticonMap = groupedEmoticons
         this.symbolMap = symbols
             .groupBy { it.category }
             .mapValues { entry -> entry.value.map { it.symbol } }
@@ -813,6 +824,7 @@ class CustomSymbolKeyboardView @JvmOverloads constructor(
                             EmoticonCategory.SURPRISE -> "驚いている顔"
                             EmoticonCategory.SADNESS -> "泣いている顔"
                             EmoticonCategory.DISPLEASURE -> "不満げな顔"
+                            EmoticonCategory.ASCII_ART -> "複数行AA"
                             EmoticonCategory.UNKNOWN -> "その他"
                         }
                         categoryTab.addTab(categoryTab.newTab().setText(tabText))
@@ -993,29 +1005,46 @@ class CustomSymbolKeyboardView @JvmOverloads constructor(
                             else -> emptyList()
                         }
 
-                        when (currentMode) {
-                            SymbolMode.EMOTICON -> symbolAdapter.setItemMargins(10, 8, context)
-                            SymbolMode.SYMBOL -> symbolAdapter.setItemMargins(14, 8, context)
+                        val selectedEmoticonCategory = if (currentMode == SymbolMode.EMOTICON) {
+                            val hasHistory = historyEmoticonList.isNotEmpty()
+                            if (hasHistory && index == 0) null
+                            else {
+                                val adj = index - if (hasHistory) 1 else 0
+                                EmoticonCategory.entries
+                                    .filter { emoticonMap.containsKey(it) }
+                                    .elementAtOrNull(adj)
+                            }
+                        } else null
+                        val isAsciiArtCategory = selectedEmoticonCategory == EmoticonCategory.ASCII_ART
+                        symbolAdapter.isAsciiArtMode = isAsciiArtCategory
+
+                        when {
+                            isAsciiArtCategory -> symbolAdapter.setItemMargins(6, 6, context)
+                            currentMode == SymbolMode.EMOTICON -> symbolAdapter.setItemMargins(10, 8, context)
+                            currentMode == SymbolMode.SYMBOL -> symbolAdapter.setItemMargins(14, 8, context)
                             else -> symbolAdapter.setItemMargins(4, 3, context)
                         }
 
                         symbolAdapter.showSkinToneIndicators =
                             currentMode == SymbolMode.EMOJI && !isHistoryCategorySelected()
 
-                        symbolAdapter.symbolTextSize = when (currentMode) {
-                            SymbolMode.EMOJI -> {
+                        symbolAdapter.symbolTextSize = when {
+                            isAsciiArtCategory -> 10.5f
+                            currentMode == SymbolMode.EMOJI -> {
                                 if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) 36f else 30f
                             }
 
-                            SymbolMode.EMOTICON -> 14f
-                            SymbolMode.SYMBOL -> 13f
-                            SymbolMode.CLIPBOARD -> 16f
+                            currentMode == SymbolMode.EMOTICON -> 14f
+                            currentMode == SymbolMode.SYMBOL -> 13f
+                            currentMode == SymbolMode.CLIPBOARD -> 16f
+                            else -> 14f
                         }
 
-                        gridLM.spanCount = when (currentMode) {
-                            SymbolMode.EMOJI -> 7
-                            SymbolMode.EMOTICON -> 3
-                            SymbolMode.SYMBOL -> 5
+                        gridLM.spanCount = when {
+                            isAsciiArtCategory -> 2
+                            currentMode == SymbolMode.EMOJI -> 7
+                            currentMode == SymbolMode.EMOTICON -> 3
+                            currentMode == SymbolMode.SYMBOL -> 5
                             else -> 5
                         }
                         gridLM.orientation = RecyclerView.VERTICAL
