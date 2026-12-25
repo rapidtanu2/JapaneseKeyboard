@@ -208,6 +208,7 @@ data class ImePreferencesSnapshot(
     val shortcutToolbarHeightDp: Int,
     val shortcutToolbarIconSizeDp: Int,
     val isDeleteLeftFlickPreference: Boolean,
+    val deleteKeySwipeWordPreference: Boolean = true,
     val isDeleteUpFlickPreference: Boolean,
     val isDeleteDownFlickPreference: Boolean,
     val zenzDebounceTimePreference: Int,
@@ -618,6 +619,7 @@ data class ImePreferencesSnapshot(
                 shortcutToolbarIconSizeDp =
                     appPreference.shortcut_toolbar_icon_size_dp_preference,
                 isDeleteLeftFlickPreference = appPreference.delete_key_left_flick_preference,
+                deleteKeySwipeWordPreference = appPreference.delete_key_swipe_word_preference,
                 isDeleteUpFlickPreference = appPreference.delete_key_up_flick_preference,
                 isDeleteDownFlickPreference = appPreference.delete_key_down_flick_preference,
                 zenzDebounceTimePreference =

@@ -2563,6 +2563,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var clipboardPreviewVisibility: Boolean? = true
     private var clipboardPreviewTapToDelete: Boolean? = false
     private var isDeleteLeftFlickPreference: Boolean? = true
+    private var deleteKeySwipeWordPreference: Boolean = true
+    private var deleteSwipeSession: DeleteSwipeSession? = null
     private var isDeleteUpFlickPreference: Boolean? = true
     private var isDeleteDownFlickPreference: Boolean? = true
 
@@ -5681,6 +5683,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             )
         }
         isDeleteLeftFlickPreference = preferences.isDeleteLeftFlickPreference
+        deleteKeySwipeWordPreference = preferences.deleteKeySwipeWordPreference
         isDeleteUpFlickPreference = preferences.isDeleteUpFlickPreference
         isDeleteDownFlickPreference = preferences.isDeleteDownFlickPreference
         if (deleteKeyFlickPreferencesChanged) {
@@ -10065,6 +10068,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             switchTenkeyTwoStateNumberToQwertyNumber()
         }
         tenKey.setSpecialKeyLabelScales(appPreference.tenkeySpecialKeyLabelScales)
+        tenKey.setDeleteSwipeWordEnabled(deleteKeySwipeWordPreference)
         tenKey.setFlickGuideEnabled(
             japaneseEnabled = tenkeyKeymapGuideSettings.japanese,
             englishEnabled = tenkeyKeymapGuideSettings.english,
@@ -10128,6 +10132,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         qwertyView.setNumberKeyFlickUpChars(qwertyNumberKeyFlickUpChars)
         qwertyView.setNumberKeyFlickDownChars(qwertyNumberKeyFlickDownChars)
         qwertyView.setDeleteLeftFlickEnabled(isDeleteLeftFlickPreference ?: true)
+        qwertyView.setDeleteSwipeWordEnabled(deleteKeySwipeWordPreference)
         qwertyView.setDeleteUpFlickEnabled(isDeleteUpFlickPreference ?: true)
         qwertyView.setDeleteDownFlickEnabled(isDeleteDownFlickPreference ?: true)
         qwertyView.setGlideTrailFadeDurationMs(qwertyGlideTrailFadeMsPreference)
@@ -13613,6 +13618,11 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     cancelOngoingLongPressForKey(key)
                 }
             })
+            setDeleteSwipeWordEnabled(deleteKeySwipeWordPreference)
+            setOnDeleteSwipeListeners(
+                onStep = { steps -> handleDeleteSwipeStep(steps) },
+                onEnd = { cancelled -> handleDeleteSwipeEnd(cancelled) }
+            )
             setOnSpatialTouchListener { spatialTouchBuffer.record(it) }
             setOnFlickListener(object : FlickListener {
                 override fun onFlick(gestureType: GestureType, key: Key, char: Char?) {
@@ -28559,6 +28569,11 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             setNumberKeyFlickDownChars(qwertyNumberKeyFlickDownChars)
 
             setDeleteLeftFlickEnabled(isDeleteLeftFlickPreference ?: true)
+            setDeleteSwipeWordEnabled(deleteKeySwipeWordPreference)
+            setOnDeleteSwipeListeners(
+                onStep = { steps -> handleDeleteSwipeStep(steps) },
+                onEnd = { cancelled -> handleDeleteSwipeEnd(cancelled) }
+            )
             setDeleteUpFlickEnabled(isDeleteUpFlickPreference ?: true)
             setDeleteDownFlickEnabled(isDeleteDownFlickPreference ?: true)
             val glideCoordinator = qwertyGlideInputCoordinator
@@ -33237,6 +33252,78 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
      * - カーソル直前の文字が指定記号の場合：その記号を1つだけ削除します。
      * - カーソル直前の文字がそれ以外の場合：その単語を末尾まで削除します。
      */
+    private data class DeleteSwipeSession(
+        val inputConnection: InputConnection,
+        val baseTextBeforeCursor: String,
+        val cursorEnd: Int,
+        val isSelectionApiSupported: Boolean,
+        var selectedLength: Int = 0
+    )
+
+    private fun handleDeleteSwipeStep(steps: Int) {
+        val ic = currentInputConnection ?: return
+        if (isHenkan.get() || inputString.value.isNotEmpty() || stringInTail.get().isNotEmpty()) {
+            return
+        }
+        val session = deleteSwipeSession?.takeIf { it.inputConnection === ic } ?: run {
+            val before = ic.getTextBeforeCursor(200, 0)?.toString().orEmpty()
+            val extracted = runCatching {
+                ic.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0)
+            }.getOrNull()
+            val cursorEnd = extracted?.selectionEnd ?: -1
+            val selectionSupported = extracted != null &&
+                cursorEnd >= 0 &&
+                extracted.selectionStart == cursorEnd
+            DeleteSwipeSession(
+                inputConnection = ic,
+                baseTextBeforeCursor = before,
+                cursorEnd = cursorEnd,
+                isSelectionApiSupported = selectionSupported
+            ).also { deleteSwipeSession = it }
+        }
+
+        val boundaryChars = deleteKeyFlickTargetChars + ALWAYS_DELETE_KEY_FLICK_BOUNDARIES
+        val newLength = DeleteSwipeWordSelector.computeSelectionLength(
+            textBeforeCursor = session.baseTextBeforeCursor,
+            wordCount = steps,
+            boundaryChars = boundaryChars
+        )
+        if (newLength == session.selectedLength) return
+        session.selectedLength = newLength
+
+        if (session.isSelectionApiSupported) {
+            val start = (session.cursorEnd - newLength).coerceAtLeast(0)
+            session.inputConnection.setSelection(start, session.cursorEnd)
+        }
+    }
+
+    private fun handleDeleteSwipeEnd(cancelled: Boolean) {
+        val session = deleteSwipeSession ?: return
+        deleteSwipeSession = null
+        val ic = currentInputConnection
+        if (ic !== session.inputConnection) return
+
+        val deleteLen = session.selectedLength
+        if (cancelled || deleteLen <= 0) {
+            if (session.isSelectionApiSupported) {
+                session.inputConnection.setSelection(session.cursorEnd, session.cursorEnd)
+            }
+            return
+        }
+
+        fever.noteCue(FeverCue.DELETE)
+        invalidateZeroQueryForEditorMutation()
+        val deletedText = session.baseTextBeforeCursor.takeLast(deleteLen)
+        if (session.isSelectionApiSupported) {
+            session.inputConnection.commitText("", 1)
+        } else {
+            session.inputConnection.deleteSurroundingText(deleteLen, 0)
+        }
+        if (deletedText.isNotEmpty()) {
+            pushEditHistoryEntry(EditHistoryEntry.DeleteCommittedText(deletedText))
+        }
+    }
+
     private fun deleteWordOrSymbolsBeforeCursor(insertString: String) {
         fever.noteCue(FeverCue.DELETE)
         invalidateZeroQueryForEditorMutation()

@@ -178,6 +178,12 @@
 
         <SwitchPreferenceCompat
             android:defaultValue="true"
+            android:key="delete_key_swipe_word_preference"
+            android:summary="@string/delete_key_swipe_word_summary"
+            android:title="@string/delete_key_swipe_word_title" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
             android:key="delete_key_flick_left_preference"
             android:summary="@string/delete_key_left_summary"
             android:title="@string/delete_key_left_flick_title" />

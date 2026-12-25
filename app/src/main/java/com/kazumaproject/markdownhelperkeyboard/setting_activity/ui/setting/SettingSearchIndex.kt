@@ -33,6 +33,7 @@ object SettingSearchIndex {
         "keyboard_key_letter_size_fragment_preference" to "キー・変換候補の文字サイズ",
         "delete_key_flick_down_preference" to "削除キーの下フリック",
         "delete_key_flick_left_preference" to "削除キーの左フリック",
+        "delete_key_swipe_word_preference" to "削除キーのスワイプ単語削除",
         "delete_key_flick_up_preference" to "削除キーの上フリック",
         "emoji_candidate_enable_preference" to "絵文字の変換候補",
         "emoticon_candidate_enable_preference" to "顔文字の変換候補",
