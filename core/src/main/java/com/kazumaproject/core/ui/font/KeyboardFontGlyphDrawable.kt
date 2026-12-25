@@ -457,16 +457,18 @@ class KeyboardFontGlyphDrawable private constructor(
                 Glyph("あ", leftLanguageBox), Glyph("a", rightLanguageBox, Typeface.BOLD),
             )))
 
-            put(R.drawable.english_small, IconSpec(100f, 100f, listOf(glyph("a/A", 0.36f, 0.37f, 0.67f, 0.64f))))
+            put(R.drawable.english_small, IconSpec(100f, 100f, listOf(glyph("Aa", 0.34f, 0.36f, 0.66f, 0.64f))))
+            val kanaOnlyGlyphs = listOf(
+                glyph("゛", 0.33f, 0.34f, 0.49f, 0.60f),
+                glyph("゜", 0.51f, 0.34f, 0.67f, 0.60f),
+            )
+            put(R.drawable.kana_small, IconSpec(100f, 100f, kanaOnlyGlyphs, ink = Ink.BLACK))
             val kanaGlyphs = listOf(
                 glyph("゛", 0.36f, 0.32f, 0.49f, 0.47f),
                 glyph("゜", 0.51f, 0.32f, 0.65f, 0.47f),
                 glyph("小", 0.34f, 0.51f, 0.47f, 0.68f),
                 glyph("大", 0.56f, 0.51f, 0.68f, 0.68f),
             )
-            put(R.drawable.kana_small, IconSpec(
-                100f, 100f, kanaGlyphs, decorations = listOf(kanaArrow), ink = Ink.BLACK
-            ))
             put(R.drawable.kana_small_custom, IconSpec(100f, 100f, kanaGlyphs, decorations = listOf(kanaArrow)))
 
             put(R.drawable.number_small, IconSpec(100f, 100f, listOf(
