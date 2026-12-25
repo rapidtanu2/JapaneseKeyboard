@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.kazumaproject.markdownhelperkeyboard.R
 import com.kazumaproject.markdownhelperkeyboard.databinding.FragmentKeyboardSelectionBinding
 import com.kazumaproject.markdownhelperkeyboard.ime_service.state.KeyboardType
+import com.kazumaproject.markdownhelperkeyboard.ime_service.state.isUserSelectable
 import com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.KeyboardPreviewSelection
 import com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.KeyboardPreviewTarget
 import com.kazumaproject.markdownhelperkeyboard.keyboard_presentation.isAvailable
@@ -84,7 +85,9 @@ class KeyboardSelectionFragment : Fragment() {
             override fun isLongPressDragEnabled() = false
         })
         itemTouchHelper.attachToRecyclerView(binding.keyboardSelectionView)
-        if (viewModel.uiState.value.keyboards.isEmpty()) viewModel.setInitialKeyboards(appPreferences.keyboard_order.ifEmpty { listOf(KeyboardType.TENKEY) })
+        if (viewModel.uiState.value.keyboards.isEmpty()) viewModel.setInitialKeyboards(
+            appPreferences.keyboard_order.filter { it.isUserSelectable }.ifEmpty { listOf(KeyboardType.TENKEY) }
+        )
         setupMenu()
         binding.keyboardStartupSettings.setOnClickListener {
             navigateSafely(R.id.legacyCommonSectionFragment, bundleOf(CommonPreferenceFragment.ARG_HIGHLIGHT_PREFERENCE_KEY to "settings_common_selection"))

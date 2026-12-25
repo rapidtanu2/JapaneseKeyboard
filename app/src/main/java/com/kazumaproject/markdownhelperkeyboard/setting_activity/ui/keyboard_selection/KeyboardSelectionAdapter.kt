@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.kazumaproject.markdownhelperkeyboard.R
 import com.kazumaproject.markdownhelperkeyboard.databinding.ListItemKeyboardBinding
 import com.kazumaproject.markdownhelperkeyboard.ime_service.state.KeyboardType
+import com.kazumaproject.markdownhelperkeyboard.ime_service.state.isUserSelectable
 
 internal class KeyboardSelectionAdapter(
     private val onStartDrag: (RecyclerView.ViewHolder) -> Unit,
@@ -26,8 +27,9 @@ internal class KeyboardSelectionAdapter(
 
     @SuppressLint("NotifyDataSetChanged")
     fun render(order: List<KeyboardType>, edit: Boolean, selectedType: KeyboardType?, label: Int, count: Int) {
-        enabled = order; editing = edit; selected = selectedType; selectionLabel = label; customCount = count
-        submitList(order + KeyboardType.entries.filter { it !in order }) { notifyDataSetChanged() }
+        val visibleOrder = order.filter { it.isUserSelectable }
+        enabled = visibleOrder; editing = edit; selected = selectedType; selectionLabel = label; customCount = count
+        submitList(visibleOrder + KeyboardType.entries.filter { it.isUserSelectable && it !in visibleOrder }) { notifyDataSetChanged() }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = KeyboardViewHolder(
