@@ -346,6 +346,8 @@
 
     <string name="time_same_pronounce_typing_title">入力待機時間</string>
     <string name="time_same_pronounce_typing_summary">トグル入力で次の入力を待つ時間（ミリ秒）</string>
+    <string name="cursor_long_press_repeat_delay_ms_title">自動カーソル移動速度</string>
+    <string name="cursor_long_press_repeat_delay_ms_summary">カーソルキー長押し時の連続移動間隔（ミリ秒・小さいほど高速）</string>
 
     <string name="vibration_title">バイブレーションの有無</string>
     <string name="vibration_summary_on">キーをタップすると振動します</string>

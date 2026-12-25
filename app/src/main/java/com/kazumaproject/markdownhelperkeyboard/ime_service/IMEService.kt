@@ -2538,7 +2538,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var qwertyGlideCommitPreviousCandidateOnNewGlidePreference: Boolean = true
     private var qwertyGlideInsertSpaceAfterCommittingPreviousCandidatePreference: Boolean = true
     private var qwertyShowCursorButtonsPreference: Boolean? = false
-    private var qwertyShowNumberButtonsPreference: Boolean? = false
+    private var qwertyShowNumberButtonsPreference: Boolean? = true
+    private var cursorLongPressRepeatDelayMs: Long = LONG_DELAY_TIME
     private var qwertyShowSwitchRomajiEnglishPreference: Boolean? = false
     private var qwertyEnglishDirectInputPreference: Boolean = false
     private var qwertyShowKutoutenButtonsPreference: Boolean? = false
@@ -5520,6 +5521,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         tenkeyShowIMEButtonPreference = preferences.tenkeyShowIMEButtonPreference
         qwertyShowCursorButtonsPreference = preferences.qwertyShowCursorButtonsPreference
         qwertyShowNumberButtonsPreference = preferences.qwertyShowNumberButtonsPreference
+        cursorLongPressRepeatDelayMs = preferences.cursorLongPressRepeatDelayMs.toLong()
         qwertyShowSwitchRomajiEnglishPreference =
             preferences.qwertyShowSwitchRomajiEnglishPreference
         qwertyEnglishDirectInputPreference = preferences.qwertyEnglishDirectInputPreference
@@ -34582,7 +34584,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     handleLeftCursorMoveAction()
                 }
 
-                delay(LONG_DELAY_TIME)
+                delay(cursorLongPressRepeatDelayMs)
             }
             requestCandidateRefresh(
                 finalSuggestionFlag
@@ -34602,7 +34604,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     break
                 }
                 actionInRightKeyPressed(insertString)
-                delay(LONG_DELAY_TIME)
+                delay(cursorLongPressRepeatDelayMs)
             }
             requestCandidateRefresh(
                 finalSuggestionFlag
