@@ -3287,11 +3287,7 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
         if (isLanguageEnable) {
             KeyboardFontGlyphDrawable.setImageDrawable(binding.keySmallLetter, cachedLanguageDrawable, keyboardFontSnapshot)
         } else {
-            if (isEnglish) {
-                KeyboardFontGlyphDrawable.setImageDrawable(binding.keySmallLetter, cachedEnglishDrawable, keyboardFontSnapshot)
-            } else {
-                KeyboardFontGlyphDrawable.setImageDrawable(binding.keySmallLetter, cachedKanaDrawable, keyboardFontSnapshot)
-            }
+            KeyboardFontGlyphDrawable.setImageDrawable(binding.keySmallLetter, cachedSymbolDrawable, keyboardFontSnapshot)
         }
         applySmallLetterKeySize()
     }
@@ -3517,7 +3513,7 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
             if (isLanguageIconEnabled) {
                 keySmallLetter.setImageDrawable(cachedLanguageDrawable)
             } else {
-                KeyboardFontGlyphDrawable.setImageDrawable(keySmallLetter, cachedKanaDrawable, keyboardFontSnapshot)
+                KeyboardFontGlyphDrawable.setImageDrawable(keySmallLetter, cachedSymbolDrawable, keyboardFontSnapshot)
                 applySmallLetterKeySize()
             }
             resetFromSelectMode(binding)
@@ -3548,7 +3544,7 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
             if (isLanguageIconEnabled) {
                 keySmallLetter.setImageDrawable(cachedLanguageDrawable)
             } else {
-                KeyboardFontGlyphDrawable.setImageDrawable(keySmallLetter, cachedEnglishDrawable, keyboardFontSnapshot)
+                KeyboardFontGlyphDrawable.setImageDrawable(keySmallLetter, cachedSymbolDrawable, keyboardFontSnapshot)
                 applySmallLetterKeySize()
             }
             keyDelete.setImageDrawable(cachedBackSpaceDrawable)

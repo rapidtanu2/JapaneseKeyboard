@@ -35566,13 +35566,21 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         if (isGojuonSurface()) {
             when (currentTenkeyInputMode(mainView)) {
                 InputMode.ModeJapanese -> {
-                    dakutenSmallLetter(
-                        sb, insertString, gestureType
-                    )
+                    if (insertString.isEmpty() && tenkeyShowIMEButtonPreference != true) {
+                        toggleEmojiKeyboard()
+                    } else {
+                        dakutenSmallLetter(
+                            sb, insertString, gestureType
+                        )
+                    }
                 }
 
                 InputMode.ModeEnglish -> {
-                    smallBigLetterConversionEnglish(sb, insertString)
+                    if (insertString.isEmpty() && tenkeyShowIMEButtonPreference != true) {
+                        toggleEmojiKeyboard()
+                    } else {
+                        smallBigLetterConversionEnglish(sb, insertString)
+                    }
                 }
 
                 InputMode.ModeNumber -> {
@@ -35584,13 +35592,21 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         } else {
             when (currentTenkeyInputMode(mainView)) {
                     InputMode.ModeJapanese -> {
-                        dakutenSmallLetter(
-                            sb, insertString, gestureType
-                        )
+                        if (insertString.isEmpty() && tenkeyShowIMEButtonPreference != true) {
+                            toggleEmojiKeyboard()
+                        } else {
+                            dakutenSmallLetter(
+                                sb, insertString, gestureType
+                            )
+                        }
                     }
 
                     InputMode.ModeEnglish -> {
-                        smallBigLetterConversionEnglish(sb, insertString)
+                        if (insertString.isEmpty() && tenkeyShowIMEButtonPreference != true) {
+                            toggleEmojiKeyboard()
+                        } else {
+                            smallBigLetterConversionEnglish(sb, insertString)
+                        }
                     }
 
                     InputMode.ModeNumber -> {
@@ -35625,13 +35641,21 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         floatingKeyboardLayoutBinding.let {
             when (currentFloatingKanaInputMode(it)) {
                 InputMode.ModeJapanese -> {
-                    dakutenSmallLetterFloating(
-                        sb, insertString, gestureType
-                    )
+                    if (insertString.isEmpty() && tenkeyShowIMEButtonPreference != true) {
+                        toggleEmojiKeyboard()
+                    } else {
+                        dakutenSmallLetterFloating(
+                            sb, insertString, gestureType
+                        )
+                    }
                 }
 
                 InputMode.ModeEnglish -> {
-                    smallBigLetterConversionEnglishFloating(sb, insertString)
+                    if (insertString.isEmpty() && tenkeyShowIMEButtonPreference != true) {
+                        toggleEmojiKeyboard()
+                    } else {
+                        smallBigLetterConversionEnglishFloating(sb, insertString)
+                    }
                 }
 
                 InputMode.ModeNumber -> {
