@@ -525,6 +525,7 @@ object AppPreference {
         Pair("candidate_view_empty_height_dp_landscape_preference", 60)
 
     private val FLICK_INPUT_ONLY = Pair("flick_input_only_preference", true)
+    private val TENKEY_TWO_TOUCH_INPUT = Pair("tenkey_two_touch_input_preference", false)
     private val FLICK_EDITOR_PREVIEW = Pair(FLICK_EDITOR_PREVIEW_KEY, false)
     private val OMISSION_SEARCH = Pair("omission_search_preference", true)
     private val UNDO_ENABLE = Pair("undo_enable_preference", false)
@@ -2955,6 +2956,12 @@ object AppPreference {
         get() = preferences.getBoolean(FLICK_INPUT_ONLY.first, FLICK_INPUT_ONLY.second)
         set(value) = preferences.edit {
             it.putBoolean(FLICK_INPUT_ONLY.first, value ?: false)
+        }
+
+    var tenkey_two_touch_input_preference: Boolean
+        get() = preferences.getBoolean(TENKEY_TWO_TOUCH_INPUT.first, TENKEY_TWO_TOUCH_INPUT.second)
+        set(value) = preferences.edit {
+            it.putBoolean(TENKEY_TWO_TOUCH_INPUT.first, value)
         }
 
     var flick_editor_preview_preference: Boolean

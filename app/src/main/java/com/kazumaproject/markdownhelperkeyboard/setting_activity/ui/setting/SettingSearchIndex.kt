@@ -43,6 +43,7 @@ object SettingSearchIndex {
         "english_reading_dictionary_enable_preference" to "英語読み辞書",
         "external_mozc_prediction_enable_preference" to "外部Mozc辞書",
         "flick_input_only_preference" to "フリック・トグル入力",
+        "tenkey_two_touch_input_preference" to "2タッチ入力（ポケベル打ち）",
         "floating_cursor_enabled" to "カーソル・トラックパッドフロート",
         "henkan_delete_key_action_preference" to "候補ハイライト時の削除キー動作",
         "hide_candidate_password_preference" to "パスワード入力時の変換候補",

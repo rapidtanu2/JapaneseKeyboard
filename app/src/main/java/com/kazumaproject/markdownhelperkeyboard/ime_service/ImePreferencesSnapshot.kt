@@ -72,6 +72,7 @@ data class ImePreferencesSnapshot(
     val candidateTabOrder: List<CandidateTab>,
     val enabledDictionaryCategories: Set<DictionaryCategory> = emptySet(),
     val isFlickOnlyMode: Boolean,
+    val tenkeyTwoTouchInputPreference: Boolean = false,
     val flickEditorPreviewPreference: Boolean,
     val flickEditorPreviewDelayMillis: Int,
     val isOmissionSearchEnable: Boolean,
@@ -382,6 +383,7 @@ data class ImePreferencesSnapshot(
                     optionalEnabled(it, true)
                 },
                 isFlickOnlyMode = appPreference.flick_input_only_preference ?: false,
+                tenkeyTwoTouchInputPreference = appPreference.tenkey_two_touch_input_preference,
                 flickEditorPreviewPreference = appPreference.flick_editor_preview_preference,
                 flickEditorPreviewDelayMillis = appPreference.flick_editor_preview_delay_ms,
                 isOmissionSearchEnable = appPreference.omission_search_preference ?: false,

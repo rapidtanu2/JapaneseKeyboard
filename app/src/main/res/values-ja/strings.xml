@@ -345,6 +345,8 @@
     <string name="sumire_keyboard_style_dialog_title">スタイルを選択</string>
 
     <string name="time_same_pronounce_typing_title">入力待機時間</string>
+    <string name="tenkey_two_touch_input_title">2タッチ入力（ポケベル打ち）</string>
+    <string name="tenkey_two_touch_input_summary">12キーのタップ時に ATOK 式の2タッチ入力（1打目: 行、2打目: 段）を使います。</string>
     <string name="emoji_keyword_search_prompt">絵文字検索：キーワードを入力してください（例：ねこ、わらい）</string>
     <string name="delete_key_swipe_word_title">削除キーのスワイプ単語削除</string>
     <string name="delete_key_swipe_word_summary">削除キーを左へスワイプした距離で単語・文節をまとめて選択削除します（戻すとキャンセル）。</string>

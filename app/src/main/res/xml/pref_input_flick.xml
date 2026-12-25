@@ -10,6 +10,8 @@
             android:defaultValue="64" app:min="16" android:max="250" app:seekBarIncrement="4" app:showSeekBarValue="true" />
         <SwitchPreferenceCompat android:key="flick_input_only_preference" android:title="@string/flick_input_only_title"
             android:defaultValue="true" android:summaryOn="@string/flick_input_only_summary_on" android:summaryOff="@string/flick_input_only_summary_off" />
+        <SwitchPreferenceCompat android:key="tenkey_two_touch_input_preference" android:title="@string/tenkey_two_touch_input_title"
+            android:defaultValue="false" android:summary="@string/tenkey_two_touch_input_summary" />
         <ListPreference android:key="flick_threshold_shape_preference" android:title="@string/flick_threshold_shape_title"
             android:defaultValue="radial" android:entries="@array/flick_threshold_shape_entries"
             android:entryValues="@array/flick_threshold_shape_values" app:useSimpleSummaryProvider="true" />
