@@ -257,6 +257,14 @@ val symbolCategoryMap = mapOf(
     "}" to SymbolCategory.Hankaku,
     "~" to SymbolCategory.Hankaku,
     "¥" to SymbolCategory.Hankaku,
+    "｡" to SymbolCategory.Hankaku,
+    "｢" to SymbolCategory.Hankaku,
+    "｣" to SymbolCategory.Hankaku,
+    "､" to SymbolCategory.Hankaku,
+    "･" to SymbolCategory.Hankaku,
+    "ｰ" to SymbolCategory.Hankaku,
+    "ﾞ" to SymbolCategory.Hankaku,
+    "ﾟ" to SymbolCategory.Hankaku,
 
     // PUNCTUATION_AND_DIACRITICS
     "、" to SymbolCategory.PUNCTUATION_AND_DIACRITICS,
