@@ -352,6 +352,8 @@
 
     <string name="time_same_pronounce_typing_title">Input Wait Time</string>
     <string name="time_same_pronounce_typing_summary">Time to wait for the next input in toggle mode (milliseconds)</string>
+    <string name="cursor_long_press_repeat_delay_ms_title">Auto-Cursor Repeat Speed</string>
+    <string name="cursor_long_press_repeat_delay_ms_summary">Repeat interval when holding a cursor key (ms, smaller is faster)</string>
 
     <string name="vibration_title">Enable Vibration</string>
     <string name="vibration_summary_on">Vibrates when a key is tapped</string>

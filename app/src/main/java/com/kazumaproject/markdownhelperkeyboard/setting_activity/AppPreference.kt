@@ -240,6 +240,8 @@ object AppPreference {
 
     private val CLIPBOARD_HISTORY_ENABLE = Pair("clipboard_history_preference", false)
     private val TIME_SAME_PRONOUNCE_TYPING = Pair("time_same_pronounce_typing_preference", 1000)
+    private val CURSOR_LONG_PRESS_REPEAT_DELAY_MS =
+        Pair("cursor_long_press_repeat_delay_ms_preference", 64)
     private val FLICK_SENSITIVITY = Pair(FLICK_SENSITIVITY_KEY, 100)
     private val FLICK_THRESHOLD_SHAPE = Pair(
         FLICK_THRESHOLD_SHAPE_KEY,
@@ -403,7 +405,7 @@ object AppPreference {
         Pair("qwerty_show_keymap_symbols_romaji_preference", false)
 
     private val QWERTY_SHOW_NUMBER_BUTTONS =
-        Pair("qwerty_show_number_keys_buttons_preference", false)
+        Pair("qwerty_show_number_keys_buttons_preference", true)
 
     private val QWERTY_NUMBER_KEY_FLICK_UP_CHARS =
         Pair("qwerty_number_key_flick_up_chars", "{}")
@@ -1671,7 +1673,7 @@ object AppPreference {
             QWERTY_SHOW_NUMBER_BUTTONS.first, QWERTY_SHOW_NUMBER_BUTTONS.second
         )
         set(value) = preferences.edit {
-            it.putBoolean(QWERTY_SHOW_NUMBER_BUTTONS.first, value ?: false)
+            it.putBoolean(QWERTY_SHOW_NUMBER_BUTTONS.first, value ?: true)
         }
 
     fun getQwertyNumberKeyFlickUpChars(): Map<String, String> =
@@ -2729,6 +2731,15 @@ object AppPreference {
         )
         set(value) = preferences.edit {
             it.putInt(TIME_SAME_PRONOUNCE_TYPING.first, value ?: 1000)
+        }
+
+    var cursor_long_press_repeat_delay_ms_preference: Int
+        get() = preferences.getInt(
+            CURSOR_LONG_PRESS_REPEAT_DELAY_MS.first,
+            CURSOR_LONG_PRESS_REPEAT_DELAY_MS.second
+        ).coerceIn(16, 250)
+        set(value) = preferences.edit {
+            it.putInt(CURSOR_LONG_PRESS_REPEAT_DELAY_MS.first, value.coerceIn(16, 250))
         }
 
     var mozc_ut_person_names_preference: Boolean?

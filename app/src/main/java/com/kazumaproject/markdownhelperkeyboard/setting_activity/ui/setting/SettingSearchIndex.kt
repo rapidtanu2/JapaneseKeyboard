@@ -65,6 +65,7 @@ object SettingSearchIndex {
         "qwerty_show_emoji_button_preference" to "絵文字ボタン",
         "qwerty_show_kutouten_buttons_preference" to "句読点ボタン",
         "qwerty_show_number_keys_buttons_preference" to "数字キー",
+        "cursor_long_press_repeat_delay_ms_preference" to "自動カーソル移動速度",
         "reading_correction_prediction_enable_preference" to "読み補正辞書",
         "shortcut_toolbar_integrated_in_suggestion_preference" to "ショートカットを候補欄に統合",
         "shortcut_toolbar_visibility_preference" to "ショートカットツールバー",

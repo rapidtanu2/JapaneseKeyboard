@@ -504,7 +504,7 @@ class QWERTYKeyboardView @JvmOverloads constructor(
     private var cursorInitialX = 0f
     private var cursorInitialY = 0f
 
-    private var isNumberKeysShow: Boolean = false
+    private var isNumberKeysShow: Boolean = true
     private var isSymbolKeymapShow: Boolean = false
     private var numberKeyFlickUpChars: Map<String, String> = emptyMap()
     private var numberKeyFlickDownChars: Map<String, String> = emptyMap()

@@ -76,6 +76,7 @@ data class ImePreferencesSnapshot(
     val flickEditorPreviewDelayMillis: Int,
     val isOmissionSearchEnable: Boolean,
     val delayTime: Int,
+    val cursorLongPressRepeatDelayMs: Int = 64,
     val isLearnDictionaryMode: Boolean,
     val learningStrength: LearningStrength = if (isLearnDictionaryMode) LearningStrength.HIGH else LearningStrength.OFF,
     val incognitoModeDetectionPreference: Boolean,
@@ -382,6 +383,8 @@ data class ImePreferencesSnapshot(
                 flickEditorPreviewDelayMillis = appPreference.flick_editor_preview_delay_ms,
                 isOmissionSearchEnable = appPreference.omission_search_preference ?: false,
                 delayTime = appPreference.time_same_pronounce_typing_preference ?: 1000,
+                cursorLongPressRepeatDelayMs =
+                    appPreference.cursor_long_press_repeat_delay_ms_preference,
                 isLearnDictionaryMode = appPreference.learningStrength.isEnabled,
                 learningStrength = appPreference.learningStrength,
                 incognitoModeDetectionPreference =
@@ -474,7 +477,7 @@ data class ImePreferencesSnapshot(
                 qwertyShowCursorButtonsPreference = appPreference.qwerty_show_cursor_buttons
                     ?: false,
                 qwertyShowNumberButtonsPreference = appPreference.qwerty_show_number_buttons
-                    ?: false,
+                    ?: true,
                 qwertyShowSwitchRomajiEnglishPreference =
                     appPreference.qwerty_show_switch_romaji_english_button ?: true,
                 qwertyEnglishDirectInputPreference =
