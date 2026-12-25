@@ -18,11 +18,9 @@ class ShortcutRepository @Inject constructor(
 
     val defaultShortcuts = listOf(
         ShortcutType.SETTINGS,
-        ShortcutType.EMOJI,
         ShortcutType.TEMPLATE,
         ShortcutType.COPY,
         ShortcutType.PASTE,
-        ShortcutType.KEYBOARD_LAYOUT_EDIT,
         ShortcutType.GEMMA_HANDWRITING,
         ShortcutType.CLIP_BOARD
     )
@@ -81,6 +79,19 @@ class ShortcutRepository @Inject constructor(
             val currentItems = shortcutDao.getAllShortcuts()
             if (currentItems.isEmpty()) {
                 updateShortcuts(defaultShortcuts)
+            }
+        }
+    }
+
+    suspend fun removeShortcutsIfPresent(typesToRemove: Set<ShortcutType>) {
+        if (typesToRemove.isEmpty()) return
+        withContext(Dispatchers.IO) {
+            val currentTypes = shortcutDao.getAllShortcuts()
+                .mapNotNull { ShortcutType.fromId(it.typeId) }
+            if (currentTypes.isEmpty()) return@withContext
+            val filtered = currentTypes.filterNot { it in typesToRemove }
+            if (filtered.size != currentTypes.size) {
+                updateShortcuts(filtered)
             }
         }
     }
