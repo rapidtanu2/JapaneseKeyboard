@@ -254,7 +254,6 @@ class MainActivity : AppCompatActivity() {
             SettingsNavigationStore.DEFAULT_BOTTOM.mapNotNull { key ->
                 navigationStore.catalog.firstOrNull { it.key == key }?.destination
             }.toSet() + R.id.settingMainFragment,
-            binding.settingsDrawerLayout,
         )
         setupActionBarWithNavController(navController, appBarConfiguration)
         if (dynamicColorsAvailable) {
@@ -542,10 +541,8 @@ class MainActivity : AppCompatActivity() {
         }
         binding.settingsDrawerContent.addView(navigationDrawer)
         navigationDrawer.restoreState(restoredNavigationState)
-        if (restoredNavigationState?.getBoolean("open") == true) binding.settingsDrawerLayout.post {
-            if (!isFinishing && !isDestroyed) binding.settingsDrawerLayout.openDrawer(GravityCompat.START)
-        }
         restoredNavigationState = null
+        binding.settingsDrawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
         binding.settingsDrawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
             private var handlingBack = false
             override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
