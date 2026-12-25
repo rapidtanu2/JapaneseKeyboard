@@ -2,24 +2,6 @@ name: Android Release CI
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/android.yml'
-      - 'build.gradle'
-      - 'settings.gradle'
-      - 'gradle.properties'
-      - 'gradle/**'
-      - 'app/build.gradle'
-      - 'app/src/main/cpp/**'
-      - 'app/src/main/assets/**'
-      - 'app/src/main/java/com/kazumaproject/markdownhelperkeyboard/converter/compact/**'
-      - 'app/src/main/java/com/kazumaproject/markdownhelperkeyboard/dictionary_override/**'
-      - 'app/src/test/java/com/kazumaproject/markdownhelperkeyboard/converter/compact/**'
-      - 'tools/release/**'
-      - 'tools/classified-dictionaries/**'
-  push:
-    tags:
-      - 'v*'
 
 permissions:
   contents: write
