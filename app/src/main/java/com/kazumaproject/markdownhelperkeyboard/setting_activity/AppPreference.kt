@@ -1057,6 +1057,8 @@ object AppPreference {
     private val ENABLE_JOINT_IME_RERANKER =
         Pair("enable_joint_ime_reranker_preference", true)
 
+    private val AI_FEATURES_MASTER_ENABLED_KEY = "ai_features_master_enabled_preference"
+
     private val JOINT_IME_RERANKER_STYLE =
         Pair("joint_ime_reranker_style_preference", "standard")
 
@@ -5426,6 +5428,15 @@ object AppPreference {
         )
         set(value) = preferences.edit {
             it.putBoolean(TYPO_CORRECTION_JA_FLICK.first, value)
+        }
+
+    var ai_features_master_enabled_preference: Boolean
+        get() = preferences.getBoolean(
+            AI_FEATURES_MASTER_ENABLED_KEY,
+            com.kazumaproject.markdownhelperkeyboard.variant.AppVariantConfig.aiEnabledByDefault
+        )
+        set(value) = preferences.edit {
+            it.putBoolean(AI_FEATURES_MASTER_ENABLED_KEY, value)
         }
 
     var enable_joint_ime_reranker_preference: Boolean

@@ -685,20 +685,26 @@ data class ImePreferencesSnapshot(
                     appPreference.qwerty_keyboard_vertical_margin_bottom_landscape ?: 0,
                 zenzEnableStatePreference =
                     AppVariantConfig.hasZenz &&
+                        appPreference.ai_features_master_enabled_preference &&
                         appPreference.enable_zenz_preference &&
                         !(com.kazumaproject.markdownhelperkeyboard.joint_ime.CandidateRerankerProvider.isSupported &&
                             appPreference.enable_joint_ime_reranker_preference),
                 zenzProfilePreference = appPreference.zenz_profile_preference,
                 zenzEnableLongPressConversionPreference =
-                    (AppVariantConfig.hasZenz ||
-                        com.kazumaproject.markdownhelperkeyboard.joint_ime.CandidateRerankerProvider.isSupported) &&
+                    appPreference.ai_features_master_enabled_preference &&
+                        (AppVariantConfig.hasZenz ||
+                            com.kazumaproject.markdownhelperkeyboard.joint_ime.CandidateRerankerProvider.isSupported) &&
                         appPreference.enable_zenz_long_press_preference,
                 zenzRerankPreference =
                     AppVariantConfig.hasZenz &&
+                        appPreference.ai_features_master_enabled_preference &&
                         appPreference.enable_zenz_rerank_preference &&
                         !(com.kazumaproject.markdownhelperkeyboard.joint_ime.CandidateRerankerProvider.isSupported &&
                             appPreference.enable_joint_ime_reranker_preference),
-                zenzaiDraftPreference = AppVariantConfig.hasZenz && appPreference.enable_zenzai_preference,
+                zenzaiDraftPreference =
+                    AppVariantConfig.hasZenz &&
+                        appPreference.ai_features_master_enabled_preference &&
+                        appPreference.enable_zenzai_preference,
                 qwertyKeyVerticalMargin = appPreference.qwerty_key_vertical_margin ?: 5.0f,
                 qwertyKeyHorizontalGap = appPreference.qwerty_key_horizontal_gap ?: 2.0f,
                 qwertyKeyIndentLarge = appPreference.qwerty_key_indent_large ?: 23.0f,

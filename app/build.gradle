@@ -55,6 +55,11 @@ android {
         versionName "1.7.183"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
+        def aiEnabledByDefault = providers.gradleProperty("aiEnabledByDefault")
+            .map { it.toBoolean() }
+            .getOrElse(true)
+        buildConfigField "boolean", "AI_ENABLED_BY_DEFAULT", "${aiEnabledByDefault}"
+
         externalNativeBuild {
             cmake {
                 cppFlags "-std=c++17"
@@ -82,14 +87,6 @@ android {
             buildConfigField "boolean", "HAS_ZENZ", "true"
             buildConfigField "boolean", "HAS_GEMMA", "true"
             buildConfigField "String", "APP_EDITION", "\"full\""
-        }
-        lite {
-            dimension "edition"
-            applicationIdSuffix ".lite"
-            versionNameSuffix "-lite"
-            buildConfigField "boolean", "HAS_ZENZ", "false"
-            buildConfigField "boolean", "HAS_GEMMA", "false"
-            buildConfigField "String", "APP_EDITION", "\"lite\""
         }
         standard {
             dimension "channel"
@@ -1971,15 +1968,21 @@ def prepareNazunaModel = tasks.register("prepareNazunaModel") {
     }
 }
 
-tasks.matching { it.name.startsWith("mergeFull") && it.name.endsWith("Assets") }.configureEach {
-    dependsOn(prepareNazunaModel)
-}
-tasks.matching { it.name.startsWith("generateFull") && it.name.endsWith("Assets") }.configureEach {
-    dependsOn(prepareNazunaModel)
-}
-// Full lint reads the generated model directory directly from the flavor source set.
-tasks.matching { it.name.contains("Full") && it.name.toLowerCase(Locale.ROOT).contains("lint") }.configureEach {
-    dependsOn(prepareNazunaModel)
+def includeBundledNazuna = providers.gradleProperty("includeBundledNazuna")
+    .map { it.toBoolean() }
+    .getOrElse(false)
+
+if (includeBundledNazuna) {
+    tasks.matching { it.name.startsWith("mergeFull") && it.name.endsWith("Assets") }.configureEach {
+        dependsOn(prepareNazunaModel)
+    }
+    tasks.matching { it.name.startsWith("generateFull") && it.name.endsWith("Assets") }.configureEach {
+        dependsOn(prepareNazunaModel)
+    }
+    // Full lint reads the generated model directory directly from the flavor source set.
+    tasks.matching { it.name.contains("Full") && it.name.toLowerCase(Locale.ROOT).contains("lint") }.configureEach {
+        dependsOn(prepareNazunaModel)
+    }
 }
 
 abstract class VerifyLearnBackupR8RoundTripTask extends DefaultTask {

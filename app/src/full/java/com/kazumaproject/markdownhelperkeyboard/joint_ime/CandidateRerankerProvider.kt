@@ -14,6 +14,8 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import java.security.DigestInputStream
 import java.security.MessageDigest
 
@@ -50,6 +52,10 @@ object CandidateRerankerProvider {
     const val LEGACY_MODEL_SUBDIR: String = "ime_reranker"
     const val TARGET_GGUF_FILENAME: String = "nazuna-xsmall-q4_k_m.gguf"
     const val BUNDLED_ASSET_PATH: String = "$MODEL_SUBDIR/$TARGET_GGUF_FILENAME"
+    const val DEFAULT_MODEL_URL: String =
+        "https://huggingface.co/KazumaNaka/nazuna/resolve/main/gguf/nazuna-xsmall-q4_k_m.gguf"
+    const val DEFAULT_MODEL_SHA256: String =
+        "7d0402f19eb824539d49b915a85145c5940190323a38aeaacc0dbb13d440e74b"
     private const val PREF_CUSTOM_MODEL_PATH: String = "nazuna_custom_model_path_preference"
     private const val PREF_CUSTOM_MODEL_NAME: String = "nazuna_custom_model_name_preference"
 
@@ -252,6 +258,99 @@ object CandidateRerankerProvider {
             if (anyGguf != null) return anyGguf
         }
         return null
+    }
+
+    fun hasDownloadedDefaultModel(context: Context): Boolean {
+        val file = File(File(context.filesDir, MODEL_SUBDIR), TARGET_GGUF_FILENAME)
+        return file.isFile && file.length() > 0L
+    }
+
+    fun deleteDownloadedDefaultModel(context: Context): Boolean {
+        val file = File(File(context.filesDir, MODEL_SUBDIR), TARGET_GGUF_FILENAME)
+        return !file.exists() || file.delete()
+    }
+
+    fun downloadDefaultModel(
+        context: Context,
+        modelUrl: String = DEFAULT_MODEL_URL,
+        expectedSha256: String = DEFAULT_MODEL_SHA256,
+        onProgress: (Int) -> Unit = {},
+    ): File {
+        val destDir = File(context.filesDir, MODEL_SUBDIR).apply { mkdirs() }
+        val dest = File(destDir, TARGET_GGUF_FILENAME)
+        val tmp = File(destDir, "$TARGET_GGUF_FILENAME.download")
+        tmp.delete()
+
+        var currentUrl = modelUrl
+        var connection: HttpURLConnection? = null
+        try {
+            var redirects = 0
+            while (true) {
+                val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                    instanceFollowRedirects = false
+                    connectTimeout = 20_000
+                    readTimeout = 60_000
+                    setRequestProperty("User-Agent", "TanukiIME-Android")
+                }
+                val code = conn.responseCode
+                if (code in 300..399) {
+                    val location = conn.getHeaderField("Location").orEmpty()
+                    conn.disconnect()
+                    require(location.isNotBlank()) { "Redirect missing Location header ($code)" }
+                    redirects++
+                    require(redirects <= 5) { "Too many redirects while downloading Nazuna model" }
+                    currentUrl = URL(URL(currentUrl), location).toString()
+                    continue
+                }
+                require(code in 200..299) { "HTTP error $code downloading Nazuna model" }
+                connection = conn
+                break
+            }
+
+            val totalBytes = connection!!.contentLengthLong
+            val digest = MessageDigest.getInstance("SHA-256")
+            var downloadedBytes = 0L
+            var lastReportedPct = -1
+
+            connection.inputStream.use { rawIn ->
+                DigestInputStream(rawIn, digest).use { digestIn ->
+                    FileOutputStream(tmp).use { out ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = digestIn.read(buffer)
+                            if (n < 0) break
+                            out.write(buffer, 0, n)
+                            downloadedBytes += n
+                            if (totalBytes > 0L) {
+                                val pct = ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(0, 100)
+                                if (pct != lastReportedPct) {
+                                    lastReportedPct = pct
+                                    onProgress(pct)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            val actualSha = digest.digest().joinToString("") { "%02x".format(it) }
+            if (expectedSha256.isNotBlank()) {
+                require(actualSha.equals(expectedSha256, ignoreCase = true)) {
+                    "Nazuna model SHA-256 mismatch: expected=$expectedSha256 actual=$actualSha"
+                }
+            }
+            if (!tmp.renameTo(dest)) {
+                tmp.copyTo(dest, overwrite = true)
+                tmp.delete()
+            }
+            onProgress(100)
+            return dest
+        } catch (t: Throwable) {
+            tmp.delete()
+            throw t
+        } finally {
+            connection?.disconnect()
+        }
     }
 
     fun create(context: Context): CandidateReranker =
