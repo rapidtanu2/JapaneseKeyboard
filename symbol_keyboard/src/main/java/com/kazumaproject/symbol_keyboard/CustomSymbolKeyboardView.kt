@@ -55,7 +55,7 @@ import com.kazumaproject.data.emoticon.AsciiArtCatalog
 import com.kazumaproject.data.emoticon.EmoticonCategory
 import com.kazumaproject.data.symbol.Symbol
 import com.kazumaproject.data.symbol.SymbolCategory
-import com.kazumaproject.domain.HankakuSymbolCatalog
+import com.kazumaproject.domain.StandardSymbolCatalog
 import com.kazumaproject.domain.EmojiSkinToneSupport
 import com.kazumaproject.listeners.ClipboardHistoryToggleListener
 import com.kazumaproject.listeners.ClipboardItemLongClickListener
@@ -743,9 +743,9 @@ class CustomSymbolKeyboardView @JvmOverloads constructor(
             .groupBy { it.category }
             .mapValues { entry -> entry.value.map { it.symbol } }
             .toMutableMap()
-        groupedSymbols[SymbolCategory.Hankaku] =
-            (HankakuSymbolCatalog.defaultSymbols + groupedSymbols[SymbolCategory.Hankaku].orEmpty())
-                .distinct()
+        StandardSymbolCatalog.byCategory.forEach { (category, defaults) ->
+            groupedSymbols[category] = (defaults + groupedSymbols[category].orEmpty()).distinct()
+        }
         this.symbolMap = groupedSymbols
         this.emojiMap = emojiList
             .groupBy { it.category }
