@@ -76,6 +76,7 @@ class CustomSymbolKeyboardView @JvmOverloads constructor(
 
     private val categoryTab: TabLayout
     private val modeTab: TabLayout
+    private val emojiSearchButton: ShapeableImageView
     private val recycler: RecyclerView
     private val symbolAdapter = SymbolAdapter()
     private val clipboardAdapter = ClipboardAdapter()
@@ -138,6 +139,7 @@ class CustomSymbolKeyboardView @JvmOverloads constructor(
     private var clipboardItemLongClickListener: ClipboardItemLongClickListener? = null
     private var clipboardHistoryToggleListener: ClipboardHistoryToggleListener? = null
     private var defaultEmojiSkinToneChangeListener: ((String) -> Unit)? = null
+    private var onEmojiSearchClickListener: (() -> Unit)? = null
     private var isClipboardHistoryEnabled: Boolean = false
     private var onDeleteFingerUpListener: (() -> Unit)? = null
 
@@ -146,6 +148,11 @@ class CustomSymbolKeyboardView @JvmOverloads constructor(
 
         categoryTab = findViewById(R.id.category_tab_layout)
         modeTab = findViewById(R.id.mode_tab_layout)
+        emojiSearchButton = findViewById(R.id.emoji_search_button)
+        emojiSearchButton.setImageResource(com.kazumaproject.core.R.drawable.baseline_search_24)
+        emojiSearchButton.setOnClickListener {
+            onEmojiSearchClickListener?.invoke()
+        }
         recycler = findViewById(R.id.symbol_candidate_recycler_view)
         returnButton = findViewById(R.id.return_jp_keyboard_button)
         deleteButton = findViewById(R.id.symbol_keyboard_delete_key)
@@ -662,6 +669,10 @@ class CustomSymbolKeyboardView @JvmOverloads constructor(
         }
     }
 
+    fun setOnEmojiSearchClickListener(listener: () -> Unit) {
+        onEmojiSearchClickListener = listener
+    }
+
     fun setOnClipboardHistoryToggleListener(l: ClipboardHistoryToggleListener) {
         this.clipboardHistoryToggleListener = l
     }
@@ -750,6 +761,7 @@ class CustomSymbolKeyboardView @JvmOverloads constructor(
     }
 
     private fun buildCategoryTabs() {
+        emojiSearchButton.visibility = if (currentMode == SymbolMode.EMOJI) View.VISIBLE else View.GONE
         categoryTab.removeAllTabs()
         val historyIcon = com.kazumaproject.core.R.drawable.history_24dp
 

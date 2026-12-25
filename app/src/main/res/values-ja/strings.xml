@@ -345,6 +345,7 @@
     <string name="sumire_keyboard_style_dialog_title">スタイルを選択</string>
 
     <string name="time_same_pronounce_typing_title">入力待機時間</string>
+    <string name="emoji_keyword_search_prompt">絵文字検索：キーワードを入力してください（例：ねこ、わらい）</string>
     <string name="time_same_pronounce_typing_summary">トグル入力で次の入力を待つ時間（ミリ秒）</string>
 
     <string name="vibration_title">バイブレーションの有無</string>

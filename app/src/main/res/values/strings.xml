@@ -351,6 +351,7 @@
     <string name="sumire_keyboard_style_dialog_title">Select style</string>
 
     <string name="time_same_pronounce_typing_title">Input Wait Time</string>
+    <string name="emoji_keyword_search_prompt">Emoji search: type a keyword (e.g. cat, smile)</string>
     <string name="time_same_pronounce_typing_summary">Time to wait for the next input in toggle mode (milliseconds)</string>
 
     <string name="vibration_title">Enable Vibration</string>
