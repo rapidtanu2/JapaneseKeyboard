@@ -22,6 +22,9 @@ plugins {
 
 def zstdJniVersion = '1.5.7-29'
 def generatedDictionaryAssets = layout.buildDirectory.dir("generated/bundledDictionary/assets")
+def includeBundledNazuna = providers.gradleProperty("includeBundledNazuna")
+    .map { it.toBoolean() }
+    .getOrElse(false)
 
 android {
     namespace 'com.kazumaproject.markdownhelperkeyboard'
@@ -194,7 +197,9 @@ android {
     sourceSets {
         main.assets.srcDir(layout.buildDirectory.dir("generated/compactConnectionMatrix/assets").get().asFile)
         main.assets.srcDir(generatedDictionaryAssets.get().asFile)
-        full.assets.srcDir(generatedNazunaAssetsDir.get().asFile)
+        if (includeBundledNazuna) {
+            full.assets.srcDir(generatedNazunaAssetsDir.get().asFile)
+        }
     }
 
     applicationVariants.configureEach { variant ->
@@ -1967,10 +1972,6 @@ def prepareNazunaModel = tasks.register("prepareNazunaModel") {
         }
     }
 }
-
-def includeBundledNazuna = providers.gradleProperty("includeBundledNazuna")
-    .map { it.toBoolean() }
-    .getOrElse(false)
 
 if (includeBundledNazuna) {
     tasks.matching { it.name.startsWith("mergeFull") && it.name.endsWith("Assets") }.configureEach {
