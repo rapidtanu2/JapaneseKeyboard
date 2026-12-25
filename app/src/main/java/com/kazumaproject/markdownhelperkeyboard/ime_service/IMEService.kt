@@ -4223,13 +4223,17 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     ?.takeIf { it.isNotBlank() }
             }
             shortCurRepository.initDefaultShortcutsIfNeeded()
-            val shortcutCleanupKey = "migrated_remove_top_emoji_globe_kb_v1"
+            val shortcutCleanupKey = "migrated_remove_top_emoji_globe_kb_v2"
             if (!runtimeInputSharedPreferences.getBoolean(shortcutCleanupKey, false)) {
                 shortCurRepository.removeShortcutsIfPresent(
                     setOf(
                         ShortcutType.EMOJI,
                         ShortcutType.KEYBOARD_PICKER,
                         ShortcutType.KEYBOARD_LAYOUT_EDIT,
+                        ShortcutType.TEMPLATE,
+                        ShortcutType.COPY,
+                        ShortcutType.PASTE,
+                        ShortcutType.CLIP_BOARD,
                     )
                 )
                 runtimeInputSharedPreferences.edit().putBoolean(shortcutCleanupKey, true).apply()

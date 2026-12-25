@@ -18,11 +18,7 @@ class ShortcutRepository @Inject constructor(
 
     val defaultShortcuts = listOf(
         ShortcutType.SETTINGS,
-        ShortcutType.TEMPLATE,
-        ShortcutType.COPY,
-        ShortcutType.PASTE,
         ShortcutType.GEMMA_HANDWRITING,
-        ShortcutType.CLIP_BOARD
     )
 
     /**
