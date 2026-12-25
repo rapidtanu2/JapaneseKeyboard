@@ -5,6 +5,9 @@
             android:defaultValue="100" app:min="1" android:max="200" app:seekBarIncrement="5" app:showSeekBarValue="true" />
         <SeekBarPreference android:key="long_press_timeout_preference" android:title="@string/long_press_timeout_preference_title"
             android:defaultValue="300" app:min="100" android:max="2000" app:seekBarIncrement="25" app:showSeekBarValue="true" />
+        <SeekBarPreference android:key="cursor_long_press_repeat_delay_ms_preference" android:title="@string/cursor_long_press_repeat_delay_ms_title"
+            android:summary="@string/cursor_long_press_repeat_delay_ms_summary"
+            android:defaultValue="64" app:min="16" android:max="250" app:seekBarIncrement="4" app:showSeekBarValue="true" />
         <SwitchPreferenceCompat android:key="flick_input_only_preference" android:title="@string/flick_input_only_title"
             android:defaultValue="true" android:summaryOn="@string/flick_input_only_summary_on" android:summaryOff="@string/flick_input_only_summary_off" />
         <SwitchPreferenceCompat android:key="tenkey_two_touch_input_preference" android:title="@string/tenkey_two_touch_input_title"

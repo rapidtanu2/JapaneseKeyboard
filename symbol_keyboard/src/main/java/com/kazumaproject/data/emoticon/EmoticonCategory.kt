@@ -6,5 +6,6 @@ enum class EmoticonCategory {
     SURPRISE,
     SADNESS,
     DISPLEASURE,
+    ASCII_ART,
     UNKNOWN
 }

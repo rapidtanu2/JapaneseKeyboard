@@ -38,6 +38,7 @@ class SymbolAdapter :
     private var onItemLongClickListener: ((String, Int, View) -> Unit)? = null
 
     var showSkinToneIndicators: Boolean = false
+    var isAsciiArtMode: Boolean = false
 
     // 外部から設定するためのメソッド
     fun setOnItemClickListener(onItemClick: (String) -> Unit) {
@@ -129,13 +130,32 @@ class SymbolAdapter :
             null
         }
         if (symbol != null) {
+            val renderAsAsciiArt = isAsciiArtMode || symbol.contains('\n')
             holder.symbolTextView.text = symbol
-            holder.symbolTextView.textSize = symbolTextSize
-            KeyboardFontApplicator.apply(
-                holder.symbolTextView,
-                if (useKeyboardFont) keyboardFontSnapshot
-                else keyboardFontSnapshot.copy(typeface = null)
-            )
+            if (renderAsAsciiArt) {
+                holder.symbolTextView.textSize = 10.5f
+                holder.symbolTextView.typeface = android.graphics.Typeface.MONOSPACE
+                holder.symbolTextView.gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+                holder.symbolTextView.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                holder.symbolTextView.maxLines = 8
+                holder.symbolTextView.isSingleLine = false
+                val pad = dpToPx(6f).toInt()
+                holder.symbolTextView.setPadding(pad, pad, pad, pad)
+                holder.itemView.layoutParams?.width = ViewGroup.LayoutParams.MATCH_PARENT
+            } else {
+                holder.symbolTextView.textSize = symbolTextSize
+                holder.symbolTextView.typeface = android.graphics.Typeface.DEFAULT
+                holder.symbolTextView.gravity = android.view.Gravity.CENTER
+                holder.symbolTextView.textAlignment = View.TEXT_ALIGNMENT_CENTER
+                holder.symbolTextView.maxLines = 2
+                holder.symbolTextView.setPadding(0, 0, 0, 0)
+                holder.itemView.layoutParams?.width = ViewGroup.LayoutParams.WRAP_CONTENT
+                KeyboardFontApplicator.apply(
+                    holder.symbolTextView,
+                    if (useKeyboardFont) keyboardFontSnapshot
+                    else keyboardFontSnapshot.copy(typeface = null)
+                )
+            }
 
             // ★追加: テキストカラーの適用
             holder.symbolTextView.setTextColor(themeTextColor?.let(android.content.res.ColorStateList::valueOf) ?: holder.originalTextColors)

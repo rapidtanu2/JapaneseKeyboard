@@ -172,10 +172,13 @@ class UserDictionaryFragment : Fragment() {
 
     private fun showAutoSyncDialog() {
         val currentUri = autoSyncManager.getConfiguredTreeUri()
-        val statusText = if (currentUri != null) {
-            "現在の同期先:\n$currentUri"
-        } else {
-            "未設定です。Google ドライブや Syncthing 等の同期フォルダを選択すると、user_dictionary.md を自動バックアップ・同期します。"
+        val currentRemote = autoSyncManager.getConfiguredRemoteEndpoint()
+        val statusText = buildString {
+            append("SAFフォルダ: ")
+            append(currentUri?.toString() ?: "未設定")
+            append("\nリモートHTTPS/GitHub: ")
+            append(currentRemote?.url ?: "未設定")
+            append("\n\n設定した同期先へ user_dictionary.md を自動送信・マージします。")
         }
         val builder = AlertDialog.Builder(requireContext())
             .setTitle("クラウド自動同期設定")
@@ -183,9 +186,11 @@ class UserDictionaryFragment : Fragment() {
             .setPositiveButton("フォルダを選択") { _, _ ->
                 autoSyncFolderLauncher.launch(null)
             }
-            .setNegativeButton(getString(R.string.cancel_string), null)
+            .setNegativeButton("リモートURL設定") { _, _ ->
+                showRemoteSyncEndpointDialog()
+            }
 
-        if (currentUri != null) {
+        if (autoSyncManager.hasAnyConfiguredTarget()) {
             builder.setNeutralButton("今すぐ同期") { _, _ ->
                 viewLifecycleOwner.lifecycleScope.launch {
                     val result = runCatching { autoSyncManager.syncNow() }.getOrNull()
@@ -199,6 +204,54 @@ class UserDictionaryFragment : Fragment() {
             }
         }
         builder.show()
+    }
+
+    private fun showRemoteSyncEndpointDialog() {
+        val ctx = requireContext()
+        val current = autoSyncManager.getConfiguredRemoteEndpoint()
+        val container = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, 0)
+        }
+        val urlInput = android.widget.EditText(ctx).apply {
+            hint = "https://api.github.com/repos/owner/repo/contents/ime/dictionary.md"
+            setText(current?.url.orEmpty())
+            inputType = android.text.InputType.TYPE_TEXT_VARIATION_URI
+        }
+        val tokenInput = android.widget.EditText(ctx).apply {
+            hint = "Bearer Token / GitHub PAT（任意）"
+            setText(current?.bearerToken.orEmpty())
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+        container.addView(urlInput)
+        container.addView(tokenInput)
+
+        AlertDialog.Builder(ctx)
+            .setTitle("リモート自動送信先設定")
+            .setView(container)
+            .setPositiveButton("保存") { _, _ ->
+                val url = urlInput.text.toString().trim()
+                val token = tokenInput.text.toString().trim()
+                if (url.isEmpty()) {
+                    autoSyncManager.clearConfiguredRemoteEndpoint()
+                    Toast.makeText(ctx, "リモート同期設定を解除しました", Toast.LENGTH_SHORT).show()
+                } else {
+                    runCatching {
+                        autoSyncManager.setConfiguredRemoteEndpoint(url, token.ifEmpty { null })
+                    }.onSuccess {
+                        Toast.makeText(ctx, "リモート同期先を保存しました", Toast.LENGTH_SHORT).show()
+                    }.onFailure { e ->
+                        Toast.makeText(ctx, "URLが不正です: ${e.message}", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            .setNeutralButton("解除") { _, _ ->
+                autoSyncManager.clearConfiguredRemoteEndpoint()
+                Toast.makeText(ctx, "リモート同期設定を解除しました", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(getString(R.string.cancel_string), null)
+            .show()
     }
 
     private fun launchExportFilePicker(format: ExportFormat = ExportFormat.JSON) {

@@ -5645,6 +5645,39 @@ class KanaKanjiEngine {
     }
 
 
+    fun searchEmojiByKeyword(rawQuery: String, limit: Int = 60): List<String> {
+        if (!::emojiYomiTrie.isInitialized || !::emojiTokenArray.isInitialized || !::emojiTangoTrie.isInitialized) {
+            return emptyList()
+        }
+        val queries = com.kazumaproject.markdownhelperkeyboard.ime_service.EmojiKeywordSearchHelper
+            .expandQueries(rawQuery)
+        if (queries.isEmpty()) return emptyList()
+        val results = linkedSetOf<String>()
+        for (q in queries) {
+            if (results.size >= limit) break
+            emojiYomiTrie.forEachPredictiveMatch(
+                q,
+                limit,
+                emojiSuccinctBitVectorLBSYomi,
+                emojiSuccinctBitVectorIsLeafYomi,
+            ) { _, termId ->
+                if (results.size >= limit) return@forEachPredictiveMatch
+                emojiTokenArray.forEachDictionaryByYomiTermId(
+                    termId,
+                    emojiSuccinctBitVectorTokenArray,
+                ) { _, _, nodeId ->
+                    if (nodeId >= 0 && results.size < limit) {
+                        results += emojiTangoTrie.getLetterShortArray(
+                            nodeId,
+                            emojiSuccinctBitVectorTangoLBS,
+                        )
+                    }
+                }
+            }
+        }
+        return results.toList()
+    }
+
     fun getSymbolEmojiCandidates(): List<Emoji> = emojiTokenArray.getNodeIds().map { nodeId ->
         emojiTangoTrie.getLetterShortArray(nodeId, emojiSuccinctBitVectorTangoLBS)
     }.distinct().map { symbol ->

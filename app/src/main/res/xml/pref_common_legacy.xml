@@ -122,6 +122,16 @@
             app:showSeekBarValue="true"
             app:summary="@string/time_same_pronounce_typing_summary" />
 
+        <SeekBarPreference
+            android:defaultValue="64"
+            android:key="cursor_long_press_repeat_delay_ms_preference"
+            android:max="250"
+            android:title="@string/cursor_long_press_repeat_delay_ms_title"
+            app:min="16"
+            app:seekBarIncrement="4"
+            app:showSeekBarValue="true"
+            app:summary="@string/cursor_long_press_repeat_delay_ms_summary" />
+
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="flick_editor_preview_preference"
@@ -175,6 +185,12 @@
         android:key="settings_common_editing"
         android:title="@string/settings_common_editing_title"
         android:summary="@string/settings_common_editing_summary">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="delete_key_swipe_word_preference"
+            android:summary="@string/delete_key_swipe_word_summary"
+            android:title="@string/delete_key_swipe_word_title" />
 
         <SwitchPreferenceCompat
             android:defaultValue="true"

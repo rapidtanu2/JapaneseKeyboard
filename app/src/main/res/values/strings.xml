@@ -353,7 +353,12 @@
     <string name="time_same_pronounce_typing_title">Input Wait Time</string>
     <string name="tenkey_two_touch_input_title">2-Touch Input (Pokebell Style)</string>
     <string name="tenkey_two_touch_input_summary">Enable ATOK-style 2-touch Japanese input (row then column) on 12-key taps.</string>
+    <string name="emoji_keyword_search_prompt">Emoji search: type a keyword (e.g. cat, smile)</string>
+    <string name="delete_key_swipe_word_title">Swipe Delete by Word/Clause</string>
+    <string name="delete_key_swipe_word_summary">Swipe left from the delete key to select and delete words or clauses; swipe back to cancel.</string>
     <string name="time_same_pronounce_typing_summary">Time to wait for the next input in toggle mode (milliseconds)</string>
+    <string name="cursor_long_press_repeat_delay_ms_title">Auto-Cursor Repeat Speed</string>
+    <string name="cursor_long_press_repeat_delay_ms_summary">Repeat interval when holding a cursor key (ms, smaller is faster)</string>
 
     <string name="vibration_title">Enable Vibration</string>
     <string name="vibration_summary_on">Vibrates when a key is tapped</string>
@@ -915,6 +920,10 @@
     <string name="qwerty_romaji_english_visibility_summary">Show a key (あa) to switch between Romaji input and English input</string>
     <string name="qwerty_english_direct_input_preference_title">Always use direct input in English QWERTY</string>
     <string name="qwerty_english_direct_input_preference_summary">When QWERTY is not in Romaji mode, commit typed characters directly without showing input candidates.</string>
+    <string name="qwerty_english_autocorrect_preference_title">English Auto-Correction</string>
+    <string name="qwerty_english_autocorrect_preference_summary">Automatically replace misspelled words with the top correction candidate when pressing Space.</string>
+    <string name="qwerty_english_double_space_period_preference_title">Double-Space Period Shortcut</string>
+    <string name="qwerty_english_double_space_period_preference_summary">Pressing Space twice quickly after a word inserts a period and a space.</string>
     <string name="qwerty_glide_input_preference_title">Glide input for English QWERTY β</string>
     <string name="qwerty_glide_input_preference_summary">Enable word suggestions from sliding gestures on the English QWERTY keyboard.</string>
     <string name="qwerty_glide_commit_previous_candidate_on_new_glide_preference_title">Commit previous glide candidate on new glide</string>

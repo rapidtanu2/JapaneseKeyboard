@@ -29,6 +29,18 @@
             app:summary="@string/qwerty_english_direct_input_preference_summary" />
 
         <SwitchPreferenceCompat
+            android:key="qwerty_english_autocorrect_preference"
+            android:title="@string/qwerty_english_autocorrect_preference_title"
+            app:defaultValue="true"
+            app:summary="@string/qwerty_english_autocorrect_preference_summary" />
+
+        <SwitchPreferenceCompat
+            android:key="qwerty_english_double_space_period_preference"
+            android:title="@string/qwerty_english_double_space_period_preference_title"
+            app:defaultValue="true"
+            app:summary="@string/qwerty_english_double_space_period_preference_summary" />
+
+        <SwitchPreferenceCompat
             android:key="qwerty_english_space_flick_preference"
             app:defaultValue="false"
             android:title="@string/space_flick_preference_title"
