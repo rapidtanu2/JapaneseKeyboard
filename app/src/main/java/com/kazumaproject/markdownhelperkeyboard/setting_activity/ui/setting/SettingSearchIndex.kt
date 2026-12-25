@@ -57,6 +57,8 @@ object SettingSearchIndex {
         "omission_search_preference" to "修飾キー省略入力",
         "proverb_prediction_enable_preference" to "ことわざ辞書",
         "qwerty_english_space_flick_preference" to "スペースキーのフリック",
+        "qwerty_english_autocorrect_preference" to "英語オートコレクト",
+        "qwerty_english_double_space_period_preference" to "スペース連打ピリオド",
         "qwerty_glide_input_preference" to "英語 QWERTY のグライド入力 β",
         "qwerty_romaji_hankaku_number_preference" to "ローマ字入力時の半角数字",
         "qwerty_romaji_hankaku_symbol_preference" to "ローマ字入力時の半角記号",
