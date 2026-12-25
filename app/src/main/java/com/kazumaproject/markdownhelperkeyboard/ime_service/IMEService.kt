@@ -2541,6 +2541,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var qwertyShowNumberButtonsPreference: Boolean? = false
     private var qwertyShowSwitchRomajiEnglishPreference: Boolean? = false
     private var qwertyEnglishDirectInputPreference: Boolean = false
+    private var qwertyEnglishAutocorrectPreference: Boolean = true
+    private var qwertyEnglishDoubleSpacePeriodPreference: Boolean = true
+    private var lastEnglishSpaceTapUptimeMs: Long = 0L
     private var qwertyShowKutoutenButtonsPreference: Boolean? = false
     private var qwertyShowKeymapSymbolsPreference: Boolean? = false
     private var qwertyRomajiShiftConversionPreference: Boolean? = false
@@ -5523,6 +5526,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         qwertyShowSwitchRomajiEnglishPreference =
             preferences.qwertyShowSwitchRomajiEnglishPreference
         qwertyEnglishDirectInputPreference = preferences.qwertyEnglishDirectInputPreference
+        qwertyEnglishAutocorrectPreference = preferences.qwertyEnglishAutocorrectPreference
+        qwertyEnglishDoubleSpacePeriodPreference = preferences.qwertyEnglishDoubleSpacePeriodPreference
         qwertyGlideInputPreference = preferences.qwertyGlideInputPreference
         qwertyRomajiGlideInputPreference = preferences.qwertyRomajiGlideInputPreference
         qwertyRomajiGlideDeleteByWordPreference = preferences.qwertyRomajiGlideDeleteByWordPreference
@@ -35470,17 +35475,57 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
 
     private fun setSpaceKeyActionEnglishAndNumberNotEmpty(insertString: String, space: String = " ") {
         Timber.d("setSpaceKeyActionEnglishAndNumberNotEmpty: $insertString ${stringInTail.get()}")
+        if (insertString.isEmpty() &&
+            stringInTail.get().isEmpty() &&
+            space == " " &&
+            currentInputModeForSession == InputMode.ModeEnglish
+        ) {
+            val now = android.os.SystemClock.uptimeMillis()
+            val elapsed = now - lastEnglishSpaceTapUptimeMs
+            val before = currentInputConnection?.getTextBeforeCursor(16, 0)?.toString().orEmpty()
+            if (EnglishSpaceHelper.shouldConvertDoubleSpaceToPeriod(
+                    textBeforeCursor = before,
+                    elapsedMs = elapsed,
+                    enabled = qwertyEnglishDoubleSpacePeriodPreference
+                )
+            ) {
+                currentInputConnection?.deleteSurroundingText(1, 0)
+                commitText(". ", 1)
+                lastEnglishSpaceTapUptimeMs = 0L
+                _inputString.update { "" }
+                return
+            }
+            lastEnglishSpaceTapUptimeMs = now
+        }
+
+        val resolvedInsert = if (
+            insertString.isNotEmpty() &&
+            space == " " &&
+            currentInputModeForSession == InputMode.ModeEnglish
+        ) {
+            EnglishSpaceHelper.resolveAutoCorrectText(
+                insertString = insertString,
+                candidates = suggestionAdapter?.suggestions.orEmpty(),
+                enabled = qwertyEnglishAutocorrectPreference
+            )
+        } else {
+            insertString
+        }
+
         if (stringInTail.get().isNotEmpty()) {
             val extractedText = getExtractedText(ExtractedTextRequest(), 0)
             val currentCursorPosition = extractedText?.selectionEnd ?: 0
-            commitText("$insertString$space$stringInTail", 1)
+            commitText("$resolvedInsert$space$stringInTail", 1)
             val newCursorPosition =
                 (currentCursorPosition - stringInTail.get().length + 1).coerceAtLeast(0)
             stringInTail.set("")
             setSelection(newCursorPosition, newCursorPosition)
             Timber.d("setSpaceKeyActionEnglishAndNumberNotEmpty: $currentCursorPosition ${extractedText?.text}")
         } else {
-            commitText("$insertString$space", 1)
+            commitText("$resolvedInsert$space", 1)
+            if (resolvedInsert.isNotEmpty() && space == " " && currentInputModeForSession == InputMode.ModeEnglish) {
+                lastEnglishSpaceTapUptimeMs = android.os.SystemClock.uptimeMillis()
+            }
         }
         _inputString.update {
             ""
@@ -35522,13 +35567,30 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             stringInTail.set("")
         } else {
             mainLayoutBinding?.let { mainView ->
-                commitText(
-                    resolveEmptySpaceForCurrentMode(
-                        isFlick = isFlick,
-                        currentInputMode = currentTenkeyInputMode(mainView)
-                    ),
-                    1
+                val mode = currentTenkeyInputMode(mainView)
+                val resolvedSpace = resolveEmptySpaceForCurrentMode(
+                    isFlick = isFlick,
+                    currentInputMode = mode
                 )
+                if (resolvedSpace == " " && mode == InputMode.ModeEnglish) {
+                    val now = android.os.SystemClock.uptimeMillis()
+                    val elapsed = now - lastEnglishSpaceTapUptimeMs
+                    val before = currentInputConnection?.getTextBeforeCursor(16, 0)?.toString().orEmpty()
+                    if (EnglishSpaceHelper.shouldConvertDoubleSpaceToPeriod(
+                            textBeforeCursor = before,
+                            elapsedMs = elapsed,
+                            enabled = qwertyEnglishDoubleSpacePeriodPreference
+                        )
+                    ) {
+                        currentInputConnection?.deleteSurroundingText(1, 0)
+                        commitText(". ", 1)
+                        lastEnglishSpaceTapUptimeMs = 0L
+                        _inputString.update { "" }
+                        return
+                    }
+                    lastEnglishSpaceTapUptimeMs = now
+                }
+                commitText(resolvedSpace, 1)
             }
         }
         _inputString.update { "" }
