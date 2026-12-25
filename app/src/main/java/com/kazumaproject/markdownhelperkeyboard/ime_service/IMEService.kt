@@ -2538,9 +2538,13 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var qwertyGlideCommitPreviousCandidateOnNewGlidePreference: Boolean = true
     private var qwertyGlideInsertSpaceAfterCommittingPreviousCandidatePreference: Boolean = true
     private var qwertyShowCursorButtonsPreference: Boolean? = false
-    private var qwertyShowNumberButtonsPreference: Boolean? = false
+    private var qwertyShowNumberButtonsPreference: Boolean? = true
+    private var cursorLongPressRepeatDelayMs: Long = LONG_DELAY_TIME
     private var qwertyShowSwitchRomajiEnglishPreference: Boolean? = false
     private var qwertyEnglishDirectInputPreference: Boolean = false
+    private var qwertyEnglishAutocorrectPreference: Boolean = true
+    private var qwertyEnglishDoubleSpacePeriodPreference: Boolean = true
+    private var lastEnglishSpaceTapUptimeMs: Long = 0L
     private var qwertyShowKutoutenButtonsPreference: Boolean? = false
     private var qwertyShowKeymapSymbolsPreference: Boolean? = false
     private var qwertyRomajiShiftConversionPreference: Boolean? = false
@@ -2563,6 +2567,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var clipboardPreviewVisibility: Boolean? = true
     private var clipboardPreviewTapToDelete: Boolean? = false
     private var isDeleteLeftFlickPreference: Boolean? = true
+    private var deleteKeySwipeWordPreference: Boolean = true
+    private var deleteSwipeSession: DeleteSwipeSession? = null
     private var isDeleteUpFlickPreference: Boolean? = true
     private var isDeleteDownFlickPreference: Boolean? = true
 
@@ -5522,9 +5528,12 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         tenkeyShowIMEButtonPreference = preferences.tenkeyShowIMEButtonPreference
         qwertyShowCursorButtonsPreference = preferences.qwertyShowCursorButtonsPreference
         qwertyShowNumberButtonsPreference = preferences.qwertyShowNumberButtonsPreference
+        cursorLongPressRepeatDelayMs = preferences.cursorLongPressRepeatDelayMs.toLong()
         qwertyShowSwitchRomajiEnglishPreference =
             preferences.qwertyShowSwitchRomajiEnglishPreference
         qwertyEnglishDirectInputPreference = preferences.qwertyEnglishDirectInputPreference
+        qwertyEnglishAutocorrectPreference = preferences.qwertyEnglishAutocorrectPreference
+        qwertyEnglishDoubleSpacePeriodPreference = preferences.qwertyEnglishDoubleSpacePeriodPreference
         qwertyGlideInputPreference = preferences.qwertyGlideInputPreference
         qwertyRomajiGlideInputPreference = preferences.qwertyRomajiGlideInputPreference
         qwertyRomajiGlideDeleteByWordPreference = preferences.qwertyRomajiGlideDeleteByWordPreference
@@ -5683,6 +5692,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             )
         }
         isDeleteLeftFlickPreference = preferences.isDeleteLeftFlickPreference
+        deleteKeySwipeWordPreference = preferences.deleteKeySwipeWordPreference
         isDeleteUpFlickPreference = preferences.isDeleteUpFlickPreference
         isDeleteDownFlickPreference = preferences.isDeleteDownFlickPreference
         if (deleteKeyFlickPreferencesChanged) {
@@ -10067,6 +10077,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             switchTenkeyTwoStateNumberToQwertyNumber()
         }
         tenKey.setSpecialKeyLabelScales(appPreference.tenkeySpecialKeyLabelScales)
+        tenKey.setDeleteSwipeWordEnabled(deleteKeySwipeWordPreference)
         tenKey.setFlickGuideEnabled(
             japaneseEnabled = tenkeyKeymapGuideSettings.japanese,
             englishEnabled = tenkeyKeymapGuideSettings.english,
@@ -10130,6 +10141,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         qwertyView.setNumberKeyFlickUpChars(qwertyNumberKeyFlickUpChars)
         qwertyView.setNumberKeyFlickDownChars(qwertyNumberKeyFlickDownChars)
         qwertyView.setDeleteLeftFlickEnabled(isDeleteLeftFlickPreference ?: true)
+        qwertyView.setDeleteSwipeWordEnabled(deleteKeySwipeWordPreference)
         qwertyView.setDeleteUpFlickEnabled(isDeleteUpFlickPreference ?: true)
         qwertyView.setDeleteDownFlickEnabled(isDeleteDownFlickPreference ?: true)
         qwertyView.setGlideTrailFadeDurationMs(qwertyGlideTrailFadeMsPreference)
@@ -13615,6 +13627,11 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     cancelOngoingLongPressForKey(key)
                 }
             })
+            setDeleteSwipeWordEnabled(deleteKeySwipeWordPreference)
+            setOnDeleteSwipeListeners(
+                onStep = { steps -> handleDeleteSwipeStep(steps) },
+                onEnd = { cancelled -> handleDeleteSwipeEnd(cancelled) }
+            )
             setOnSpatialTouchListener { spatialTouchBuffer.record(it) }
             setOnFlickListener(object : FlickListener {
                 override fun onFlick(gestureType: GestureType, key: Key, char: Char?) {
@@ -28583,6 +28600,11 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             setNumberKeyFlickDownChars(qwertyNumberKeyFlickDownChars)
 
             setDeleteLeftFlickEnabled(isDeleteLeftFlickPreference ?: true)
+            setDeleteSwipeWordEnabled(deleteKeySwipeWordPreference)
+            setOnDeleteSwipeListeners(
+                onStep = { steps -> handleDeleteSwipeStep(steps) },
+                onEnd = { cancelled -> handleDeleteSwipeEnd(cancelled) }
+            )
             setDeleteUpFlickEnabled(isDeleteUpFlickPreference ?: true)
             setDeleteDownFlickEnabled(isDeleteDownFlickPreference ?: true)
             val glideCoordinator = qwertyGlideInputCoordinator
@@ -33278,6 +33300,78 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
      * - カーソル直前の文字が指定記号の場合：その記号を1つだけ削除します。
      * - カーソル直前の文字がそれ以外の場合：その単語を末尾まで削除します。
      */
+    private data class DeleteSwipeSession(
+        val inputConnection: InputConnection,
+        val baseTextBeforeCursor: String,
+        val cursorEnd: Int,
+        val isSelectionApiSupported: Boolean,
+        var selectedLength: Int = 0
+    )
+
+    private fun handleDeleteSwipeStep(steps: Int) {
+        val ic = currentInputConnection ?: return
+        if (isHenkan.get() || inputString.value.isNotEmpty() || stringInTail.get().isNotEmpty()) {
+            return
+        }
+        val session = deleteSwipeSession?.takeIf { it.inputConnection === ic } ?: run {
+            val before = ic.getTextBeforeCursor(200, 0)?.toString().orEmpty()
+            val extracted = runCatching {
+                ic.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0)
+            }.getOrNull()
+            val cursorEnd = extracted?.selectionEnd ?: -1
+            val selectionSupported = extracted != null &&
+                cursorEnd >= 0 &&
+                extracted.selectionStart == cursorEnd
+            DeleteSwipeSession(
+                inputConnection = ic,
+                baseTextBeforeCursor = before,
+                cursorEnd = cursorEnd,
+                isSelectionApiSupported = selectionSupported
+            ).also { deleteSwipeSession = it }
+        }
+
+        val boundaryChars = deleteKeyFlickTargetChars + ALWAYS_DELETE_KEY_FLICK_BOUNDARIES
+        val newLength = DeleteSwipeWordSelector.computeSelectionLength(
+            textBeforeCursor = session.baseTextBeforeCursor,
+            wordCount = steps,
+            boundaryChars = boundaryChars
+        )
+        if (newLength == session.selectedLength) return
+        session.selectedLength = newLength
+
+        if (session.isSelectionApiSupported) {
+            val start = (session.cursorEnd - newLength).coerceAtLeast(0)
+            session.inputConnection.setSelection(start, session.cursorEnd)
+        }
+    }
+
+    private fun handleDeleteSwipeEnd(cancelled: Boolean) {
+        val session = deleteSwipeSession ?: return
+        deleteSwipeSession = null
+        val ic = currentInputConnection
+        if (ic !== session.inputConnection) return
+
+        val deleteLen = session.selectedLength
+        if (cancelled || deleteLen <= 0) {
+            if (session.isSelectionApiSupported) {
+                session.inputConnection.setSelection(session.cursorEnd, session.cursorEnd)
+            }
+            return
+        }
+
+        fever.noteCue(FeverCue.DELETE)
+        invalidateZeroQueryForEditorMutation()
+        val deletedText = session.baseTextBeforeCursor.takeLast(deleteLen)
+        if (session.isSelectionApiSupported) {
+            session.inputConnection.commitText("", 1)
+        } else {
+            session.inputConnection.deleteSurroundingText(deleteLen, 0)
+        }
+        if (deletedText.isNotEmpty()) {
+            pushEditHistoryEntry(EditHistoryEntry.DeleteCommittedText(deletedText))
+        }
+    }
+
     private fun deleteWordOrSymbolsBeforeCursor(insertString: String) {
         fever.noteCue(FeverCue.DELETE)
         invalidateZeroQueryForEditorMutation()
@@ -34623,7 +34717,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     handleLeftCursorMoveAction()
                 }
 
-                delay(LONG_DELAY_TIME)
+                delay(cursorLongPressRepeatDelayMs)
             }
             requestCandidateRefresh(
                 finalSuggestionFlag
@@ -34643,7 +34737,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     break
                 }
                 actionInRightKeyPressed(insertString)
-                delay(LONG_DELAY_TIME)
+                delay(cursorLongPressRepeatDelayMs)
             }
             requestCandidateRefresh(
                 finalSuggestionFlag
@@ -35511,17 +35605,57 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
 
     private fun setSpaceKeyActionEnglishAndNumberNotEmpty(insertString: String, space: String = " ") {
         Timber.d("setSpaceKeyActionEnglishAndNumberNotEmpty: $insertString ${stringInTail.get()}")
+        if (insertString.isEmpty() &&
+            stringInTail.get().isEmpty() &&
+            space == " " &&
+            currentInputModeForSession == InputMode.ModeEnglish
+        ) {
+            val now = android.os.SystemClock.uptimeMillis()
+            val elapsed = now - lastEnglishSpaceTapUptimeMs
+            val before = currentInputConnection?.getTextBeforeCursor(16, 0)?.toString().orEmpty()
+            if (EnglishSpaceHelper.shouldConvertDoubleSpaceToPeriod(
+                    textBeforeCursor = before,
+                    elapsedMs = elapsed,
+                    enabled = qwertyEnglishDoubleSpacePeriodPreference
+                )
+            ) {
+                currentInputConnection?.deleteSurroundingText(1, 0)
+                commitText(". ", 1)
+                lastEnglishSpaceTapUptimeMs = 0L
+                _inputString.update { "" }
+                return
+            }
+            lastEnglishSpaceTapUptimeMs = now
+        }
+
+        val resolvedInsert = if (
+            insertString.isNotEmpty() &&
+            space == " " &&
+            currentInputModeForSession == InputMode.ModeEnglish
+        ) {
+            EnglishSpaceHelper.resolveAutoCorrectText(
+                insertString = insertString,
+                candidates = suggestionAdapter?.suggestions.orEmpty(),
+                enabled = qwertyEnglishAutocorrectPreference
+            )
+        } else {
+            insertString
+        }
+
         if (stringInTail.get().isNotEmpty()) {
             val extractedText = getExtractedText(ExtractedTextRequest(), 0)
             val currentCursorPosition = extractedText?.selectionEnd ?: 0
-            commitText("$insertString$space$stringInTail", 1)
+            commitText("$resolvedInsert$space$stringInTail", 1)
             val newCursorPosition =
                 (currentCursorPosition - stringInTail.get().length + 1).coerceAtLeast(0)
             stringInTail.set("")
             setSelection(newCursorPosition, newCursorPosition)
             Timber.d("setSpaceKeyActionEnglishAndNumberNotEmpty: $currentCursorPosition ${extractedText?.text}")
         } else {
-            commitText("$insertString$space", 1)
+            commitText("$resolvedInsert$space", 1)
+            if (resolvedInsert.isNotEmpty() && space == " " && currentInputModeForSession == InputMode.ModeEnglish) {
+                lastEnglishSpaceTapUptimeMs = android.os.SystemClock.uptimeMillis()
+            }
         }
         _inputString.update {
             ""
@@ -35563,13 +35697,30 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             stringInTail.set("")
         } else {
             mainLayoutBinding?.let { mainView ->
-                commitText(
-                    resolveEmptySpaceForCurrentMode(
-                        isFlick = isFlick,
-                        currentInputMode = currentTenkeyInputMode(mainView)
-                    ),
-                    1
+                val mode = currentTenkeyInputMode(mainView)
+                val resolvedSpace = resolveEmptySpaceForCurrentMode(
+                    isFlick = isFlick,
+                    currentInputMode = mode
                 )
+                if (resolvedSpace == " " && mode == InputMode.ModeEnglish) {
+                    val now = android.os.SystemClock.uptimeMillis()
+                    val elapsed = now - lastEnglishSpaceTapUptimeMs
+                    val before = currentInputConnection?.getTextBeforeCursor(16, 0)?.toString().orEmpty()
+                    if (EnglishSpaceHelper.shouldConvertDoubleSpaceToPeriod(
+                            textBeforeCursor = before,
+                            elapsedMs = elapsed,
+                            enabled = qwertyEnglishDoubleSpacePeriodPreference
+                        )
+                    ) {
+                        currentInputConnection?.deleteSurroundingText(1, 0)
+                        commitText(". ", 1)
+                        lastEnglishSpaceTapUptimeMs = 0L
+                        _inputString.update { "" }
+                        return
+                    }
+                    lastEnglishSpaceTapUptimeMs = now
+                }
+                commitText(resolvedSpace, 1)
             }
         }
         _inputString.update { "" }

@@ -228,7 +228,7 @@ class QwertyMarginSettingFragment : Fragment() {
             specialIconSizeDp = specialIconSize
         )
         binding.previewQwertyView.updateNumberKeyState(
-            appPreference.qwerty_show_number_buttons ?: false
+            appPreference.qwerty_show_number_buttons ?: true
         )
         binding.previewQwertyView.updateSymbolKeymapState(
             appPreference.qwerty_show_keymap_symbols ?: false

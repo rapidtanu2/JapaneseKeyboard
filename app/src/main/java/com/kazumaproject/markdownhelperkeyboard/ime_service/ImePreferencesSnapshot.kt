@@ -76,6 +76,7 @@ data class ImePreferencesSnapshot(
     val flickEditorPreviewDelayMillis: Int,
     val isOmissionSearchEnable: Boolean,
     val delayTime: Int,
+    val cursorLongPressRepeatDelayMs: Int = 64,
     val isLearnDictionaryMode: Boolean,
     val learningStrength: LearningStrength = if (isLearnDictionaryMode) LearningStrength.HIGH else LearningStrength.OFF,
     val incognitoModeDetectionPreference: Boolean,
@@ -116,6 +117,8 @@ data class ImePreferencesSnapshot(
     val qwertyShowNumberButtonsPreference: Boolean,
     val qwertyShowSwitchRomajiEnglishPreference: Boolean,
     val qwertyEnglishDirectInputPreference: Boolean,
+    val qwertyEnglishAutocorrectPreference: Boolean = true,
+    val qwertyEnglishDoubleSpacePeriodPreference: Boolean = true,
     val qwertyGlideInputPreference: Boolean,
     val qwertyRomajiGlideInputPreference: Boolean,
     val qwertyRomajiGlideDeleteByWordPreference: Boolean,
@@ -208,6 +211,7 @@ data class ImePreferencesSnapshot(
     val shortcutToolbarHeightDp: Int,
     val shortcutToolbarIconSizeDp: Int,
     val isDeleteLeftFlickPreference: Boolean,
+    val deleteKeySwipeWordPreference: Boolean = true,
     val isDeleteUpFlickPreference: Boolean,
     val isDeleteDownFlickPreference: Boolean,
     val zenzDebounceTimePreference: Int,
@@ -382,6 +386,8 @@ data class ImePreferencesSnapshot(
                 flickEditorPreviewDelayMillis = appPreference.flick_editor_preview_delay_ms,
                 isOmissionSearchEnable = appPreference.omission_search_preference ?: false,
                 delayTime = appPreference.time_same_pronounce_typing_preference ?: 1000,
+                cursorLongPressRepeatDelayMs =
+                    appPreference.cursor_long_press_repeat_delay_ms_preference,
                 isLearnDictionaryMode = appPreference.learningStrength.isEnabled,
                 learningStrength = appPreference.learningStrength,
                 incognitoModeDetectionPreference =
@@ -474,11 +480,15 @@ data class ImePreferencesSnapshot(
                 qwertyShowCursorButtonsPreference = appPreference.qwerty_show_cursor_buttons
                     ?: false,
                 qwertyShowNumberButtonsPreference = appPreference.qwerty_show_number_buttons
-                    ?: false,
+                    ?: true,
                 qwertyShowSwitchRomajiEnglishPreference =
                     appPreference.qwerty_show_switch_romaji_english_button ?: true,
                 qwertyEnglishDirectInputPreference =
                     appPreference.qwerty_english_direct_input_preference,
+                qwertyEnglishAutocorrectPreference =
+                    appPreference.qwerty_english_autocorrect_preference,
+                qwertyEnglishDoubleSpacePeriodPreference =
+                    appPreference.qwerty_english_double_space_period_preference,
                 qwertyGlideInputPreference = appPreference.qwerty_glide_input_preference,
                 qwertyRomajiGlideInputPreference = appPreference.qwerty_romaji_glide_input_preference,
                 qwertyRomajiGlideDeleteByWordPreference =
@@ -618,6 +628,7 @@ data class ImePreferencesSnapshot(
                 shortcutToolbarIconSizeDp =
                     appPreference.shortcut_toolbar_icon_size_dp_preference,
                 isDeleteLeftFlickPreference = appPreference.delete_key_left_flick_preference,
+                deleteKeySwipeWordPreference = appPreference.delete_key_swipe_word_preference,
                 isDeleteUpFlickPreference = appPreference.delete_key_up_flick_preference,
                 isDeleteDownFlickPreference = appPreference.delete_key_down_flick_preference,
                 zenzDebounceTimePreference =

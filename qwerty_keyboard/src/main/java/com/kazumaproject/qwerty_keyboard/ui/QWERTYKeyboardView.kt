@@ -65,6 +65,7 @@ import com.kazumaproject.core.data.popup.QwertyPopupViewStyleSet
 import com.kazumaproject.core.data.qwerty.CapsLockState
 import com.kazumaproject.core.data.qwerty.QWERTYKeys
 import com.kazumaproject.core.data.qwerty.VariationInfo
+import com.kazumaproject.core.domain.delete.SwipeDeleteStepCalculator
 import com.kazumaproject.core.domain.extensions.dpToPx
 import com.kazumaproject.core.domain.extensions.setBorder
 import com.kazumaproject.core.domain.extensions.setDrawableAlpha
@@ -504,7 +505,7 @@ class QWERTYKeyboardView @JvmOverloads constructor(
     private var cursorInitialX = 0f
     private var cursorInitialY = 0f
 
-    private var isNumberKeysShow: Boolean = false
+    private var isNumberKeysShow: Boolean = true
     private var isSymbolKeymapShow: Boolean = false
     private var numberKeyFlickUpChars: Map<String, String> = emptyMap()
     private var numberKeyFlickDownChars: Map<String, String> = emptyMap()
@@ -557,6 +558,10 @@ class QWERTYKeyboardView @JvmOverloads constructor(
     private var onSpaceUpFlickListener: (() -> Unit)? = null
     private var spaceUpFlickEnabled = false
     private var englishSpaceUpFlickEnabled = false
+    private var deleteSwipeWordEnabled = false
+    private var onDeleteSwipeStepListener: ((Int) -> Unit)? = null
+    private var onDeleteSwipeEndListener: ((Boolean) -> Unit)? = null
+    private val deleteSwipePointers = mutableMapOf<Int, Int>()
 
     /**
      * 文字キーの上フリック検知を有効にするかどうかのフラグ
@@ -1544,6 +1549,18 @@ class QWERTYKeyboardView @JvmOverloads constructor(
 
     fun setOnDeleteDownFlickListener(listener: () -> Unit) {
         this.onDeleteDownFlickListener = listener
+    }
+
+    fun setDeleteSwipeWordEnabled(enabled: Boolean) {
+        this.deleteSwipeWordEnabled = enabled
+    }
+
+    fun setOnDeleteSwipeListeners(
+        onStep: (Int) -> Unit,
+        onEnd: (Boolean) -> Unit
+    ) {
+        this.onDeleteSwipeStepListener = onStep
+        this.onDeleteSwipeEndListener = onEnd
     }
 
     private fun setMaterialYouTheme(
@@ -2640,6 +2657,21 @@ class QWERTYKeyboardView @JvmOverloads constructor(
         x: Float,
         y: Float
     ) {
+        if (deleteSwipePointers.containsKey(pointerId)) {
+            val lastSteps = deleteSwipePointers.remove(pointerId) ?: 0
+            pointerStartCoords.remove(pointerId)
+            pointerButtonMap[pointerId]?.let { view ->
+                releaseTrackedView(pointerId, view)
+            }
+            pointerButtonMap.remove(pointerId)
+            flickLockedPointers.remove(pointerId)
+            independentlyLockedPointers.remove(pointerId)
+            cancelLongPressForPointer(pointerId)
+            onDeleteSwipeEndListener?.invoke(lastSteps <= 0)
+            lastNonGlideKeyUpTime = SystemClock.uptimeMillis()
+            return
+        }
+
         if (suppressedPointerIds.remove(pointerId)) {
             pointerButtonMap.remove(pointerId)
             pointerStartCoords.remove(pointerId)
@@ -2865,6 +2897,30 @@ class QWERTYKeyboardView @JvmOverloads constructor(
             KeyboardGeometryMath.localDelta(x - it.first, y - it.second, previousView?.rotation ?: 0f)
         } ?: (0f to 0f)
         val isVerticalCursorGesture = isCursorKey(previousView) && start != null && abs(dy) >= abs(dx)
+        if (deleteSwipeWordEnabled && previousView?.id == binding.keyDelete.id && start != null) {
+            val density = resources.displayMetrics.density
+            val activationPx = 24f * density
+            val stepPx = 36f * density
+            val active = deleteSwipePointers.containsKey(pointerId)
+            if (active || (dx <= -activationPx && abs(dx) > abs(dy))) {
+                if (!active) {
+                    cancelLongPressForPointer(pointerId)
+                    dismissKeyPreview(pointerId = pointerId)
+                }
+                val steps = SwipeDeleteStepCalculator.calculateSteps(
+                    deltaX = dx,
+                    activationThresholdPx = activationPx,
+                    stepPx = stepPx,
+                    currentlyActive = true
+                )
+                val prevSteps = deleteSwipePointers[pointerId]
+                if (prevSteps != steps) {
+                    deleteSwipePointers[pointerId] = steps
+                    onDeleteSwipeStepListener?.invoke(steps)
+                }
+                return
+            }
+        }
         if (independentMultiTouchForCurrentGesture || isVerticalCursorGesture) {
             if (start == null) return
             // Keep a vertical cursor gesture on its original key even after crossing its bounds.
