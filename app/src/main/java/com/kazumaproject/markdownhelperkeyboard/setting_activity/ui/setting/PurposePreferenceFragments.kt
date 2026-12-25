@@ -117,7 +117,21 @@ class NazunaPreferenceFragment : CommonPreferenceFragment() {
         super.onPreferencesReady(savedInstanceState, rootKey)
         findPreference<SwitchPreferenceCompat>("enable_joint_ime_reranker_preference")?.setOnPreferenceChangeListener { _, newValue ->
             if (newValue == true) {
-                disableAutoZenzWhenNazunaEnabled(requireContext())
+                val ctx = requireContext()
+                disableAutoZenzWhenNazunaEnabled(ctx)
+                if (CandidateRerankerProvider.isSupported &&
+                    CandidateRerankerProvider.findInstalledModel(ctx) == null &&
+                    !CandidateRerankerProvider.hasBundledModelAsset(ctx)
+                ) {
+                    AlertDialog.Builder(ctx)
+                        .setTitle(getString(R.string.nazuna_model_download_prompt_title))
+                        .setMessage(getString(R.string.nazuna_model_download_prompt_message))
+                        .setPositiveButton(getString(R.string.nazuna_model_option_download)) { _, _ ->
+                            downloadDefaultNazunaModel()
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
             }
             true
         }
@@ -150,33 +164,87 @@ class NazunaPreferenceFragment : CommonPreferenceFragment() {
     private fun showNazunaModelSelectDialog() {
         val ctx = requireContext()
         val hasBundled = CandidateRerankerProvider.hasBundledModelAsset(ctx)
-        val items = if (hasBundled) {
-            arrayOf(
-                getString(R.string.nazuna_model_option_bundled),
-                getString(R.string.nazuna_model_option_select_external),
-            )
-        } else {
-            arrayOf(
-                getString(R.string.nazuna_model_option_select_external),
-            )
+        val hasDownloaded = CandidateRerankerProvider.hasDownloadedDefaultModel(ctx)
+        val options = mutableListOf<Pair<String, () -> Unit>>()
+        options += getString(R.string.nazuna_model_option_download) to {
+            downloadDefaultNazunaModel()
         }
+        if (hasDownloaded) {
+            options += getString(R.string.nazuna_model_option_delete_downloaded) to {
+                CandidateRerankerProvider.deleteDownloadedDefaultModel(ctx)
+                CandidateRerankerProvider.clearCustomModelSelection(ctx)
+                Toast.makeText(
+                    ctx,
+                    getString(R.string.nazuna_model_delete_success),
+                    Toast.LENGTH_SHORT,
+                ).show()
+                syncNazunaPreferences()
+            }
+        }
+        if (hasBundled) {
+            options += getString(R.string.nazuna_model_option_bundled) to {
+                CandidateRerankerProvider.clearCustomModelSelection(ctx)
+                Toast.makeText(
+                    ctx,
+                    getString(R.string.nazuna_model_reset_success),
+                    Toast.LENGTH_SHORT,
+                ).show()
+                syncNazunaPreferences()
+            }
+        }
+        options += getString(R.string.nazuna_model_option_select_external) to {
+            openNazunaModelLauncher.launch(arrayOf("*/*"))
+        }
+
+        val labels = options.map { it.first }.toTypedArray()
         AlertDialog.Builder(ctx)
             .setTitle(getString(R.string.nazuna_model_dialog_title))
-            .setItems(items) { _, which ->
-                if (hasBundled && which == 0) {
-                    CandidateRerankerProvider.clearCustomModelSelection(ctx)
-                    Toast.makeText(
-                        ctx,
-                        getString(R.string.nazuna_model_reset_success),
-                        Toast.LENGTH_SHORT,
-                    ).show()
-                    syncNazunaPreferences()
-                } else {
-                    openNazunaModelLauncher.launch(arrayOf("*/*"))
-                }
+            .setItems(labels) { _, which ->
+                options.getOrNull(which)?.second?.invoke()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun downloadDefaultNazunaModel() {
+        val appContext = requireContext().applicationContext
+        isImportingModel = true
+        findPreference<Preference>("nazuna_model_select_preference")?.apply {
+            isEnabled = false
+            summary = getString(R.string.nazuna_model_download_progress, 0)
+        }
+        lifecycleScope.launch {
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    CandidateRerankerProvider.clearCustomModelSelection(appContext)
+                    CandidateRerankerProvider.downloadDefaultModel(appContext) { pct ->
+                        lifecycleScope.launch(Dispatchers.Main) {
+                            if (isAdded && isImportingModel) {
+                                findPreference<Preference>("nazuna_model_select_preference")?.summary =
+                                    getString(R.string.nazuna_model_download_progress, pct)
+                            }
+                        }
+                    }
+                }
+            }
+            isImportingModel = false
+            if (!isAdded) return@launch
+            result.onSuccess {
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.nazuna_model_download_success),
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }.onFailure { t ->
+                Timber.e(t, "Failed to download default Nazuna model")
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.nazuna_model_download_failed),
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+            syncNazunaPreferences()
+        }
     }
 
     private fun importCustomNazunaModel(uri: Uri) {
@@ -303,7 +371,21 @@ class OptimizationPreferenceFragment : CommonPreferenceFragment() {
         super.onPreferencesReady(savedInstanceState, rootKey)
         findPreference<SwitchPreferenceCompat>("enable_joint_ime_reranker_preference")?.setOnPreferenceChangeListener { _, newValue ->
             if (newValue == true) {
-                disableAutoZenzWhenNazunaEnabled(requireContext())
+                val ctx = requireContext()
+                disableAutoZenzWhenNazunaEnabled(ctx)
+                if (CandidateRerankerProvider.isSupported &&
+                    CandidateRerankerProvider.findInstalledModel(ctx) == null &&
+                    !CandidateRerankerProvider.hasBundledModelAsset(ctx)
+                ) {
+                    AlertDialog.Builder(ctx)
+                        .setTitle(getString(R.string.nazuna_model_download_prompt_title))
+                        .setMessage(getString(R.string.nazuna_model_download_prompt_message))
+                        .setPositiveButton(getString(R.string.nazuna_model_option_download)) { _, _ ->
+                            downloadDefaultNazunaModel()
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
             }
             true
         }
@@ -446,7 +528,21 @@ class ConversionEnginePreferenceFragment : CommonPreferenceFragment() {
         }
         findPreference<SwitchPreferenceCompat>("enable_joint_ime_reranker_preference")?.setOnPreferenceChangeListener { _, newValue ->
             if (newValue == true) {
-                disableAutoZenzWhenNazunaEnabled(requireContext())
+                val ctx = requireContext()
+                disableAutoZenzWhenNazunaEnabled(ctx)
+                if (CandidateRerankerProvider.isSupported &&
+                    CandidateRerankerProvider.findInstalledModel(ctx) == null &&
+                    !CandidateRerankerProvider.hasBundledModelAsset(ctx)
+                ) {
+                    AlertDialog.Builder(ctx)
+                        .setTitle(getString(R.string.nazuna_model_download_prompt_title))
+                        .setMessage(getString(R.string.nazuna_model_download_prompt_message))
+                        .setPositiveButton(getString(R.string.nazuna_model_option_download)) { _, _ ->
+                            downloadDefaultNazunaModel()
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
             }
             true
         }

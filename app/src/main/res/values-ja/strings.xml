@@ -1200,6 +1200,16 @@
     <string name="settings_nazuna_model_category_title">モデル情報</string>
     <string name="nazuna_model_select_title">Nazuna（なずな）モデルの読み込み元</string>
     <string name="nazuna_model_dialog_title">Nazuna（なずな）モデルの読み込み元</string>
+    <string name="nazuna_model_option_download">標準モデルをダウンロード（約 21 MB）</string>
+    <string name="nazuna_model_option_delete_downloaded">ダウンロード済みモデルを削除</string>
+    <string name="nazuna_model_download_progress">Nazuna モデルをダウンロード中… %1$d%%</string>
+    <string name="nazuna_model_download_success">Nazuna モデルのダウンロードが完了しました。</string>
+    <string name="nazuna_model_download_failed">Nazuna モデルのダウンロードに失敗しました。</string>
+    <string name="nazuna_model_delete_success">ダウンロード済みモデルを削除しました。</string>
+    <string name="nazuna_model_download_prompt_title">Nazuna モデルのダウンロード</string>
+    <string name="nazuna_model_download_prompt_message">Nazuna モデル（約 21 MB）がまだダウンロードされていません。今すぐダウンロードしますか？</string>
+    <string name="ai_features_master_enabled_title">AI機能を有効にする</string>
+    <string name="ai_features_master_enabled_summary">オンデバイス AI 機能（Nazuna / Zenz / Gemma）を有効にします。モデルは有効化時にオンデマンドで取得されます。</string>
     <string name="nazuna_model_option_bundled">内蔵モデル（Nazuna XSmall）に戻す</string>
     <string name="nazuna_model_option_select_external">外部の .gguf モデルを選択（Nazuna Small 等）…</string>
     <string name="nazuna_model_source_bundled">内蔵モデル：%1$s（%2$.1f MB）</string>

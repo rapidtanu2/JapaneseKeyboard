@@ -1314,7 +1314,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     syncRuntimeInputPreferences()
                 }
             }
-            if (key == null || key.startsWith("zenz_floating_") || key.startsWith("composing_guide_zenz_") || key == "enable_ai_conversion_zenz_preference" || key == "enable_joint_ime_reranker_preference") {
+            if (key == null || key.startsWith("zenz_floating_") || key.startsWith("composing_guide_zenz_") || key == "enable_ai_conversion_zenz_preference" || key == "enable_joint_ime_reranker_preference" || key == "ai_features_master_enabled_preference") {
                 runOnMainThread {
                     if (isNazunaRerankerActive()) {
                         zenzEnableStatePreference = false
@@ -3072,7 +3072,9 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     )
 
     private fun isNazunaRerankerActive(): Boolean =
-        CandidateRerankerProvider.isSupported && appPreference.enable_joint_ime_reranker_preference
+        CandidateRerankerProvider.isSupported &&
+            appPreference.ai_features_master_enabled_preference &&
+            appPreference.enable_joint_ime_reranker_preference
 
     private fun zenzCorrectionContextForQuery(mode: CandidateQueryMode): ZenzCorrectionContext? =
         if (!isNazunaRerankerActive() && AppVariantConfig.hasZenz && (zenzEnableStatePreference == true ||
@@ -3945,7 +3947,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             } catch (_: Throwable) {
             }
         }
-        if (CandidateRerankerProvider.isSupported && appPreference.enable_joint_ime_reranker_preference) {
+        if (isNazunaRerankerActive()) {
             runCatching { candidateReranker.syncEnabled(true) }
         }
         if (!isInputViewActive && !isInputViewShown) {
@@ -8031,8 +8033,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 }
             }
             ensureActive()
-            if (CandidateRerankerProvider.isSupported &&
-                appPreference.enable_joint_ime_reranker_preference &&
+            if (isNazunaRerankerActive() &&
                 !candidateReranker.isReady
             ) {
                 try {

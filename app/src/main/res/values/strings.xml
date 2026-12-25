@@ -1325,6 +1325,16 @@
     <string name="settings_nazuna_model_category_title">Model Information</string>
     <string name="nazuna_model_select_title">Nazuna Model Source</string>
     <string name="nazuna_model_dialog_title">Nazuna Model Source</string>
+    <string name="nazuna_model_option_download">Download standard model (~21 MB)</string>
+    <string name="nazuna_model_option_delete_downloaded">Delete downloaded model</string>
+    <string name="nazuna_model_download_progress">Downloading Nazuna model… %1$d%%</string>
+    <string name="nazuna_model_download_success">Nazuna model downloaded.</string>
+    <string name="nazuna_model_download_failed">Failed to download Nazuna model.</string>
+    <string name="nazuna_model_delete_success">Downloaded Nazuna model deleted.</string>
+    <string name="nazuna_model_download_prompt_title">Download Nazuna Model</string>
+    <string name="nazuna_model_download_prompt_message">The Nazuna model (~21 MB) is not downloaded yet. Download it now?</string>
+    <string name="ai_features_master_enabled_title">Enable AI Features</string>
+    <string name="ai_features_master_enabled_summary">Enable on-device AI features (Nazuna / Zenz / Gemma). Models are downloaded on demand only when enabled.</string>
     <string name="nazuna_model_option_bundled">Reset to built-in model (Nazuna XSmall)</string>
     <string name="nazuna_model_option_select_external">Select external .gguf model (e.g. Nazuna Small)…</string>
     <string name="nazuna_model_source_bundled">Built-in model: %1$s (%2$.1f MB)</string>

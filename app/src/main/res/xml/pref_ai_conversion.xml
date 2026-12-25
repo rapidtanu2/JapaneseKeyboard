@@ -4,6 +4,11 @@
 
     <PreferenceCategory android:title="@string/setting_category_ai_conversion_title">
 
+        <SwitchPreferenceCompat
+            android:key="ai_features_master_enabled_preference"
+            android:summary="@string/ai_features_master_enabled_summary"
+            android:title="@string/ai_features_master_enabled_title" />
+
         <Preference
             android:icon="@drawable/lightbulb_24dp"
             android:key="setting_route_zenz_preferences"
