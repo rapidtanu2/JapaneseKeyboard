@@ -345,6 +345,8 @@
     <string name="sumire_keyboard_style_dialog_title">スタイルを選択</string>
 
     <string name="time_same_pronounce_typing_title">入力待機時間</string>
+    <string name="tenkey_two_touch_input_title">2タッチ入力（ポケベル打ち）</string>
+    <string name="tenkey_two_touch_input_summary">12キーのタップ時に ATOK 式の2タッチ入力（1打目: 行、2打目: 段）を使います。</string>
     <string name="time_same_pronounce_typing_summary">トグル入力で次の入力を待つ時間（ミリ秒）</string>
 
     <string name="vibration_title">バイブレーションの有無</string>

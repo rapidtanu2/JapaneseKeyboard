@@ -2435,6 +2435,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private val rightCursorKeyLongKeyPressed = AtomicBoolean(false)
     private val leftCursorKeyLongKeyPressed = AtomicBoolean(false)
     private var isFlickOnlyMode: Boolean? = false
+    private var tenkeyTwoTouchInputPreference: Boolean = false
+    private val twoTouchInputEngine = TwoTouchInputEngine()
     private var flickEditorPreviewPreference: Boolean = false
     private var flickEditorPreviewDelayMillis: Int = 0
     private var flickPreviewEditorSessionId: Long = 0L
@@ -5456,6 +5458,10 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         predictionConfig = preferences.predictionConfig
         enabledDictionaryCategories = preferences.enabledDictionaryCategories
         isFlickOnlyMode = preferences.isFlickOnlyMode
+        tenkeyTwoTouchInputPreference = preferences.tenkeyTwoTouchInputPreference
+        if (!tenkeyTwoTouchInputPreference) {
+            twoTouchInputEngine.clear()
+        }
         flickEditorPreviewPreference = preferences.flickEditorPreviewPreference
         flickEditorPreviewDelayMillis = preferences.flickEditorPreviewDelayMillis
         isOmissionSearchEnable = preferences.isOmissionSearchEnable
@@ -14117,6 +14123,11 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
 
             Key.SideKeyDelete -> {
                 if (!isFlick) {
+                    if (twoTouchInputEngine.isPending()) {
+                        twoTouchInputEngine.clear()
+                        setComposingText(insertString + stringInTail.get(), 1)
+                        return
+                    }
                     if (!deleteKeyLongKeyPressed.get()) {
                         handleDeleteKeyTap(insertString, suggestions)
                     }
@@ -14231,7 +14242,42 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                         }
                     }
                 } else {
-                    if (isFlick) {
+                    if (!isFlick &&
+                        tenkeyTwoTouchInputPreference &&
+                        currentInputModeForSession == InputMode.ModeJapanese
+                    ) {
+                        when (val result = twoTouchInputEngine.handleKey(key)) {
+                            is TwoTouchInputEngine.Result.Pending -> {
+                                setComposingText(insertString + result.previewHint + stringInTail.get(), 1)
+                            }
+                            is TwoTouchInputEngine.Result.OutputChar -> {
+                                handleFlick(result.char, insertString, sb, mainView)
+                            }
+                            TwoTouchInputEngine.Result.DakutenToggle -> {
+                                handleDakutenSmallLetterKey(
+                                    sb = sb,
+                                    isFlick = true,
+                                    char = '゛',
+                                    insertString = insertString,
+                                    mainView = mainView,
+                                    gestureType = GestureType.FlickLeft
+                                )
+                            }
+                            TwoTouchInputEngine.Result.HandakutenToggle -> {
+                                handleDakutenSmallLetterKey(
+                                    sb = sb,
+                                    isFlick = true,
+                                    char = '゜',
+                                    insertString = insertString,
+                                    mainView = mainView,
+                                    gestureType = GestureType.FlickRight
+                                )
+                            }
+                            TwoTouchInputEngine.Result.Unhandled -> {
+                                handleTap(char, insertString, sb, mainView)
+                            }
+                        }
+                    } else if (isFlick) {
                         handleFlick(char, insertString, sb, mainView)
                     } else {
                         handleTap(char, insertString, sb, mainView)
@@ -14318,6 +14364,11 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
 
             Key.SideKeyDelete -> {
                 if (!isFlick) {
+                    if (twoTouchInputEngine.isPending()) {
+                        twoTouchInputEngine.clear()
+                        setComposingText(insertString + stringInTail.get(), 1)
+                        return
+                    }
                     if (!deleteKeyLongKeyPressed.get()) {
                         handleDeleteKeyTap(insertString, suggestions)
                     }
@@ -14433,7 +14484,42 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                         }
                     }
                 } else {
-                    if (isFlick) {
+                    if (!isFlick &&
+                        tenkeyTwoTouchInputPreference &&
+                        currentInputModeForSession == InputMode.ModeJapanese
+                    ) {
+                        when (val result = twoTouchInputEngine.handleKey(key)) {
+                            is TwoTouchInputEngine.Result.Pending -> {
+                                setComposingText(insertString + result.previewHint + stringInTail.get(), 1)
+                            }
+                            is TwoTouchInputEngine.Result.OutputChar -> {
+                                handleFlickFloating(result.char, insertString, sb, floatingKeyboardLayoutBinding)
+                            }
+                            TwoTouchInputEngine.Result.DakutenToggle -> {
+                                handleDakutenSmallLetterKeyFloating(
+                                    sb = sb,
+                                    isFlick = true,
+                                    char = '゛',
+                                    insertString = insertString,
+                                    floatingKeyboardLayoutBinding = floatingKeyboardLayoutBinding,
+                                    gestureType = GestureType.FlickLeft
+                                )
+                            }
+                            TwoTouchInputEngine.Result.HandakutenToggle -> {
+                                handleDakutenSmallLetterKeyFloating(
+                                    sb = sb,
+                                    isFlick = true,
+                                    char = '゜',
+                                    insertString = insertString,
+                                    floatingKeyboardLayoutBinding = floatingKeyboardLayoutBinding,
+                                    gestureType = GestureType.FlickRight
+                                )
+                            }
+                            TwoTouchInputEngine.Result.Unhandled -> {
+                                handleTapFloating(char, insertString, sb, floatingKeyboardLayoutBinding)
+                            }
+                        }
+                    } else if (isFlick) {
                         handleFlickFloating(char, insertString, sb, floatingKeyboardLayoutBinding)
                     } else {
                         handleTapFloating(char, insertString, sb, floatingKeyboardLayoutBinding)

@@ -351,6 +351,8 @@
     <string name="sumire_keyboard_style_dialog_title">Select style</string>
 
     <string name="time_same_pronounce_typing_title">Input Wait Time</string>
+    <string name="tenkey_two_touch_input_title">2-Touch Input (Pokebell Style)</string>
+    <string name="tenkey_two_touch_input_summary">Enable ATOK-style 2-touch Japanese input (row then column) on 12-key taps.</string>
     <string name="time_same_pronounce_typing_summary">Time to wait for the next input in toggle mode (milliseconds)</string>
 
     <string name="vibration_title">Enable Vibration</string>
