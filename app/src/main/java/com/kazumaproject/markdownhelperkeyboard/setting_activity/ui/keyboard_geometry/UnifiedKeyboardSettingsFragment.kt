@@ -176,12 +176,12 @@ class UnifiedKeyboardSettingsFragment : Fragment() {
         if (!dedicated) {
             top.addView(label(R.string.keyboard_layout_type))
             val types = radio(listOf(1 to R.string.keyboard_layout_tenkey, 2 to R.string.keyboard_layout_qwerty,
-                3 to R.string.keyboard_layout_sumire, 4 to R.string.keyboard_layout_romaji, 5 to R.string.keyboard_layout_morse), vertical = true)
+                4 to R.string.keyboard_layout_romaji, 5 to R.string.keyboard_layout_morse), vertical = true)
             types.id = R.id.keyboard_layout_type_selector
-            types.check(when (type) { PreviewKeyboard.QWERTY -> 2; PreviewKeyboard.SUMIRE -> 3; PreviewKeyboard.ROMAJI -> 4; PreviewKeyboard.MORSE -> 5; else -> 1 })
+            types.check(when (type) { PreviewKeyboard.QWERTY -> 2; PreviewKeyboard.ROMAJI -> 4; PreviewKeyboard.MORSE -> 5; else -> 1 })
             top.addView(types)
             types.setOnCheckedChangeListener { _, id ->
-                type = when (id) { 2 -> PreviewKeyboard.QWERTY; 3 -> PreviewKeyboard.SUMIRE; 4 -> PreviewKeyboard.ROMAJI; 5 -> PreviewKeyboard.MORSE; else -> PreviewKeyboard.TENKEY }
+                type = when (id) { 2 -> PreviewKeyboard.QWERTY; 4 -> PreviewKeyboard.ROMAJI; 5 -> PreviewKeyboard.MORSE; else -> PreviewKeyboard.TENKEY }
                 loadValues(); rebuildPreview(); buildBody()
             }
         }

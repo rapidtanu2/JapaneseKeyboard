@@ -28,6 +28,7 @@ import com.kazumaproject.markdownhelperkeyboard.converter.utility.RegionalUnitPr
 import com.kazumaproject.markdownhelperkeyboard.converter.utility.UnitTargetSettingsJsonCodec
 import com.kazumaproject.markdownhelperkeyboard.converter.utility.UtilityCandidateConfig
 import com.kazumaproject.markdownhelperkeyboard.ime_service.image_effect.CinematicWaveSettings
+import com.kazumaproject.markdownhelperkeyboard.ime_service.state.isUserSelectable
 import com.kazumaproject.markdownhelperkeyboard.ime_service.image_effect.KeyboardTouchEffectQuality
 import com.kazumaproject.markdownhelperkeyboard.learning.LearningEligibilityPolicy
 import com.kazumaproject.markdownhelperkeyboard.learning.LearningMode
@@ -1934,10 +1935,11 @@ object AppPreference {
 
     var keyboard_order: List<KeyboardType>
         get() {
-            val fallback = defaultKeyboardOrder()
+            val fallback = defaultKeyboardOrder().filter { it.isUserSelectable }
             if (!preferences.contains(KEYBOARD_ORDER.first)) return fallback
             val json = preferences.getString(KEYBOARD_ORDER.first, gson.toJson(fallback))
             return parseKeyboardOrder(json, fallback, preserveEmpty = true)
+                .filter { it.isUserSelectable }
         }
         set(value) = preferences.edit {
             val json = gson.toJson(value)

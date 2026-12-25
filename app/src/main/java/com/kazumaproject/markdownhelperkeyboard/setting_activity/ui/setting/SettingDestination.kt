@@ -565,7 +565,6 @@ object SettingDestinations {
         "omission_search_preference",
         "reconversion_preference",
         "keyboard_selection_preference",
-        "setting_route_sumire_preferences",
         "setting_route_kana_preferences",
         "setting_route_gojuon_preferences",
         "setting_route_qwerty_preferences",
@@ -1073,7 +1072,6 @@ object SettingDestinations {
             "setting_route_qwerty_preferences" -> R.id.qwertyPreferenceFragment
             "setting_route_qwerty_english_preferences" -> R.id.qwertyEnglishPreferenceFragment
             "setting_route_qwerty_romaji_preferences" -> R.id.qwertyRomajiPreferenceFragment
-            "setting_route_sumire_preferences" -> R.id.sumirePreferenceFragment
             "setting_route_custom_keyboard_preferences" -> R.id.customKeyboardPreferenceFragment
             "setting_route_tablet_preferences" -> R.id.tabletPreferenceFragment
             "setting_route_hardware_keyboard_preferences" -> R.id.hardwareKeyboardPreferenceFragment

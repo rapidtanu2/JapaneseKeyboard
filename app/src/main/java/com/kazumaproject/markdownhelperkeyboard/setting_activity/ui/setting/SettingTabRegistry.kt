@@ -168,13 +168,6 @@ object SettingTabRegistry {
                 fragmentFactory = { QwertyRomajiPreferenceFragment() },
             ),
             SettingTabSpec(
-                key = TAB_SUMIRE,
-                title = { context -> context.getString(R.string.category_sumire_input_keyboard_title) },
-                xmlRes = R.xml.pref_sumire,
-                destinationId = R.id.sumirePreferenceFragment,
-                fragmentFactory = { SumirePreferenceFragment() },
-            ),
-            SettingTabSpec(
                 key = TAB_CUSTOM,
                 title = { context -> context.getString(R.string.category_custom_keyboard_title) },
                 xmlRes = R.xml.pref_custom,

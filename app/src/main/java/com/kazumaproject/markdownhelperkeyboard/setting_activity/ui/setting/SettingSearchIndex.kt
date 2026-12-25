@@ -69,9 +69,6 @@ object SettingSearchIndex {
         "shortcut_toolbar_integrated_in_suggestion_preference" to "ショートカットを候補欄に統合",
         "shortcut_toolbar_visibility_preference" to "ショートカットツールバー",
         "show_learned_candidates_in_incognito_preference" to "シークレットモード中の学習済み候補",
-        "sumire_keymap_guide_english" to "英語モードのキーガイド",
-        "sumire_keymap_guide_japanese" to "日本語モードのキーガイド",
-        "sumire_keymap_guide_number" to "数字モードのキーガイド",
         "switch_qwerty_keyboard_password_preference" to "パスワード入力時",
         "symbol_candidate_enable_preference" to "記号の変換候補",
         "symbol_emoji_prediction_enable_preference" to "記号・絵文字・顔文字",
@@ -486,7 +483,6 @@ object SettingSearchIndex {
         add(PreferenceXmlSource(R.xml.pref_qwerty_english, R.id.qwertyEnglishPreferenceFragment, SettingCategory.INPUT_METHOD))
         add(PreferenceXmlSource(R.xml.pref_qwerty_romaji, R.id.qwertyRomajiPreferenceFragment, SettingCategory.INPUT_METHOD))
         add(PreferenceXmlSource(R.xml.pref_free_flick, R.id.freeFlickSettingsFragment, SettingCategory.INPUT_METHOD))
-        add(PreferenceXmlSource(R.xml.pref_sumire, R.id.sumirePreferenceFragment, SettingCategory.INPUT_METHOD))
         add(PreferenceXmlSource(R.xml.pref_custom, R.id.customKeyboardPreferenceFragment, SettingCategory.INPUT_METHOD))
         add(PreferenceXmlSource(R.xml.pref_tablet, R.id.tabletPreferenceFragment, SettingCategory.INPUT_METHOD))
         add(PreferenceXmlSource(R.xml.pref_hardware_keyboard, R.id.hardwareKeyboardPreferenceFragment, SettingCategory.INPUT_METHOD))

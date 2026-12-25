@@ -4,6 +4,9 @@ enum class KeyboardType {
     TENKEY, GOJUON, SUMIRE, QWERTY, ROMAJI, CUSTOM, SPLIT, MORSE
 }
 
+val KeyboardType.isUserSelectable: Boolean
+    get() = this != KeyboardType.SUMIRE
+
 val KeyboardType.isTenKeyFamily: Boolean
     get() = when (this) {
         KeyboardType.MORSE,
