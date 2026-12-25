@@ -351,6 +351,8 @@
     <string name="sumire_keyboard_style_dialog_title">Select style</string>
 
     <string name="time_same_pronounce_typing_title">Input Wait Time</string>
+    <string name="delete_key_swipe_word_title">Swipe Delete by Word/Clause</string>
+    <string name="delete_key_swipe_word_summary">Swipe left from the delete key to select and delete words or clauses; swipe back to cancel.</string>
     <string name="time_same_pronounce_typing_summary">Time to wait for the next input in toggle mode (milliseconds)</string>
     <string name="cursor_long_press_repeat_delay_ms_title">Auto-Cursor Repeat Speed</string>
     <string name="cursor_long_press_repeat_delay_ms_summary">Repeat interval when holding a cursor key (ms, smaller is faster)</string>

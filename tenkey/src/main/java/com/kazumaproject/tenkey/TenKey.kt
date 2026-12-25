@@ -54,6 +54,7 @@ import com.kazumaproject.core.domain.spatial.SpatialKeyTouch
 import com.kazumaproject.core.domain.spatial.SpatialTouchEstimator
 import com.kazumaproject.core.domain.key.KeyMap
 import com.kazumaproject.core.domain.key.KeyRect
+import com.kazumaproject.core.domain.delete.SwipeDeleteStepCalculator
 import com.kazumaproject.core.domain.listener.FlickListener
 import com.kazumaproject.core.domain.listener.KeyTouchCancelListener
 import com.kazumaproject.core.domain.listener.KeyTouchCancelReason
@@ -259,6 +260,11 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
     private var lastGestureDeltaY: Float = 0f
     private var longPressListener: LongPressListener? = null
     private var keyTouchCancelListener: KeyTouchCancelListener? = null
+    private var deleteSwipeWordEnabled: Boolean = false
+    private var onDeleteSwipeStepListener: ((Int) -> Unit)? = null
+    private var onDeleteSwipeEndListener: ((Boolean) -> Unit)? = null
+    private var isDeleteSwipeActive: Boolean = false
+    private var lastDeleteSwipeSteps: Int = 0
     private var inputModeChangedListener: ((InputMode) -> Unit)? = null
     private var qwertyNumberModeRequestedListener: (() -> Unit)? = null
     private var attachedToWindowListener: (() -> Unit)? = null
@@ -1573,6 +1579,18 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
         this.flickListener = flickListener
     }
 
+    fun setDeleteSwipeWordEnabled(enabled: Boolean) {
+        deleteSwipeWordEnabled = enabled
+    }
+
+    fun setOnDeleteSwipeListeners(
+        onStep: (Int) -> Unit,
+        onEnd: (Boolean) -> Unit
+    ) {
+        onDeleteSwipeStepListener = onStep
+        onDeleteSwipeEndListener = onEnd
+    }
+
     fun setOnSpatialTouchListener(listener: ((SpatialKeyTouch) -> Unit)?) {
         this.spatialTouchListener = listener
     }
@@ -1772,6 +1790,17 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
                 }
 
                 MotionEvent.ACTION_UP -> {
+                    if (isDeleteSwipeActive) {
+                        val cancelled = lastDeleteSwipeSteps <= 0
+                        isDeleteSwipeActive = false
+                        lastDeleteSwipeSteps = 0
+                        onDeleteSwipeEndListener?.invoke(cancelled)
+                        dismissAboveKeyFlickPopup()
+                        resetLongPressAction(animateLabels = true)
+                        resetAllKeys()
+                        popupWindowActive.hide()
+                        return false
+                    }
                     if (isCursorMode) {
                         dismissAboveKeyFlickPopup()
                         resetLongPressAction(animateLabels = true)
@@ -1863,6 +1892,37 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
                         }
 
                         return true
+                    }
+
+                    if (deleteSwipeWordEnabled && pressedKey.key == Key.SideKeyDelete) {
+                        val pointerIdx = event.findPointerIndex(pressedKey.pointer)
+                        if (pointerIdx != -1) {
+                            val (currentX, currentY) = getRawCoordinates(event, pointerIdx)
+                            val dx = currentX - pressedKey.initialX
+                            val dy = currentY - pressedKey.initialY
+                            val density = resources.displayMetrics.density
+                            val activationPx = 24f * density
+                            val stepPx = 36f * density
+                            if (isDeleteSwipeActive || (dx <= -activationPx && abs(dx) > abs(dy))) {
+                                if (!isDeleteSwipeActive) {
+                                    isDeleteSwipeActive = true
+                                    longPressJob?.cancel()
+                                    dismissAboveKeyFlickPopup()
+                                    popupWindowActive.hide()
+                                }
+                                val steps = SwipeDeleteStepCalculator.calculateSteps(
+                                    deltaX = dx,
+                                    activationThresholdPx = activationPx,
+                                    stepPx = stepPx,
+                                    currentlyActive = true
+                                )
+                                if (steps != lastDeleteSwipeSteps) {
+                                    lastDeleteSwipeSteps = steps
+                                    onDeleteSwipeStepListener?.invoke(steps)
+                                }
+                                return true
+                            }
+                        }
                     }
 
                     val gestureType = if (event.pointerCount == 1) {
@@ -2160,6 +2220,11 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
             pressedKey = pressedKey.copy(key = Key.NotSelected)
         }
 
+        if (isDeleteSwipeActive) {
+            isDeleteSwipeActive = false
+            lastDeleteSwipeSteps = 0
+            onDeleteSwipeEndListener?.invoke(true)
+        }
         if (isCursorMode) {
             handleCurrentInputModeSwitch(currentInputMode.value)
         }

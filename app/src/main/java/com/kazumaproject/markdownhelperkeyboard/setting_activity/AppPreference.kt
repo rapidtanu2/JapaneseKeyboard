@@ -646,6 +646,7 @@ object AppPreference {
     private val CUSTOM_THEME_BORDER_COLOR = Pair("theme_custom_border_color", Color.BLACK)
 
     private val DELETE_KEY_LEFT_FLICK_PREFERENCE = Pair("delete_key_flick_left_preference", true)
+    private val DELETE_KEY_SWIPE_WORD_PREFERENCE = Pair("delete_key_swipe_word_preference", true)
     private val DELETE_KEY_UP_FLICK_PREFERENCE = Pair("delete_key_flick_up_preference", true)
     private val DELETE_KEY_DOWN_FLICK_PREFERENCE = Pair("delete_key_flick_down_preference", true)
     private val DEFAULT_CURSOR_MOVE_AFTER_COMMIT_TARGET_PAIRS = listOf(
@@ -3718,6 +3719,15 @@ object AppPreference {
         )
         set(value) = preferences.edit {
             it.putBoolean(DELETE_KEY_LEFT_FLICK_PREFERENCE.first, value)
+        }
+
+    var delete_key_swipe_word_preference: Boolean
+        get() = preferences.getBoolean(
+            DELETE_KEY_SWIPE_WORD_PREFERENCE.first,
+            DELETE_KEY_SWIPE_WORD_PREFERENCE.second
+        )
+        set(value) = preferences.edit {
+            it.putBoolean(DELETE_KEY_SWIPE_WORD_PREFERENCE.first, value)
         }
 
     var delete_key_up_flick_preference: Boolean
