@@ -623,6 +623,10 @@
     <string name="gemma_translation_language_dutch">Dutch</string>
     <string name="gemma_translation_language_ukrainian">Ukrainian</string>
     <string name="candidate_action_translate">Translate</string>
+    <string name="candidate_action_synonyms">Synonyms / Paraphrase (AI)</string>
+    <string name="candidate_synonyms_in_progress">Finding synonyms…</string>
+    <string name="candidate_synonyms_empty">No synonyms found.</string>
+    <string name="candidate_synonyms_failed">Failed to find synonyms.</string>
     <string name="candidate_action_close">Close</string>
     <string name="candidate_translation_in_progress">Translating candidate…</string>
     <string name="candidate_translation_failed">Translation failed.</string>

@@ -556,6 +556,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         object ForgetLearnedEntry : CandidateLongPressAction()
         object HideWord : CandidateLongPressAction()
         object Translate : CandidateLongPressAction()
+        object Synonyms : CandidateLongPressAction()
         data class CustomPrompt(
             val template: GemmaPromptTemplate
         ) : CandidateLongPressAction()
@@ -14948,6 +14949,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             }
             if (gemmaTranslationManager.isTranslationAvailable()) {
                 add(CandidateLongPressAction.Translate)
+                add(CandidateLongPressAction.Synonyms)
                 promptTemplates.forEach { template ->
                     add(CandidateLongPressAction.CustomPrompt(template))
                 }
@@ -14961,6 +14963,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     getString(R.string.candidate_action_forget_learning)
                 CandidateLongPressAction.HideWord -> getString(R.string.candidate_action_hide_word)
                 CandidateLongPressAction.Translate -> getString(R.string.candidate_action_translate)
+                CandidateLongPressAction.Synonyms -> getString(R.string.candidate_action_synonyms)
                 is CandidateLongPressAction.CustomPrompt -> action.template.title
                 CandidateLongPressAction.Close -> getString(R.string.candidate_action_close)
             }
@@ -15029,6 +15032,11 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 }
 
                 CandidateLongPressAction.Translate -> translateCandidateInPlace(
+                    candidate = candidate,
+                    candidatePosition = candidatePosition
+                )
+
+                CandidateLongPressAction.Synonyms -> expandCandidateSynonymsInPlace(
                     candidate = candidate,
                     candidatePosition = candidatePosition
                 )
@@ -15570,6 +15578,61 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             resultCandidateType = GemmaTranslationManager.TRANSLATED_CANDIDATE_TYPE
         ) { sourceText ->
             gemmaTranslationManager.translate(sourceText)
+        }
+    }
+
+    private fun expandCandidateSynonymsInPlace(candidate: Candidate, candidatePosition: Int) {
+        gemmaFloatingCoordinator?.suspendForForeground()
+        cancelActiveCandidateTranslation()
+        cancelActiveSelectionAction()
+        val sourceText = displayTextFromCandidate(candidate)
+        val expectedPreEditSnapshot = resolveCurrentPreEditText()
+        val requestId = candidateTranslationRequestId.incrementAndGet()
+        candidateTranslationContextSnapshot = expectedPreEditSnapshot
+        setCandidateTranslationProgressVisible(true)
+        showToastMessage(getString(R.string.candidate_synonyms_in_progress))
+        candidateTranslationJob = ioScope.launch {
+            runCatching {
+                val raw = gemmaTranslationManager.runCustomPrompt(
+                    text = sourceText,
+                    promptTitle = getString(R.string.candidate_action_synonyms),
+                    promptBody = com.kazumaproject.markdownhelperkeyboard.gemma.GemmaSynonymHelper.buildPrompt(sourceText)
+                )
+                com.kazumaproject.markdownhelperkeyboard.gemma.GemmaSynonymHelper.parseSynonyms(
+                    rawOutput = raw,
+                    originalText = sourceText
+                ).takeIf { it.isNotEmpty() }
+                    ?: throw IllegalStateException(getString(R.string.candidate_synonyms_empty))
+            }.onSuccess { synonyms ->
+                withContext(Dispatchers.Main) {
+                    if (!isCandidateTranslationRequestCurrent(requestId)) return@withContext
+                    if (resolveCurrentPreEditText() != expectedPreEditSnapshot) {
+                        finishCandidateTranslation(requestId)
+                        showToastMessage(getString(R.string.candidate_translation_cancelled_context_changed))
+                        return@withContext
+                    }
+                    finishCandidateTranslation(requestId)
+                    val request = beginKeyboardPopupRequest() ?: return@withContext
+                    showKeyboardSelectionList(request, synonyms, "candidate synonyms") { pos ->
+                        synonyms.getOrNull(pos)?.let { chosen ->
+                            replaceCandidateWithGemmaResult(
+                                originalCandidate = candidate,
+                                candidatePosition = candidatePosition,
+                                transformedText = chosen,
+                                resultCandidateType = GemmaTranslationManager.PROMPT_RESULT_CANDIDATE_TYPE
+                            )
+                        }
+                    }
+                }
+            }.onFailure { error ->
+                Timber.e(error, "Gemma synonym expansion failed.")
+                withContext(Dispatchers.Main) {
+                    if (!isCandidateTranslationRequestCurrent(requestId)) return@withContext
+                    finishCandidateTranslation(requestId)
+                    if (error is CancellationException) return@withContext
+                    showToastMessage(resolveThrowableMessage(error, getString(R.string.candidate_synonyms_failed)))
+                }
+            }
         }
     }
 
