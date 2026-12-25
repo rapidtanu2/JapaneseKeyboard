@@ -49,7 +49,7 @@ class KeyboardFontGlyphDrawableTest {
         R.drawable.number_small_flick_guide to listOf("(", ")", "[", "]"),
         R.drawable.custom_key_english_case_24 to listOf("a/A"),
         R.drawable.custom_key_kana_case_24 to listOf("゛", "゜", "小", "大"),
-        R.drawable.symbol to listOf("§"),
+        R.drawable.symbol to listOf("記"),
         R.drawable.open_bracket to listOf("("),
         R.drawable.qwerty_number to listOf("123"),
         R.drawable.qwerty_symbol to listOf("#+="),

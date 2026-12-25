@@ -661,6 +661,12 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     @Inject
     lateinit var kanaKanjiEngineProvider: Lazy<KanaKanjiEngine>
 
+    @Inject
+    lateinit var externalDictionaryFeedManagerProvider: Lazy<com.kazumaproject.markdownhelperkeyboard.system_user_dictionary.ExternalDictionaryFeedManager>
+
+    @Volatile
+    private var externalDictionaryAutoSyncStarted = false
+
     private lateinit var kanaKanjiEngine: KanaKanjiEngine
     private val kanaKanjiEngineReady = CompletableDeferred<KanaKanjiEngine>()
 
@@ -2717,7 +2723,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var userDictionaryPrefixMatchNumber: Int? = 1
     private var isTablet: Boolean? = false
     private var isNgWordEnable: Boolean? = false
-    private var deleteKeyHighLight: Boolean? = true
+    private var deleteKeyHighLight: Boolean? = false
     private var customKeyboardSuggestionPreference: Boolean? = true
     private var customDirectInputReplaceComposingPreference = false
     private var zenzDebounceTimePreference: Int? = 300
@@ -5850,6 +5856,21 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                         requestCandidateRefresh(CandidateShowFlag.Updating)
                     }
                 }
+                scheduleExternalDictionaryAutoSync()
+            }
+        } else {
+            scheduleExternalDictionaryAutoSync()
+        }
+    }
+
+    private fun scheduleExternalDictionaryAutoSync() {
+        if (externalDictionaryAutoSyncStarted) return
+        externalDictionaryAutoSyncStarted = true
+        ioScope.launch {
+            runCatching {
+                externalDictionaryFeedManagerProvider.get().syncIfIntervalElapsed()
+            }.onFailure {
+                Timber.w(it, "Failed to auto-sync external dictionary feeds")
             }
         }
     }
@@ -23726,14 +23747,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             }
         }
 
-        // 5. 個別処理
-        if (addCandidateTabHeight) {
-            val params = mainView.suggestionVisibility.layoutParams as ConstraintLayout.LayoutParams
-            if (params.bottomToBottom != ConstraintLayout.LayoutParams.UNSET) {
-                params.bottomToBottom = ConstraintLayout.LayoutParams.UNSET
-                mainView.suggestionVisibility.layoutParams = params
-            }
-        }
+        // Keep suggestionVisibility vertically centered inside suggestionView_parent.
 
         lastKeyboardLayoutRootView = mainView.root
         lastKeyboardLayoutOrientation = orientation
@@ -24103,11 +24117,6 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 heightPx = heightPx
             )
         }
-
-        // Adjust suggestion view constraints since it's no longer attached to the parent bottom
-        val params = mainView.suggestionVisibility.layoutParams as ConstraintLayout.LayoutParams
-        params.bottomToBottom = ConstraintLayout.LayoutParams.UNSET
-        mainView.suggestionVisibility.layoutParams = params
 
         mainView.root.setPadding(0, 0, 0, systemBottomInset)
     }
@@ -31736,8 +31745,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     typoCorrectionJapaneseFlickEnabled = corrections.japaneseFlickEnabled,
                     typoCorrectionQwertyEnglishEnabled = corrections.englishQwertyEnabled,
                     typoCorrectionOffsetScore =
-                        enableTypoCorrectionJapaneseFlickKeyboardOffsetScorePreference ?: 3000,
-                    omissionSearchOffsetScore = omissionSearchOffsetScorePreference ?: 1900,
+                        enableTypoCorrectionJapaneseFlickKeyboardOffsetScorePreference ?: 7000,
+                    omissionSearchOffsetScore = omissionSearchOffsetScorePreference ?: 4500,
                     beamWidth = conversionBeamWidth,
                     predictionConfig = predictionConfig.copy(blockForEnglishGrammar = false),
                     expectedRevision = expectedRevision.takeIf { it > 0L }
@@ -32905,8 +32914,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 typoCorrectionJapaneseFlickEnabled = corrections.japaneseFlickEnabled,
                 typoCorrectionQwertyEnglishEnabled = corrections.englishQwertyEnabled,
                 typoCorrectionOffsetScore =
-                    enableTypoCorrectionJapaneseFlickKeyboardOffsetScorePreference ?: 3000,
-                omissionSearchOffsetScore = omissionSearchOffsetScorePreference ?: 1900,
+                    enableTypoCorrectionJapaneseFlickKeyboardOffsetScorePreference ?: 7000,
+                omissionSearchOffsetScore = omissionSearchOffsetScorePreference ?: 4500,
                 beamWidth = conversionBeamWidth,
                 predictionConfig = predictionConfig.copy(blockForEnglishGrammar = false),
                 collectCandidateSegments =
@@ -33546,7 +33555,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                         restoreRawInputFromBunsetsuSession()
                         hasConvertedKatakana = isLiveConversionEnable == true
                         resetFlagsDeleteKey()
-                    } else if (deleteKeyHighLight == true) {
+                    } else if (deleteKeyHighLight == true && suggestionClickNum > 1) {
                         handleDeleteKeyInHenkan(suggestions, insertString)
                     } else {
                         cancelHenkanByLongPressDeleteKey()

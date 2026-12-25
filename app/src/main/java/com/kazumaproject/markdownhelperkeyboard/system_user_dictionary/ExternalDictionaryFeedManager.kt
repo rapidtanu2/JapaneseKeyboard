@@ -70,10 +70,13 @@ class ExternalDictionaryFeedManager @Inject constructor(
         if (raw.isNullOrBlank()) {
             return defaultPresetFeeds()
         }
-        return runCatching {
+        val saved = runCatching {
             val type = object : TypeToken<List<ExternalDictionaryFeed>>() {}.type
             gson.fromJson<List<ExternalDictionaryFeed>>(raw, type).orEmpty()
-        }.getOrElse { defaultPresetFeeds() }
+        }.getOrElse { return defaultPresetFeeds() }
+        val savedIds = saved.mapTo(HashSet()) { it.id }
+        val missingPresets = defaultPresetFeeds().filter { it.id !in savedIds }
+        return if (missingPresets.isEmpty()) saved else saved + missingPresets
     }
 
     fun saveFeeds(feeds: List<ExternalDictionaryFeed>) {
@@ -173,10 +176,12 @@ class ExternalDictionaryFeedManager @Inject constructor(
     }
 
     suspend fun syncIfIntervalElapsed(intervalMs: Long = DEFAULT_SYNC_INTERVAL_MS): FeedSyncSummary? {
-        val enabledAny = getFeeds().any { it.enabled }
-        if (!enabledAny) return null
+        val feeds = getFeeds()
+        val enabledFeeds = feeds.filter { it.enabled }
+        if (enabledFeeds.isEmpty()) return null
+        val hasNeverSynced = enabledFeeds.any { it.lastUpdatedAt == 0L }
         val lastCheck = prefs.getLong(KEY_LAST_CHECK_AT, 0L)
-        if (System.currentTimeMillis() - lastCheck < intervalMs) return null
+        if (!hasNeverSynced && System.currentTimeMillis() - lastCheck < intervalMs) return null
         return syncEnabledFeeds(force = false)
     }
 
@@ -189,6 +194,18 @@ class ExternalDictionaryFeedManager @Inject constructor(
         private const val DEFAULT_SYNC_INTERVAL_MS = 24L * 60L * 60L * 1000L
 
         fun defaultPresetFeeds(): List<ExternalDictionaryFeed> = listOf(
+            ExternalDictionaryFeed(
+                id = "english_reading_it",
+                name = "IT・AI用語カタカナ英語辞書",
+                url = "https://github.com/rapidtanu2/ime-dict-builder/releases/latest/download/english_reading_it.tsv.gz",
+                enabled = true,
+            ),
+            ExternalDictionaryFeed(
+                id = "kaomoji_emoji",
+                name = "拡張顔文字・絵文字辞書 (CLDR)",
+                url = "https://github.com/rapidtanu2/ime-dict-builder/releases/latest/download/kaomoji_emoji.tsv.gz",
+                enabled = false,
+            ),
             ExternalDictionaryFeed(
                 id = "wikidata_anime",
                 name = "Wikidata アニメ辞書 (CC0)",

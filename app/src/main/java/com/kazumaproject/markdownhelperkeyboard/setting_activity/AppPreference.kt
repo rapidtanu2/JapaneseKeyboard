@@ -484,13 +484,13 @@ object AppPreference {
     private val QWERTY_SHOW_KUTOUTEN_BUTTONS =
         Pair("qwerty_show_kutouten_buttons_preference", false)
 
-    private val KEYBOARD_HEIGHT = Pair("keyboard_height_preference", 265)
+    private val KEYBOARD_HEIGHT = Pair("keyboard_height_preference", 245)
     private val KEYBOARD_WIDTH = Pair("keyboard_width_preference", 100)
     private val KEYBOARD_POSITION = Pair("keyboard_position_preference", true)
     private val KEYBOARD_VERTICAL_MARGIN_BOTTOM =
         Pair("keyboard_vertical_margin_bottom_preference", 0)
     private val KEYBOARD_FLOATING_PREFERENCE = Pair("keyboard_floating_preference", false)
-    private val QWERTY_KEYBOARD_HEIGHT = Pair("qwerty_keyboard_height_preference", 265)
+    private val QWERTY_KEYBOARD_HEIGHT = Pair("qwerty_keyboard_height_preference", 245)
     private val QWERTY_KEYBOARD_WIDTH = Pair("qwerty_keyboard_width_preference", 100)
     private val QWERTY_KEYBOARD_VERTICAL_MARGIN_BOTTOM =
         Pair("qwerty_keyboard_vertical_margin_bottom_preference", 0)
@@ -551,7 +551,7 @@ object AppPreference {
     private val SUMIRE_LAST_INPUT_MODE_SAVED_AT_EPOCH_MILLIS_PREFERENCE =
         Pair("sumire_last_input_mode_saved_at_epoch_millis_preference", 0L)
 
-    private val DELETE_KEY_HIGH_LIGHT = Pair("henkan_delete_key_action_preference", true)
+    private val DELETE_KEY_HIGH_LIGHT = Pair("henkan_delete_key_action_preference", false)
     private val CUSTOM_KEYBOARD_SUGGESTION_PREFERENCE =
         Pair("custom_keyboard_suggestion_preference", true)
     private val CUSTOM_KEYBOARD_INPUT_IN_EMPTY_AREAS_PREFERENCE =
@@ -1048,10 +1048,10 @@ object AppPreference {
         Pair("custom_romaji_zenkaku_conversion_enable_preference", true)
 
     private val OMISSION_SEARCH_OFFSET_SCORE_PREFERENCE =
-        Pair("omission_search_preference_offset_score_preference", 1900)
+        Pair("omission_search_preference_offset_score_preference", 4500)
 
     private val TYPO_CORRECTION_JA_FLICK_OFFSET_SCORE_PREFERENCE =
-        Pair("enable_typo_correction_japanese_flick_keyboard_offset_score_preference", 3000)
+        Pair("enable_typo_correction_japanese_flick_keyboard_offset_score_preference", 7000)
 
     private val ENABLE_JOINT_IME_RERANKER =
         Pair("enable_joint_ime_reranker_preference", true)
@@ -3035,7 +3035,7 @@ object AppPreference {
     var delete_key_high_light_preference: Boolean?
         get() = preferences.getBoolean(DELETE_KEY_HIGH_LIGHT.first, DELETE_KEY_HIGH_LIGHT.second)
         set(value) = preferences.edit {
-            it.putBoolean(DELETE_KEY_HIGH_LIGHT.first, value ?: true)
+            it.putBoolean(DELETE_KEY_HIGH_LIGHT.first, value ?: false)
         }
 
     var custom_keyboard_suggestion_preference: Boolean?

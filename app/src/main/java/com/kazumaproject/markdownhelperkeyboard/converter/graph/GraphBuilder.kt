@@ -1093,7 +1093,7 @@ class GraphBuilder {
                         systemUserTypoProgress[i] = typoProgress.compactForCache()
                     }
                     val typoPrefixResults = typoProgress.results
-                    if (typoPrefixResults.isNotEmpty()) foundInAnyDictionary = true
+                    // Typo-only matches must not suppress the unknownNode fallback for the literal input char.
 
                     for (typo in typoPrefixResults) {
                         if (typo.penaltyUsed == 0) continue
@@ -1170,7 +1170,6 @@ class GraphBuilder {
                     )
                     systemUserOmissionStates[i] = omissionProgress.terminalStates
                     val omissionSearchResults = omissionProgress.results
-                    if (omissionSearchResults.isNotEmpty()) foundInAnyDictionary = true
 
                     for (omissionResult in omissionSearchResults) {
                         val yomiStr = omissionResult.yomi
@@ -1371,9 +1370,7 @@ class GraphBuilder {
                     systemTypoProgress[i] = typoProgress.compactForCache()
                 }
                 val typoPrefixResults = typoProgress.results
-
-                // 見つかったら辞書ヒット扱いにして未知語フォールバック抑制
-                if (typoPrefixResults.isNotEmpty()) foundInAnyDictionary = true
+                // Typo-only matches must not suppress the unknownNode fallback for the literal input char.
 
                 for (typo in typoPrefixResults) {
                     // penaltyUsed==0 は通常検索と重複しやすいのでスキップ推奨
@@ -1461,7 +1458,6 @@ class GraphBuilder {
                         systemOmissionStates[i] = omissionProgress.terminalStates
                     }
                     val omissionSearchResults: List<OmissionSearchResult> = omissionProgress.results
-                    if (omissionSearchResults.isNotEmpty()) foundInAnyDictionary = true
                     for (omissionResult in omissionSearchResults) {
                         val yomiStr = omissionResult.yomi
                         val didOmit = omissionResult.omissionOccurred

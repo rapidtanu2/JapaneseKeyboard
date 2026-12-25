@@ -37,7 +37,7 @@ class FreeFlickKeyPicker(context: Context) : LinearLayout(context) {
         keyboard.setFlickGuideEnabled(p.sumire_keymap_guide_japanese,allowMultiCharacterLabels=true)
         keyboard.setFlickGuideMaxCodePoints(p.flick_guide_max_characters_preference ?: 1)
         val heightDp=if(resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE)
-            p.keyboard_height_landscape ?: 220 else p.keyboard_height ?: 265
+            p.keyboard_height_landscape ?: 220 else p.keyboard_height ?: 245
         keyboard.layoutParams=keyboard.layoutParams.apply {height=(heightDp*resources.displayMetrics.density).toInt()}
         val layout=KeyboardDefaultLayouts.createFinalLayout(KeyboardInputMode.HIRAGANA,emptyMap(),
             p.sumire_input_method,SumirePopupDefaults.STYLE,
