@@ -4,14 +4,28 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- カテゴリタブ（既存） -->
+    <!-- 絵文字検索ボタン + カテゴリタブ（既存） -->
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/emoji_search_button"
+        android:layout_width="44dp"
+        android:layout_height="0dp"
+        android:background="@color/suggestion_view_bg"
+        android:contentDescription="Search emoji"
+        android:padding="10dp"
+        android:scaleType="centerInside"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/category_tab_layout"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/category_tab_layout"
+        app:tint="@color/tab_unselected" />
+
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/category_tab_layout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:backgroundTint="@color/suggestion_view_bg"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toEndOf="@id/emoji_search_button"
         app:layout_constraintTop_toTopOf="parent"
         app:tabGravity="fill"
         app:tabIconTint="@color/tab_icon_color_selector"

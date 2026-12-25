@@ -2726,6 +2726,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private val candidateRequestTracker = CandidateRequestTracker()
     private val editorMutationRevision = EditorMutationRevision()
     private var symbolKeyboardFirstItem: SymbolMode? = SymbolMode.EMOJI
+    @Volatile
+    private var isEmojiSearchMode: Boolean = false
     private var userDictionaryPrefixMatchNumber: Int? = 1
     private var isTablet: Boolean? = false
     private var isNgWordEnable: Boolean? = false
@@ -28385,6 +28387,17 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     setComposingText("", 0)
                 }
             })
+            setOnEmojiSearchClickListener {
+                activateSplitView(symbolView)
+                vibrate()
+                isEmojiSearchMode = true
+                _keyboardSymbolViewState.value = SymbolKeyboardState(isShown = false)
+                Toast.makeText(
+                    applicationContext,
+                    getString(R.string.emoji_keyword_search_prompt),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
             setOnDeleteButtonSymbolViewClickListener(object : DeleteButtonSymbolViewClickListener {
                 override fun onClick() {
                     activateSplitView(symbolView)
@@ -28475,6 +28488,17 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                     setComposingText("", 0)
                 }
             })
+            setOnEmojiSearchClickListener {
+                activateSplitView(floatingSymbol)
+                vibrate()
+                isEmojiSearchMode = true
+                _keyboardSymbolViewState.value = SymbolKeyboardState(isShown = false)
+                Toast.makeText(
+                    applicationContext,
+                    getString(R.string.emoji_keyword_search_prompt),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
             setOnDeleteButtonSymbolViewClickListener(object : DeleteButtonSymbolViewClickListener {
                 override fun onClick() {
                     activateSplitView(floatingSymbol)
@@ -29564,6 +29588,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         displayedCandidates: List<Candidate>
     ) {
         Timber.d("setCandidateClick: $candidate")
+        isEmojiSearchMode = false
         if (candidate.isZenzLiveLoadingSlot(insertString)) {
             Timber.d("Zenz live loading slot click ignored: input=%s", insertString)
             return
@@ -32905,6 +32930,22 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         }
         val engine = awaitKanaKanjiEngineOrNull()
             ?: return KanaKanjiQueryResult(candidates = emptyList())
+        if (isEmojiSearchMode) {
+            if (input.isEmpty()) {
+                return KanaKanjiQueryResult(candidates = emptyList())
+            }
+            val emojis = engine.searchEmojiByKeyword(input)
+            return KanaKanjiQueryResult(
+                candidates = emojis.mapIndexed { idx, emoji ->
+                    Candidate(
+                        string = emoji,
+                        type = (11).toByte(),
+                        length = input.length.coerceAtMost(255).toUByte(),
+                        score = idx
+                    )
+                }
+            )
+        }
         awaitSystemUserDictionaryLoad()
         val session = getOrCreateKanaKanjiConversionSession(engine)
         val corrections = CandidateCorrectionPolicy.resolve(
