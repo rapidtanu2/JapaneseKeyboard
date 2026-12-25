@@ -371,21 +371,7 @@ class OptimizationPreferenceFragment : CommonPreferenceFragment() {
         super.onPreferencesReady(savedInstanceState, rootKey)
         findPreference<SwitchPreferenceCompat>("enable_joint_ime_reranker_preference")?.setOnPreferenceChangeListener { _, newValue ->
             if (newValue == true) {
-                val ctx = requireContext()
-                disableAutoZenzWhenNazunaEnabled(ctx)
-                if (CandidateRerankerProvider.isSupported &&
-                    CandidateRerankerProvider.findInstalledModel(ctx) == null &&
-                    !CandidateRerankerProvider.hasBundledModelAsset(ctx)
-                ) {
-                    AlertDialog.Builder(ctx)
-                        .setTitle(getString(R.string.nazuna_model_download_prompt_title))
-                        .setMessage(getString(R.string.nazuna_model_download_prompt_message))
-                        .setPositiveButton(getString(R.string.nazuna_model_option_download)) { _, _ ->
-                            downloadDefaultNazunaModel()
-                        }
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show()
-                }
+                disableAutoZenzWhenNazunaEnabled(requireContext())
             }
             true
         }
@@ -528,21 +514,7 @@ class ConversionEnginePreferenceFragment : CommonPreferenceFragment() {
         }
         findPreference<SwitchPreferenceCompat>("enable_joint_ime_reranker_preference")?.setOnPreferenceChangeListener { _, newValue ->
             if (newValue == true) {
-                val ctx = requireContext()
-                disableAutoZenzWhenNazunaEnabled(ctx)
-                if (CandidateRerankerProvider.isSupported &&
-                    CandidateRerankerProvider.findInstalledModel(ctx) == null &&
-                    !CandidateRerankerProvider.hasBundledModelAsset(ctx)
-                ) {
-                    AlertDialog.Builder(ctx)
-                        .setTitle(getString(R.string.nazuna_model_download_prompt_title))
-                        .setMessage(getString(R.string.nazuna_model_download_prompt_message))
-                        .setPositiveButton(getString(R.string.nazuna_model_option_download)) { _, _ ->
-                            downloadDefaultNazunaModel()
-                        }
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show()
-                }
+                disableAutoZenzWhenNazunaEnabled(requireContext())
             }
             true
         }
