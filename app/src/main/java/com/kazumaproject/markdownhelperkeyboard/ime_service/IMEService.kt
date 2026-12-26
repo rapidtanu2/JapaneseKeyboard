@@ -953,6 +953,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var zeroQueryCandidates: List<Candidate> = emptyList()
     private var zeroQueryVisible: Boolean = false
     private var zeroQuerySelectionUpdateSuppressCount: Int = 0
+    private var zeroQueryCommitTimestampMs: Long = 0L
     private var zeroQueryLookupJob: Job? = null
     private val zeroQueryProviderHolder = LazyZeroQueryProvider {
         ZeroQueryProvider(AndroidZeroQueryAssetReader(assets))
@@ -1988,7 +1989,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         val allowLearnedBigram = learnedRepositoryForSuggestion() != null
         val activeLearningStrength = learningStrength
         // The editor can report the commit before the lookup returns.
-        zeroQuerySelectionUpdateSuppressCount = 1
+        zeroQuerySelectionUpdateSuppressCount = 2
+        zeroQueryCommitTimestampMs = SystemClock.uptimeMillis()
         zeroQueryLookupJob = scope.launch {
             val candidates = withContext(Dispatchers.IO) {
                 val existing = if (includeExisting) {
@@ -2055,8 +2057,13 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 stringInTail.get().isEmpty() &&
                 !editorTextSelected &&
                 newSelStart == newSelEnd
-        if (zeroQuerySelectionUpdateSuppressCount > 0 && inputAndSelectionAreEmpty) {
-            zeroQuerySelectionUpdateSuppressCount -= 1
+        val withinCommitGraceWindow =
+            zeroQueryCommitTimestampMs > 0L &&
+                (SystemClock.uptimeMillis() - zeroQueryCommitTimestampMs) <= 350L
+        if ((zeroQuerySelectionUpdateSuppressCount > 0 || withinCommitGraceWindow) && inputAndSelectionAreEmpty) {
+            if (zeroQuerySelectionUpdateSuppressCount > 0) {
+                zeroQuerySelectionUpdateSuppressCount -= 1
+            }
             return
         }
 
@@ -30911,14 +30918,28 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         complete: Boolean,
         explicitlySelected: Boolean = false,
     ) {
-        if (currentInputMode != InputMode.ModeJapanese || !isLearningWriteEnabled()) {
+        if (
+            (currentInputMode != InputMode.ModeJapanese && currentInputMode != InputMode.ModeEnglish) ||
+            currentInputType in passwordTypes ||
+            !isLearningWriteEnabled()
+        ) {
             conversionLearningSession.cancel()
             return
         }
-        conversionLearningSession.beginIfNeeded(originalReading)
+        val normalizedOriginalReading = if (currentInputMode == InputMode.ModeEnglish) {
+            originalReading.lowercase(Locale.ROOT)
+        } else {
+            originalReading
+        }
+        val normalizedSegmentReading = if (currentInputMode == InputMode.ModeEnglish) {
+            segmentReading.lowercase(Locale.ROOT)
+        } else {
+            segmentReading
+        }
+        conversionLearningSession.beginIfNeeded(normalizedOriginalReading)
         conversionLearningSession.record(
             LearningFragment(
-                reading = segmentReading,
+                reading = normalizedSegmentReading,
                 candidateType = candidate.type,
                 output = output,
                 candidateScore = candidate.score,
@@ -33179,12 +33200,69 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         }
         // Attach the path before merging other sources, which can have the same display
         // text but a different reading. Each async result retains its own correspondence.
-        return if (attachCandidateSegments) {
+        val attached = if (attachCandidateSegments) {
             result.copy(candidates = result.candidates.map { candidate ->
                 val segments = result.candidateSegmentsByString[candidate.string].orEmpty()
                 if (segments.isEmpty()) candidate else candidate.copy(conversionSegments = segments)
             })
         } else result
+        if (
+            currentInputModeForSession == InputMode.ModeEnglish &&
+            mode != CandidateQueryMode.EISUKANA &&
+            input.isNotEmpty() &&
+            input.isAllHalfWidthAscii()
+        ) {
+            val merged = mergeEnglishLearnedPredictions(
+                input = input,
+                baseCandidates = attached.candidates,
+                learnRepo = learnedRepositoryForSuggestion(),
+            )
+            return if (merged !== attached.candidates) attached.copy(candidates = merged) else attached
+        }
+        return attached
+    }
+
+    private suspend fun mergeEnglishLearnedPredictions(
+        input: String,
+        baseCandidates: List<Candidate>,
+        learnRepo: LearnRepository?,
+    ): List<Candidate> {
+        if (learnRepo == null || input.isBlank()) return baseCandidates
+        val prefix = input.lowercase(Locale.ROOT)
+        val learnedEntities = runCatching {
+            learnRepo.predictiveSearchByInput(
+                prefix = prefix,
+                limit = 8,
+                strength = learningStrength,
+            )
+        }.getOrDefault(emptyList())
+        if (learnedEntities.isEmpty()) return baseCandidates
+
+        val existing = baseCandidates.mapTo(HashSet(baseCandidates.size)) { it.string }
+        val learnedCandidates = learnedEntities.mapIndexedNotNull { idx, entity ->
+            if (entity.out.isBlank() || !existing.add(entity.out)) {
+                null
+            } else {
+                Candidate(
+                    string = entity.out,
+                    type = CANDIDATE_TYPE_LEARNED_DICTIONARY,
+                    length = input.length.coerceAtMost(255).toUByte(),
+                    score = 500 + idx,
+                    fullLength = input.length,
+                    dictionaryOrigins = setOf(
+                        com.kazumaproject.markdownhelperkeyboard.converter.candidate.CandidateDictionaryOrigin.LEARNED_DICTIONARY
+                    ),
+                )
+            }
+        }
+        if (learnedCandidates.isEmpty()) return baseCandidates
+        val insertIndex = baseCandidates.indexOfFirst { it.string.equals(input, ignoreCase = true) }
+            .let { if (it >= 0) it + 1 else 0 }
+        return buildList(baseCandidates.size + learnedCandidates.size) {
+            addAll(baseCandidates.subList(0, insertIndex))
+            addAll(learnedCandidates)
+            addAll(baseCandidates.subList(insertIndex, baseCandidates.size))
+        }
     }
 
     private fun List<Candidate>.withoutHentaiganaCandidatesIfNeeded(): List<Candidate> {
@@ -34640,7 +34718,13 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         val pendingDeferred = deferredLiveComposingInput != null &&
             deferredLiveComposingInput == committedText &&
             committedText.isNotEmpty()
-        val showEnglishContinuations = currentInputModeForSession == InputMode.ModeEnglish && !hadTail
+        val showZeroQueryAfterCommit = !hadTail && committedText.isNotBlank() &&
+            (currentInputModeForSession == InputMode.ModeJapanese ||
+                currentInputModeForSession == InputMode.ModeEnglish)
+        val shouldLearnEnglishDirectCommit = !hadTail &&
+            currentInputModeForSession == InputMode.ModeEnglish &&
+            currentInputType !in passwordTypes &&
+            isLearningWriteEnabled()
         fever.noteConfirmation()
         clearZeroQueryAllState(refresh = false)
         _inputString.update { "" }
@@ -34652,12 +34736,43 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
         clearSuggestionStateAfterCommit()
         resetFlagsEnterKeyNotHenkan()
         clearEnglishCorrection()
-        if (finished && showEnglishContinuations) {
+        if (finished && shouldLearnEnglishDirectCommit) {
+            recordEnglishDirectCommitLearning(committedText)
+        }
+        if (finished && showZeroQueryAfterCommit) {
             rememberZeroQueryKeyAfterCommit(committedText)
             consumePendingZeroQueryAfterCommit()
         }
         if (finished && !hadTail) {
             currentInputConnection?.let { scheduleEnglishCorrection(it, committedText) }
+        }
+    }
+
+    private fun recordEnglishDirectCommitLearning(committedText: String) {
+        val trimmed = committedText.trim()
+        if (trimmed.length !in 2..120) return
+        if (trimmed.any(Char::isWhitespace)) return
+        if (!trimmed.any(Char::isLetter)) return
+        if (!::learnRepository.isInitialized) return
+        val normalizedInput = trimmed.lowercase(Locale.ROOT)
+        val nowMs = System.currentTimeMillis()
+        ioScope.launch {
+            runCatching {
+                learnRepository.upsertLearnedData(
+                    learnData = com.kazumaproject.markdownhelperkeyboard.learning.database.LearnEntity(
+                        input = normalizedInput,
+                        out = trimmed,
+                        isManualScore = false,
+                        score = 1500,
+                        usageCount = 2,
+                        explicitCount = 1,
+                        lastUsedAt = nowMs,
+                    ),
+                    allowJapaneseWithSymbolsAndNumbers = true,
+                )
+            }.onFailure { e ->
+                Timber.e(e, "Saving English direct commit learning failed")
+            }
         }
     }
 
