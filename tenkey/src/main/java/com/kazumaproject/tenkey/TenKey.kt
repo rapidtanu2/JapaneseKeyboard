@@ -362,6 +362,35 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
             context, com.kazumaproject.core.R.drawable.symbol, keyboardFontSnapshot
         )
 
+    private val cachedShiftOffDrawable: Drawable? by lazy {
+        ContextCompat.getDrawable(
+            context,
+            com.kazumaproject.core.R.drawable.shift_24px
+        )
+    }
+
+    private val cachedShiftOnDrawable: Drawable? by lazy {
+        ContextCompat.getDrawable(
+            context,
+            com.kazumaproject.core.R.drawable.shift_fill_24px
+        )
+    }
+
+    private val cachedCapsLockDrawable: Drawable? by lazy {
+        ContextCompat.getDrawable(
+            context,
+            com.kazumaproject.core.R.drawable.caps_lock
+        )
+    }
+
+    private var englishShiftState: Int = 0
+
+    private fun currentEnglishShiftDrawable(): Drawable? = when (englishShiftState) {
+        1 -> cachedShiftOnDrawable
+        2 -> cachedCapsLockDrawable
+        else -> cachedShiftOffDrawable
+    }
+
     private val cachedUndoDrawable: Drawable? by lazy {
         ContextCompat.getDrawable(
             context,
@@ -2462,6 +2491,7 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
     }
 
     private fun setEnglishTextFor(button: AppCompatButton) {
+        val uppercaseLetters = englishShiftState != 0
         val keyInfo = keyForCharacterButton(button)
             ?.let { keyMap.getKeyInfoEnglish(it, false) as? KeyInfo.KeyTapFlickInfo }
         if (isEnglishFlickGuideEnabled && keyInfo != null) {
@@ -2469,14 +2499,16 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
                 keyInfo = keyInfo,
                 delta = keySizeDelta,
                 modeTheme = themeMode,
-                colorTextInt = customKeyTextColor
+                colorTextInt = customKeyTextColor,
+                uppercaseLetters = uppercaseLetters
             )
         } else {
             button.setTenKeyTextEnglish(
                 button.id,
                 delta = keySizeDelta,
                 modeTheme = themeMode,
-                colorTextInt = customKeyTextColor
+                colorTextInt = customKeyTextColor,
+                uppercaseLetters = uppercaseLetters
             )
         }
         applyModeLetterSize(button, InputMode.ModeEnglish)
@@ -3280,12 +3312,33 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
     }
 
     /** Set default drawable for the small/dakuten key **/
+    fun setEnglishShiftState(state: Int) {
+        val wasUppercase = englishShiftState != 0
+        englishShiftState = state.coerceIn(0, 2)
+        val isUppercase = englishShiftState != 0
+        if (currentInputMode.value == InputMode.ModeEnglish) {
+            if (wasUppercase != isUppercase) {
+                characterButtons().forEach(::setEnglishTextFor)
+            }
+            if (!isLanguageIconEnabled) {
+                KeyboardFontGlyphDrawable.setImageDrawable(
+                    binding.keySmallLetter,
+                    currentEnglishShiftDrawable(),
+                    keyboardFontSnapshot
+                )
+                applySmallLetterKeySize()
+            }
+        }
+    }
+
     fun setBackgroundSmallLetterKey(
         isLanguageEnable: Boolean,
         isEnglish: Boolean
     ) {
         if (isLanguageEnable) {
             KeyboardFontGlyphDrawable.setImageDrawable(binding.keySmallLetter, cachedLanguageDrawable, keyboardFontSnapshot)
+        } else if (isEnglish) {
+            KeyboardFontGlyphDrawable.setImageDrawable(binding.keySmallLetter, currentEnglishShiftDrawable(), keyboardFontSnapshot)
         } else {
             KeyboardFontGlyphDrawable.setImageDrawable(binding.keySmallLetter, cachedSymbolDrawable, keyboardFontSnapshot)
         }
@@ -3544,7 +3597,7 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
             if (isLanguageIconEnabled) {
                 keySmallLetter.setImageDrawable(cachedLanguageDrawable)
             } else {
-                KeyboardFontGlyphDrawable.setImageDrawable(keySmallLetter, cachedSymbolDrawable, keyboardFontSnapshot)
+                KeyboardFontGlyphDrawable.setImageDrawable(keySmallLetter, currentEnglishShiftDrawable(), keyboardFontSnapshot)
                 applySmallLetterKeySize()
             }
             keyDelete.setImageDrawable(cachedBackSpaceDrawable)

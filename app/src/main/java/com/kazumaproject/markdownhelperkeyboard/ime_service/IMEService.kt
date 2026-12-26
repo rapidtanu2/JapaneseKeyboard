@@ -2438,6 +2438,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private var isFlickOnlyMode: Boolean? = false
     private var tenkeyTwoTouchInputPreference: Boolean = false
     private val twoTouchInputEngine = TwoTouchInputEngine()
+    private var tenkeyEnglishShiftState: Int = TenkeyEnglishShiftHelper.STATE_OFF
     private var flickEditorPreviewPreference: Boolean = false
     private var flickEditorPreviewDelayMillis: Int = 0
     private var flickPreviewEditorSessionId: Long = 0L
@@ -35193,6 +35194,23 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private fun sendCharTap(
         charToSend: Char, insertString: String, sb: StringBuilder
     ) {
+        if (isFlickOnlyMode != true && currentInputModeForSession == InputMode.ModeEnglish) {
+            val (shifted, nextState) = TenkeyEnglishShiftHelper.applyShift(charToSend, tenkeyEnglishShiftState)
+            if (nextState != tenkeyEnglishShiftState) {
+                tenkeyEnglishShiftState = nextState
+                syncTenkeyEnglishShiftViews()
+            }
+            if (shifted != charToSend) {
+                sendCharTapResolved(shifted, insertString, sb)
+                return
+            }
+        }
+        sendCharTapResolved(charToSend, insertString, sb)
+    }
+
+    private fun sendCharTapResolved(
+        charToSend: Char, insertString: String, sb: StringBuilder
+    ) {
         if (dispatchDirectTextIfNeeded(charToSend.toString())) return
         if (applyPendingFlickTextMutation(charToSend.toString(), isFlick = false)) return
         when (currentInputType) {
@@ -35242,8 +35260,18 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private fun sendCharFlick(
         charToSend: Char, insertString: String, sb: StringBuilder
     ) {
-        if (dispatchDirectTextIfNeeded(charToSend.toString())) return
-        if (applyPendingFlickTextMutation(charToSend.toString(), isFlick = true)) return
+        val resolvedChar = if (currentInputModeForSession == InputMode.ModeEnglish) {
+            val (shifted, nextState) = TenkeyEnglishShiftHelper.applyShift(charToSend, tenkeyEnglishShiftState)
+            if (nextState != tenkeyEnglishShiftState) {
+                tenkeyEnglishShiftState = nextState
+                syncTenkeyEnglishShiftViews()
+            }
+            shifted
+        } else {
+            charToSend
+        }
+        if (dispatchDirectTextIfNeeded(resolvedChar.toString())) return
+        if (applyPendingFlickTextMutation(resolvedChar.toString(), isFlick = true)) return
         when (currentInputType) {
             InputTypeForIME.None,
             InputTypeForIME.Number,
@@ -35254,22 +35282,22 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             InputTypeForIME.Datetime,
             InputTypeForIME.Time,
                 -> {
-                sendKeyChar(charToSend)
+                sendKeyChar(resolvedChar)
             }
 
             in passwordTypes -> {
                 if (showCandidateInPasswordPreference == true) {
-                    sendKeyChar(charToSend)
+                    sendKeyChar(resolvedChar)
                 } else {
                     setCurrentInputCharacterContinuous(
-                        charToSend, insertString, sb
+                        resolvedChar, insertString, sb
                     )
                 }
             }
 
             else -> {
                 setCurrentInputCharacterContinuous(
-                    charToSend, insertString, sb
+                    resolvedChar, insertString, sb
                 )
             }
         }
@@ -35577,7 +35605,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
 
                 InputMode.ModeEnglish -> {
                     if (insertString.isEmpty() && tenkeyShowIMEButtonPreference != true) {
-                        toggleEmojiKeyboard()
+                        cycleTenkeyEnglishShiftState()
                     } else {
                         smallBigLetterConversionEnglish(sb, insertString)
                     }
@@ -35652,7 +35680,7 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
 
                 InputMode.ModeEnglish -> {
                     if (insertString.isEmpty() && tenkeyShowIMEButtonPreference != true) {
-                        toggleEmojiKeyboard()
+                        cycleTenkeyEnglishShiftState()
                     } else {
                         smallBigLetterConversionEnglishFloating(sb, insertString)
                     }
@@ -36204,6 +36232,16 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
             QWERTYKey.QWERTYKeyReturn -> KeySoundType.ENTER
             else -> KeySoundType.STANDARD
         }
+    }
+
+    private fun cycleTenkeyEnglishShiftState() {
+        tenkeyEnglishShiftState = TenkeyEnglishShiftHelper.nextState(tenkeyEnglishShiftState)
+        syncTenkeyEnglishShiftViews()
+    }
+
+    private fun syncTenkeyEnglishShiftViews() {
+        mainLayoutBinding?.keyboardViewOrNull?.setEnglishShiftState(tenkeyEnglishShiftState)
+        floatingKeyboardBinding?.keyboardViewFloating?.setEnglishShiftState(tenkeyEnglishShiftState)
     }
 
     private fun toggleEmojiKeyboard() {
