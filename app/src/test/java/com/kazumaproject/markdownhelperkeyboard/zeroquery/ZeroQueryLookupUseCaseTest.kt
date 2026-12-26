@@ -90,6 +90,32 @@ class ZeroQueryLookupUseCaseTest {
         assertFalse(disabledResult.any { it.string == "今年もよろしく" })
     }
 
+    @Test
+    fun fallsBackToCommonJapaneseContinuationsWhenNoEntryMatches() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val bundledHolder = LazyZeroQueryProvider {
+            ZeroQueryProvider(AndroidZeroQueryAssetReader(context.assets))
+        }
+        val customRepo = mock(CustomZeroQueryRepository::class.java)
+        `when`(customRepo.lookup("確認")).thenReturn(emptyList())
+        `when`(customRepo.lookup("hello")).thenReturn(emptyList())
+
+        val useCase = ZeroQueryLookupUseCase(
+            customZeroQueryRepository = customRepo,
+            bundledProviderHolder = bundledHolder,
+            learnBigramRepository = null,
+        )
+
+        val japaneseFallback = useCase.lookup("確認", allowLearnedBigram = false)
+        assertTrue(japaneseFallback.isNotEmpty())
+        assertTrue(japaneseFallback.any { it.string == "、" })
+        assertTrue(japaneseFallback.any { it.string == "。" })
+        assertTrue(japaneseFallback.any { it.string == "は" })
+
+        val englishResult = useCase.lookup("hello", allowLearnedBigram = false)
+        assertTrue(englishResult.isEmpty())
+    }
+
     private class SimpleBigramDao(
         private val rows: List<LearnBigramEntity>,
     ) : LearnBigramDao {
