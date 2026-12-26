@@ -361,7 +361,8 @@ fun AppCompatButton.setTenKeyTextWithFlickGuide(
     keyInfo: KeyInfo.KeyTapFlickInfo,
     delta: Int,
     modeTheme: String,
-    colorTextInt: Int
+    colorTextInt: Int,
+    uppercaseLetters: Boolean = false
 ) {
     prepareLabelLayout(3)
     textSize = 17f + delta
@@ -376,14 +377,18 @@ fun AppCompatButton.setTenKeyTextWithFlickGuide(
         )
     }
 
+    val formatChar: (Char?) -> String? = { c ->
+        c?.let { if (uppercaseLetters && it.isLetter()) it.uppercaseChar().toString() else it.toString() }
+    }
+
     if (this is TenKeyFlickGuideButton) {
         setFlickGuide(
             TenKeyFlickGuideLabels(
-                center = keyInfo.tap?.toString().orEmpty(),
-                left = keyInfo.flickLeft?.toString(),
-                top = keyInfo.flickTop?.toString(),
-                right = keyInfo.flickRight?.toString(),
-                bottom = keyInfo.flickBottom?.toString(),
+                center = formatChar(keyInfo.tap).orEmpty(),
+                left = formatChar(keyInfo.flickLeft),
+                top = formatChar(keyInfo.flickTop),
+                right = formatChar(keyInfo.flickRight),
+                bottom = formatChar(keyInfo.flickBottom),
             ),
             scale = 0.50f,
         )
@@ -391,11 +396,11 @@ fun AppCompatButton.setTenKeyTextWithFlickGuide(
     }
 
     text = createFlickSpannable(
-        center = keyInfo.tap?.toString().orEmpty(),
-        left = keyInfo.flickLeft?.toString(),
-        top = keyInfo.flickTop?.toString(),
-        right = keyInfo.flickRight?.toString(),
-        bottom = keyInfo.flickBottom?.toString(),
+        center = formatChar(keyInfo.tap).orEmpty(),
+        left = formatChar(keyInfo.flickLeft),
+        top = formatChar(keyInfo.flickTop),
+        right = formatChar(keyInfo.flickRight),
+        bottom = formatChar(keyInfo.flickBottom),
         sideScale = 0.50f
     )
 }
@@ -404,7 +409,8 @@ fun AppCompatButton.setTenKeyTextEnglish(
     keyId: Int,
     delta: Int,
     modeTheme: String,
-    colorTextInt: Int
+    colorTextInt: Int,
+    uppercaseLetters: Boolean = false
 ) {
     prepareLabelLayout(1)
     textSize = KEY_ENGLISH_SIZE + delta
@@ -446,6 +452,8 @@ fun AppCompatButton.setTenKeyTextEnglish(
         R.id.key_11 -> context.getString(com.kazumaproject.core.R.string.string_key10_english)
         R.id.key_12 -> context.getString(com.kazumaproject.core.R.string.string_key12_english)
         else -> ""
+    }.let { label ->
+        if (uppercaseLetters) label.uppercase(java.util.Locale.ROOT) else label
     }
 }
 

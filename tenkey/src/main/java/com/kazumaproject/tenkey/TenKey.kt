@@ -2491,6 +2491,7 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
     }
 
     private fun setEnglishTextFor(button: AppCompatButton) {
+        val uppercaseLetters = englishShiftState != 0
         val keyInfo = keyForCharacterButton(button)
             ?.let { keyMap.getKeyInfoEnglish(it, false) as? KeyInfo.KeyTapFlickInfo }
         if (isEnglishFlickGuideEnabled && keyInfo != null) {
@@ -2498,14 +2499,16 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
                 keyInfo = keyInfo,
                 delta = keySizeDelta,
                 modeTheme = themeMode,
-                colorTextInt = customKeyTextColor
+                colorTextInt = customKeyTextColor,
+                uppercaseLetters = uppercaseLetters
             )
         } else {
             button.setTenKeyTextEnglish(
                 button.id,
                 delta = keySizeDelta,
                 modeTheme = themeMode,
-                colorTextInt = customKeyTextColor
+                colorTextInt = customKeyTextColor,
+                uppercaseLetters = uppercaseLetters
             )
         }
         applyModeLetterSize(button, InputMode.ModeEnglish)
@@ -3310,14 +3313,21 @@ class TenKey(context: Context, attributeSet: AttributeSet) :
 
     /** Set default drawable for the small/dakuten key **/
     fun setEnglishShiftState(state: Int) {
+        val wasUppercase = englishShiftState != 0
         englishShiftState = state.coerceIn(0, 2)
-        if (!isLanguageIconEnabled && currentInputMode.value == InputMode.ModeEnglish) {
-            KeyboardFontGlyphDrawable.setImageDrawable(
-                binding.keySmallLetter,
-                currentEnglishShiftDrawable(),
-                keyboardFontSnapshot
-            )
-            applySmallLetterKeySize()
+        val isUppercase = englishShiftState != 0
+        if (currentInputMode.value == InputMode.ModeEnglish) {
+            if (wasUppercase != isUppercase) {
+                characterButtons().forEach(::setEnglishTextFor)
+            }
+            if (!isLanguageIconEnabled) {
+                KeyboardFontGlyphDrawable.setImageDrawable(
+                    binding.keySmallLetter,
+                    currentEnglishShiftDrawable(),
+                    keyboardFontSnapshot
+                )
+                applySmallLetterKeySize()
+            }
         }
     }
 
