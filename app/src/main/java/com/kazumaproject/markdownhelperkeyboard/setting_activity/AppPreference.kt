@@ -287,7 +287,7 @@ object AppPreference {
         "zero_query_display_as_normal_candidate_preference"
     const val ZERO_QUERY_TOGGLE_VISIBILITY_KEY = "zero_query_toggle_visibility_preference"
     private val ZERO_QUERY_SUGGESTION_PREFERENCE =
-        Pair("zero_query_suggestion_preference", false)
+        Pair("zero_query_suggestion_preference", true)
     private val ZERO_QUERY_DISPLAY_AS_NORMAL_CANDIDATE_PREFERENCE =
         Pair(ZERO_QUERY_DISPLAY_AS_NORMAL_CANDIDATE_KEY, true)
     private val NG_WORD_ENABLE_PREFERENCE = Pair("ng_word_enable_preference", true)
