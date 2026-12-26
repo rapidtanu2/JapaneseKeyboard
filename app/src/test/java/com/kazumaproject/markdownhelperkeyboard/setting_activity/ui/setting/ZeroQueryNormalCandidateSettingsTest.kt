@@ -57,8 +57,10 @@ class ZeroQueryNormalCandidateSettingsTest {
         assertEquals("settings_engine_prediction", normalStyleSwitch.parent?.key)
         assertEquals("zero_query_suggestion_preference", normalStyleSwitch.dependency)
         assertTrue(normalStyleSwitch.isChecked)
-        assertFalse(normalStyleSwitch.isEnabled)
+        assertTrue(normalStyleSwitch.isEnabled)
 
+        parentSwitch.isChecked = false
+        assertFalse(normalStyleSwitch.isEnabled)
         parentSwitch.isChecked = true
         assertTrue(normalStyleSwitch.isEnabled)
 
@@ -88,8 +90,7 @@ class ZeroQueryNormalCandidateSettingsTest {
         val keys = (0 until group.preferenceCount).map { group.getPreference(it).key }
         assertEquals(keys.indexOf(key) + 1, keys.indexOf(toggleKey))
         assertTrue(toggle.isChecked)
-        assertFalse(toggle.isEnabled)
-        parent.isChecked = true
+        assertTrue(toggle.isEnabled)
         style.isChecked = false
         assertTrue(toggle.isEnabled)
         toggle.isChecked = false
